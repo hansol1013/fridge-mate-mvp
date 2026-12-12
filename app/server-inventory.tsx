@@ -45,6 +45,7 @@ export function ServerInventory({ items, today }: { items: ViewItem[]; today: st
       <InventoryView
         items={items}
         today={today}
+        editHref={(key) => `/items/${key}/edit`}
         actions={{
           onDecide: (key, decision) => run({ kind: "decide", key, decision }),
           onFinish: (key) => run({ kind: "finish", key }),

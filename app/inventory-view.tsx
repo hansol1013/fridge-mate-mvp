@@ -11,7 +11,7 @@ import {
   sortByExpiry,
 } from "@/lib/inventory";
 import { STORAGES } from "@/lib/local-items";
-import { DecisionGroups, type ItemActions } from "./decision-groups";
+import { DecisionGroups, EditLink, type ItemActions } from "./decision-groups";
 
 const FILTERS: StorageFilter[] = ["전체", ...STORAGES];
 
@@ -26,10 +26,13 @@ export function InventoryView({
   items,
   today,
   actions,
+  editHref,
 }: {
   items: ViewItem[];
   today: string;
   actions?: ItemActions;
+  // 로그인 뒤에만: 재료마다 "고치기" 링크 (S12)
+  editHref?: (key: string) => string;
 }) {
   const [filter, setFilter] = useState<StorageFilter>("전체");
 
@@ -54,7 +57,7 @@ export function InventoryView({
 
   return (
     <div className="flex flex-col gap-6">
-      <DecisionGroups decide={decide} todo={todo} today={today} actions={actions} />
+      <DecisionGroups decide={decide} todo={todo} today={today} actions={actions} editHref={editHref} />
 
       <section className="flex flex-col gap-3">
         <div className="flex items-baseline justify-between">
@@ -87,11 +90,14 @@ export function InventoryView({
           // ② 재료 있음
           <ul data-testid="fridge-list" className="divide-y rounded border border-gray-200">
             {shown.map((item) => (
-              <li key={item.key} className="flex justify-between gap-2 px-3 py-2">
+              <li key={item.key} className="flex items-center justify-between gap-2 px-3 py-2">
                 <span className="font-medium">{item.name}</span>
-                <span className="text-sm text-gray-600">
-                  {item.storage} ·{" "}
-                  {item.expires_on ? `${formatShort(item.expires_on)}까지` : "기한 없음"}
+                <span className="flex items-center gap-3 text-sm text-gray-600">
+                  <span>
+                    {item.storage} ·{" "}
+                    {item.expires_on ? `${formatShort(item.expires_on)}까지` : "기한 없음"}
+                  </span>
+                  {editHref && <EditLink href={editHref(item.key)} />}
                 </span>
               </li>
             ))}

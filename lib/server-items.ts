@@ -15,7 +15,7 @@ type ItemRow = {
   done_at: string | null;
 };
 
-// 로그인 뒤: 내 가구의 재료 (끝내지 않은 것)와 정한 사람 이름.
+// 로그인 뒤: 내 가구의 재료 (끝내지 않고 지우지 않은 것)와 정한 사람 이름.
 // 읽기 권한은 RLS 가 같은 가구로 막는다. getAccount() 를 먼저 부른 뒤에만 쓴다 (<Suspense> 안).
 export async function getHouseholdItems(householdId: string): Promise<ViewItem[]> {
   const supabase = await createClient();
@@ -25,6 +25,7 @@ export async function getHouseholdItems(householdId: string): Promise<ViewItem[]
       .select("id, name, storage, expires_on, created_at, decision, decided_by, use_by, done_at")
       .eq("household_id", householdId)
       .is("done_at", null)
+      .is("deleted_at", null) // 지운 재료는 숨긴다 (S12)
       .returns<ItemRow[]>(),
     // 같은 가구 구성원 이름 (profiles 읽기 규칙이 같은 가구만 허용)
     supabase.from("profiles").select("id, display_name"),

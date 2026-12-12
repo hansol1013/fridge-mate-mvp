@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { formatShort } from "@/lib/dates";
 import { type ViewItem, isExpired } from "@/lib/inventory";
 
@@ -16,11 +17,13 @@ export function DecisionGroups({
   todo,
   today,
   actions,
+  editHref,
 }: {
   decide: ViewItem[];
   todo: ViewItem[];
   today: string;
   actions?: ItemActions;
+  editHref?: (key: string) => string; // 로그인 뒤에만 "고치기" (S12)
 }) {
   return (
     <>
@@ -31,7 +34,10 @@ export function DecisionGroups({
             {decide.map((item) => (
               <li key={item.key} className="flex flex-col gap-2 px-3 py-2">
                 <div className="flex justify-between gap-2">
-                  <span className="font-medium">{item.name}</span>
+                  <span className="flex items-center gap-2">
+                    <span className="font-medium">{item.name}</span>
+                    {editHref && <EditLink href={editHref(item.key)} />}
+                  </span>
                   <span className="text-sm text-gray-600">
                     {item.storage} · {formatShort(item.expires_on!)}까지
                     {isExpired(item, today) && (
@@ -70,7 +76,10 @@ export function DecisionGroups({
             {todo.map((item) => (
               <li key={item.key} className="flex items-center justify-between gap-2 px-3 py-2">
                 <div className="flex flex-col">
-                  <span className="font-medium">{item.name}</span>
+                  <span className="flex items-center gap-2">
+                    <span className="font-medium">{item.name}</span>
+                    {editHref && <EditLink href={editHref(item.key)} />}
+                  </span>
                   <span className="text-sm text-gray-600">
                     {item.decidedByName ? `${item.decidedByName}님이 ` : ""}
                     {item.decision === "use"
@@ -93,5 +102,14 @@ export function DecisionGroups({
         </section>
       )}
     </>
+  );
+}
+
+// 재료 고치기 화면으로 가는 링크 (S12)
+export function EditLink({ href }: { href: string }) {
+  return (
+    <Link href={href} className="text-xs text-gray-500 underline">
+      고치기
+    </Link>
   );
 }
