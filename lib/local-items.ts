@@ -121,6 +121,18 @@ export function decideItem(
   writeItems(items);
 }
 
+/**
+ * "꺼냈어요" / "버렸어요": 끝낸 시각을 기록하고 목록에서 숨긴다 (S4, decisions.md D11).
+ * 기록은 지우지 않는다.
+ */
+export function finishItem(localId: string): void {
+  const now = new Date().toISOString();
+  const items = readItems().map((item) =>
+    item.local_id === localId && item.done_at === null ? { ...item, done_at: now } : item,
+  );
+  writeItems(items);
+}
+
 /** 마지막으로 고른 보관 구분. 처음이면 "냉장" */
 export function readLastStorage(): Storage {
   try {

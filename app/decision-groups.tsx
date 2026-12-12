@@ -2,9 +2,9 @@
 
 import { formatShort, thisSunday } from "@/lib/dates";
 import { isExpired } from "@/lib/inventory";
-import { type LocalItem, decideItem } from "@/lib/local-items";
+import { type LocalItem, decideItem, finishItem } from "@/lib/local-items";
 
-// "결정이 필요해요"·"할 일" 묶음 (slices.md S3, decisions.md D9·D10·D12)
+// "결정이 필요해요"·"할 일" 묶음 (slices.md S3·S4, decisions.md D9·D10·D11·D12)
 // 구분 버튼과 상관없이 늘 보인다. 재료가 없으면 묶음을 숨긴다.
 export function DecisionGroups({
   decide,
@@ -59,13 +59,22 @@ export function DecisionGroups({
           <h2 className="text-lg font-semibold">할 일</h2>
           <ul className="divide-y rounded border border-gray-200">
             {todo.map((item) => (
-              <li key={item.local_id} className="flex justify-between gap-2 px-3 py-2">
-                <span className="font-medium">{item.name}</span>
-                <span className="text-sm text-gray-600">
-                  {item.decision === "use"
-                    ? `쓰기로 정함 · ${formatShort(item.use_by!)}까지`
-                    : "버리기로 정함"}
-                </span>
+              <li key={item.local_id} className="flex items-center justify-between gap-2 px-3 py-2">
+                <div className="flex flex-col">
+                  <span className="font-medium">{item.name}</span>
+                  <span className="text-sm text-gray-600">
+                    {item.decision === "use"
+                      ? `쓰기로 정함 · ${formatShort(item.use_by!)}까지`
+                      : "버리기로 정함"}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => finishItem(item.local_id)}
+                  className="shrink-0 rounded bg-black px-3 py-2 text-sm text-white"
+                >
+                  {item.decision === "use" ? "꺼냈어요" : "버렸어요"}
+                </button>
               </li>
             ))}
           </ul>
