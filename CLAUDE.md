@@ -28,6 +28,7 @@ Claude는 작업을 시작하기 전에 이 파일을 먼저 읽어요.
 - docs/04_prd.md PRD
 - docs/decisions.md 구현 전 결정사항 (기능을 만들 때 이 결정을 따른다)
 - docs/recipes.md 추천 요리용 레시피와 재료 사전
+- docs/slices.md 버티컬 슬라이스 목록 (기능은 이 순서와 완료 조건대로 만든다)
 
 ## 내 서비스 (필요하면 나중에 채워요)
 
