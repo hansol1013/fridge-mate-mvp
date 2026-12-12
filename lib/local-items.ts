@@ -99,6 +99,28 @@ export function addItem(input: {
   return item;
 }
 
+/**
+ * "이번 주에 쓰기" / "버리기"를 정한다 (S3, decisions.md D10).
+ * 유통기한은 바꾸지 않는다. useBy 는 "쓰기"일 때 이번 주 일요일.
+ */
+export function decideItem(
+  localId: string,
+  decision: "use" | "discard",
+  useBy: string | null,
+): void {
+  const items = readItems().map((item) =>
+    item.local_id === localId
+      ? {
+          ...item,
+          decision,
+          decided_at: new Date().toISOString(),
+          use_by: decision === "use" ? useBy : null,
+        }
+      : item,
+  );
+  writeItems(items);
+}
+
 /** 마지막으로 고른 보관 구분. 처음이면 "냉장" */
 export function readLastStorage(): Storage {
   try {

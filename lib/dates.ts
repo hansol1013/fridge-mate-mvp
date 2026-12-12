@@ -67,3 +67,10 @@ export function formatShort(date: string): string {
   const weekday = WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
   return `${m}/${d}(${weekday})`;
 }
+
+/** 이번 주 일요일. 오늘이 일요일이면 오늘 (decisions.md D10) */
+export function thisSunday(today: string): string {
+  const { y, m, d } = parse(today);
+  const weekday = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); // 0 = 일요일
+  return addDays(today, weekday === 0 ? 0 : 7 - weekday);
+}

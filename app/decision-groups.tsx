@@ -1,0 +1,76 @@
+"use client";
+
+import { formatShort, thisSunday } from "@/lib/dates";
+import { isExpired } from "@/lib/inventory";
+import { type LocalItem, decideItem } from "@/lib/local-items";
+
+// "결정이 필요해요"·"할 일" 묶음 (slices.md S3, decisions.md D9·D10·D12)
+// 구분 버튼과 상관없이 늘 보인다. 재료가 없으면 묶음을 숨긴다.
+export function DecisionGroups({
+  decide,
+  todo,
+  today,
+}: {
+  decide: LocalItem[];
+  todo: LocalItem[];
+  today: string;
+}) {
+  return (
+    <>
+      {decide.length > 0 && (
+        <section data-testid="decide-group" className="flex flex-col gap-2">
+          <h2 className="text-lg font-semibold">결정이 필요해요</h2>
+          <ul className="divide-y rounded border border-amber-300 bg-amber-50">
+            {decide.map((item) => (
+              <li key={item.local_id} className="flex flex-col gap-2 px-3 py-2">
+                <div className="flex justify-between gap-2">
+                  <span className="font-medium">{item.name}</span>
+                  <span className="text-sm text-gray-600">
+                    {item.storage} · {formatShort(item.expires_on!)}까지
+                    {isExpired(item, today) && (
+                      <span className="ml-1 font-semibold text-red-600">유통기한 지남</span>
+                    )}
+                  </span>
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => decideItem(item.local_id, "use", thisSunday(today))}
+                    className="flex-1 rounded bg-black px-3 py-2 text-sm text-white"
+                  >
+                    이번 주에 쓰기
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => decideItem(item.local_id, "discard", null)}
+                    className="flex-1 rounded border border-gray-400 px-3 py-2 text-sm"
+                  >
+                    버리기
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {todo.length > 0 && (
+        <section data-testid="todo-group" className="flex flex-col gap-2">
+          <h2 className="text-lg font-semibold">할 일</h2>
+          <ul className="divide-y rounded border border-gray-200">
+            {todo.map((item) => (
+              <li key={item.local_id} className="flex justify-between gap-2 px-3 py-2">
+                <span className="font-medium">{item.name}</span>
+                <span className="text-sm text-gray-600">
+                  {item.decision === "use"
+                    ? `쓰기로 정함 · ${formatShort(item.use_by!)}까지`
+                    : "버리기로 정함"}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
+  );
+}
