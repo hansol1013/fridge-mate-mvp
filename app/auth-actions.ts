@@ -26,9 +26,14 @@ export async function sendLoginLink(_prev: LoginState, formData: FormData): Prom
     options: { emailRedirectTo: `${origin}/auth/callback` },
   });
   if (error) {
+    // 실패 이유를 서버 기록(Vercel Logs)에 남긴다. 이메일 주소는 남기지 않는다.
+    console.error("sendLoginLink failed", { code: error.code, status: error.status });
+    const rateLimited = error.code === "over_email_send_rate_limit" || error.status === 429;
     return {
       status: "error",
-      message: "메일을 보내지 못했어요. 잠시 뒤 다시 해 주세요.",
+      message: rateLimited
+        ? "메일을 너무 자주 요청했어요. 1시간쯤 뒤에 다시 해 주세요."
+        : "메일을 보내지 못했어요. 잠시 뒤 다시 해 주세요.",
       email,
     };
   }
