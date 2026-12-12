@@ -65,7 +65,9 @@ async function AccountBar() {
     <Bar tone="gray">
       <span>{account.displayName}</span>
       <span>·</span>
-      <span>{account.householdName} 냉장고</span>
+      <Link href="/household" className="underline">
+        {account.householdName} 냉장고
+      </Link>
       <span>·</span>
       <SignOutButton />
     </Bar>
