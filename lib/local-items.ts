@@ -133,6 +133,12 @@ export function finishItem(localId: string): void {
   writeItems(items);
 }
 
+/** 서버(내 가구)로 옮긴 뒤 휴대폰 재료를 비운다 (S6). 마지막으로 고른 구분은 남긴다. */
+export function clearItems(): void {
+  localStorage.removeItem(ITEMS_KEY);
+  window.dispatchEvent(new Event(CHANGE_EVENT));
+}
+
 /** 마지막으로 고른 보관 구분. 처음이면 "냉장" */
 export function readLastStorage(): Storage {
   try {

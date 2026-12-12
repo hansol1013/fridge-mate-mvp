@@ -3,47 +3,56 @@
 import Link from "next/link";
 import { use, useState } from "react";
 import { browser } from "react-dom";
-import {
-  QUICK_PICKS,
-  type QuickPickKey,
-  formatShort,
-  quickPickDate,
-  todayKst,
-} from "@/lib/dates";
-import {
-  STORAGES,
-  type LocalItem,
-  type Storage,
-  addItem,
-  readLastStorage,
-} from "@/lib/local-items";
-
-// 유통기한 선택: 빠른 선택 / 기한 없음 / 달력
-type Expiry =
-  | { kind: "quick"; key: QuickPickKey }
-  | { kind: "none" }
-  | { kind: "date"; value: string };
-
-function resolveExpiry(expiry: Expiry): string | null {
-  if (expiry.kind === "none") return null;
-  if (expiry.kind === "date") return expiry.value;
-  return quickPickDate(expiry.key, todayKst());
-}
+import { QUICK_PICKS, formatShort, todayKst } from "@/lib/dates";
+import { type Expiry, resolveExpiry } from "@/lib/expiry";
+import { STORAGES, type Storage, addItem, readLastStorage } from "@/lib/local-items";
+import { type SavedItem, createItem } from "../../item-actions";
 
 const chip = (selected: boolean) =>
   `rounded border px-3 py-2 text-sm ${
     selected ? "border-black bg-black text-white" : "border-gray-300"
   }`;
 
-export function NewItemForm() {
-  // 마지막으로 고른 구분을 브라우저 저장소에서 읽는다.
+// 로그인 전: 이 휴대폰에 저장한다. 마지막 구분은 브라우저 저장소에서 읽는다.
+export function LocalNewItemForm() {
   use(browser("마지막으로 고른 보관 구분은 localStorage에 있다."));
+  return <NewItemForm mode="local" initialStorage={readLastStorage()} />;
+}
 
+// mode: "local" 은 이 휴대폰에, "server" 는 내 가구(서버)에 저장한다 (S7)
+export function NewItemForm({
+  mode,
+  initialStorage,
+}: {
+  mode: "local" | "server";
+  initialStorage: Storage;
+}) {
   const [name, setName] = useState("");
-  const [storage, setStorage] = useState<Storage>(() => readLastStorage());
+  const [storage, setStorage] = useState<Storage>(initialStorage);
   const [expiry, setExpiry] = useState<Expiry | null>(null);
   const [errors, setErrors] = useState<{ name?: string; expiry?: string }>({});
-  const [saved, setSaved] = useState<LocalItem | null>(null);
+  const [saved, setSaved] = useState<SavedItem | null>(null);
+  const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  async function save(expiryValue: Expiry) {
+    if (mode === "local") {
+      setSaved(addItem({ name, storage, expires_on: resolveExpiry(expiryValue, todayKst()) }));
+      return;
+    }
+    // ⑤ 저장 실패 → "다시 시도"
+    setPending(true);
+    setFailed(false);
+    let result: SavedItem | null = null;
+    try {
+      result = await createItem({ name, storage, expiry: expiryValue });
+    } catch {
+      // 네트워크 오류도 실패로 보여 준다
+    }
+    setPending(false);
+    if (result) setSaved(result);
+    else setFailed(true);
+  }
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -54,8 +63,7 @@ export function NewItemForm() {
     }
     setErrors(nextErrors);
     if (nextErrors.name || nextErrors.expiry || !expiry) return;
-
-    setSaved(addItem({ name, storage, expires_on: resolveExpiry(expiry) }));
+    void save(expiry);
   }
 
   function handleAddAnother() {
@@ -64,6 +72,7 @@ export function NewItemForm() {
     setExpiry(null);
     setErrors({});
     setSaved(null);
+    setFailed(false);
   }
 
   if (saved) {
@@ -160,7 +169,7 @@ export function NewItemForm() {
           <span className="text-sm text-gray-600">
             {expiry.kind === "none"
               ? "기한 없음"
-              : `${formatShort(resolveExpiry(expiry)!)}까지`}
+              : `${formatShort(resolveExpiry(expiry, todayKst())!)}까지`}
           </span>
         )}
         {errors.expiry && (
@@ -168,8 +177,20 @@ export function NewItemForm() {
         )}
       </fieldset>
 
-      <button type="submit" className="rounded bg-black px-4 py-3 text-white">
-        저장
+      {failed && (
+        <p data-testid="save-failed" className="flex justify-between rounded bg-red-50 px-3 py-2 text-sm text-red-800">
+          <span>저장하지 못했어요</span>
+          <button type="submit" className="font-semibold underline">
+            다시 시도
+          </button>
+        </p>
+      )}
+      <button
+        type="submit"
+        disabled={pending}
+        className="rounded bg-black px-4 py-3 text-white disabled:opacity-50"
+      >
+        {pending ? "저장하는 중…" : "저장"}
       </button>
     </form>
   );

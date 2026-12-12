@@ -1,11 +1,20 @@
 import "server-only";
 import { connection } from "next/server";
+import { STORAGES, type Storage } from "./local-items";
 import { createClient } from "./supabase/server";
 
 export type Account =
   | { status: "guest" }
   | { status: "no-household"; userId: string }
-  | { status: "member"; userId: string; displayName: string; householdName: string };
+  | {
+      status: "member";
+      userId: string;
+      householdId: string;
+      displayName: string;
+      /** 마지막으로 고른 보관 구분 (S7) */
+      lastStorage: Storage;
+      householdName: string;
+    };
 
 // 지금 로그인한 사람과 그 사람의 가구. 쿠키를 읽으므로 <Suspense> 안에서만 부른다.
 export async function getAccount(): Promise<Account> {
@@ -19,17 +28,21 @@ export async function getAccount(): Promise<Account> {
   const [{ data: member }, { data: profile }] = await Promise.all([
     supabase
       .from("household_members")
-      .select("households(name)")
+      .select("household_id, households(name)")
       .eq("user_id", userId)
-      .maybeSingle<{ households: { name: string } | null }>(),
-    supabase.from("profiles").select("display_name").eq("id", userId).maybeSingle(),
+      .maybeSingle<{ household_id: string; households: { name: string } | null }>(),
+    supabase.from("profiles").select("display_name, last_storage").eq("id", userId).maybeSingle(),
   ]);
 
   if (!member?.households || !profile) return { status: "no-household", userId };
   return {
     status: "member",
     userId,
+    householdId: member.household_id,
     displayName: profile.display_name,
+    lastStorage: (STORAGES as readonly string[]).includes(profile.last_storage)
+      ? (profile.last_storage as Storage)
+      : "냉장",
     householdName: member.households.name,
   };
 }

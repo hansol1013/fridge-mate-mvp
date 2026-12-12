@@ -1,5 +1,5 @@
 // 재고 목록의 거르기·정렬 규칙 (decisions.md D12 3번 묶음, slices.md S2)
-// 로그인 전(브라우저)과 로그인 후(서버, S7) 모두 같은 규칙을 쓴다.
+// 로그인 전(브라우저)과 로그인 후(서버) 모두 같은 규칙을 쓴다.
 
 import { addDays } from "./dates";
 import type { Storage } from "./local-items";
@@ -11,7 +11,16 @@ export type InventoryItem = {
   expires_on: string | null;
   created_at: string;
   decision: "use" | "discard" | null;
+  /** "이번 주에 쓰기"로 정한 주의 일요일 */
+  use_by: string | null;
   done_at: string | null;
+};
+
+/** 화면에 그리는 재료. key 는 브라우저 재료면 local_id, 서버 재료면 id */
+export type ViewItem = InventoryItem & {
+  key: string;
+  /** 쓰기·버리기를 정한 사람 이름 (로그인 뒤, S7). 로그인 전에는 없음 */
+  decidedByName?: string | null;
 };
 
 export type StorageFilter = "전체" | Storage;
