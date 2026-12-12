@@ -38,6 +38,44 @@ export function readItems(): LocalItem[] {
   }
 }
 
+// ---- 화면이 저장소 변화를 따라가게 하는 부분 (S2) ----
+// Cache Components 에서는 다른 화면으로 갔다 와도 이전 화면이 그대로 남아 있다(Activity).
+// 그래서 화면은 useSyncExternalStore 로 저장소를 구독하고, 저장할 때마다 알림을 보낸다.
+
+const CHANGE_EVENT = "fridge-mate:items-changed";
+const EMPTY: LocalItem[] = [];
+let cachedRaw: string | null = null;
+let cachedItems: LocalItem[] = EMPTY;
+
+/** 같은 내용이면 같은 배열을 돌려준다 (useSyncExternalStore 규칙) */
+export function getItemsSnapshot(): LocalItem[] {
+  const raw = localStorage.getItem(ITEMS_KEY);
+  if (raw !== cachedRaw) {
+    cachedRaw = raw;
+    cachedItems = raw ? readItems() : EMPTY;
+  }
+  return cachedItems;
+}
+
+export function getServerItemsSnapshot(): LocalItem[] {
+  return EMPTY;
+}
+
+export function subscribeItems(onChange: () => void): () => void {
+  // 같은 탭에서 저장했을 때(CHANGE_EVENT)와 다른 탭에서 저장했을 때(storage) 모두 반영
+  window.addEventListener(CHANGE_EVENT, onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener(CHANGE_EVENT, onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+function writeItems(items: LocalItem[]) {
+  localStorage.setItem(ITEMS_KEY, JSON.stringify(items));
+  window.dispatchEvent(new Event(CHANGE_EVENT));
+}
+
 export function addItem(input: {
   name: string;
   storage: Storage;
@@ -56,7 +94,7 @@ export function addItem(input: {
   };
   const items = readItems();
   items.push(item);
-  localStorage.setItem(ITEMS_KEY, JSON.stringify(items));
+  writeItems(items);
   localStorage.setItem(LAST_STORAGE_KEY, item.storage);
   return item;
 }
