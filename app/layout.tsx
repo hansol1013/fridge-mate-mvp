@@ -17,7 +17,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <link rel="stylesheet" href={PRETENDARD_CSS} precedence="default" />
       </head>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        {/* 휴대폰: 흰 화면 가득 / 768px(breakpoint-medium) 이상: 회색 바탕 위에 흰 앱 카드 */}
+        <div className="flex min-h-screen w-full flex-1 flex-col bg-background-gray-0 md:bg-background-gray-100 md:py-8">
+          <div className="mx-auto flex w-full max-w-md flex-1 flex-col bg-background-gray-0 md:overflow-hidden md:rounded-24 md:shadow-level-2">
+            {children}
+          </div>
+        </div>
+      </body>
     </html>
   );
 }

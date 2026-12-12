@@ -17,8 +17,8 @@ export function LocalNotice() {
 }
 
 function Bar({ children, tone = "amber" }: { children: React.ReactNode; tone?: "amber" | "gray" }) {
-  // 로그인 전(휴대폰에만 저장): 보조 노랑 / 로그인 후: 회색
-  const color = tone === "amber" ? "bg-secondary-50 border border-secondary-200" : "bg-background-gray-100";
+  // 로그인 전(휴대폰에만 저장): 연한 회색+테두리 / 로그인 후: 회색
+  const color = tone === "amber" ? "bg-gray-50 border border-gray-200" : "bg-background-gray-100";
   return (
     <div
       data-testid="account-bar"

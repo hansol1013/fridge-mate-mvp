@@ -42,13 +42,13 @@ export function button(kind: ButtonKind = "primary", size: ButtonSize = "md", ex
 /** 글자 링크 */
 export const textLink = `text-primary-800 underline underline-offset-2 hover:text-primary-900 ${focusRing}`;
 
-/** 필터 칩 (Secondary 계열) */
+/** 필터 칩 (회색 계열: 고르면 진한 회색) */
 export function chip(selected: boolean) {
   return [
     "h-9 rounded-20 border px-3 text-label-m transition-colors",
     focusRing,
     selected
-      ? "border-secondary-700 bg-secondary-100 font-semibold text-font-gray-900"
+      ? "border-gray-900 bg-gray-900 font-semibold text-font-w-gray-0"
       : "border-border-gray-200 bg-background-gray-0 text-font-gray-700 hover:bg-background-gray-50",
   ].join(" ");
 }
@@ -68,7 +68,7 @@ type NoticeTone = "info" | "success" | "warning" | "error";
 const NOTICE_TONE: Record<NoticeTone, string> = {
   info: "bg-primary-50 text-font-gray-900",
   success: "border border-border-gray-200 bg-background-gray-50 text-font-gray-900",
-  warning: "bg-secondary-50 text-font-gray-900",
+  warning: "bg-gray-50 text-font-gray-900",
   error: "border border-system-red bg-background-gray-0 text-font-gray-900",
 };
 

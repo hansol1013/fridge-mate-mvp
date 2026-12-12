@@ -31,7 +31,7 @@ export function DecisionGroups({
       {decide.length > 0 && (
         <section data-testid="decide-group" className="flex flex-col gap-2">
           <h2 className={sectionTitle}>결정이 필요해요</h2>
-          <ul className="divide-y divide-secondary-200 rounded-12 border border-secondary-600 bg-secondary-50">
+          <ul className="divide-y divide-gray-200 rounded-12 border border-gray-300 bg-gray-50">
             {decide.map((item) => (
               <li key={item.key} className="flex flex-col gap-3 px-4 py-3">
                 <div className="flex justify-between gap-2">

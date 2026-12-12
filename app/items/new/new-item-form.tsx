@@ -157,7 +157,7 @@ export function NewItemForm({
             value={expiry?.kind === "date" ? expiry.value : ""}
             onChange={(e) => setExpiry({ kind: "date", value: e.target.value })}
             className={`h-9 rounded-8 border px-2 text-body-2 ${
-              expiry?.kind === "date" ? "border-secondary-700 bg-secondary-100" : "border-border-gray-300"
+              expiry?.kind === "date" ? "border-gray-900 bg-gray-100" : "border-border-gray-300"
             }`}
           />
         </label>
