@@ -26,6 +26,8 @@ Claude는 작업을 시작하기 전에 이 파일을 먼저 읽어요.
 - docs/02_interview.md 인터뷰
 - docs/03_domain-story.md 도메인 스토리
 - docs/04_prd.md PRD
+- docs/decisions.md 구현 전 결정사항 (기능을 만들 때 이 결정을 따른다)
+- docs/recipes.md 추천 요리용 레시피와 재료 사전
 
 ## 내 서비스 (필요하면 나중에 채워요)
 
