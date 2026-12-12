@@ -1,0 +1,82 @@
+"use server";
+
+import { refresh } from "next/cache";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export type LoginState =
+  | { status: "idle" }
+  | { status: "sent"; email: string }
+  | { status: "error"; message: string; email: string };
+
+// 이메일 로그인 링크 보내기 (decisions.md D2)
+export async function sendLoginLink(_prev: LoginState, formData: FormData): Promise<LoginState> {
+  const email = String(formData.get("email") ?? "").trim();
+  if (!EMAIL_RE.test(email)) {
+    return { status: "error", message: "이메일 형식을 확인해 주세요.", email };
+  }
+
+  const origin = (await headers()).get("origin");
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithOtp({
+    email,
+    options: { emailRedirectTo: `${origin}/auth/callback` },
+  });
+  if (error) {
+    return {
+      status: "error",
+      message: "메일을 보내지 못했어요. 잠시 뒤 다시 해 주세요.",
+      email,
+    };
+  }
+  return { status: "sent", email };
+}
+
+export type WelcomeState = {
+  errors: { displayName?: string; householdName?: string; form?: string };
+  displayName: string;
+  householdName: string;
+};
+
+// 이름 저장 + 가구 만들기 + 나를 구성원으로 (DB 함수 create_household 로 한 번에)
+export async function createHousehold(
+  _prev: WelcomeState,
+  formData: FormData,
+): Promise<WelcomeState> {
+  const displayName = String(formData.get("displayName") ?? "").trim();
+  const householdName = String(formData.get("householdName") ?? "").trim();
+  const errors: WelcomeState["errors"] = {};
+  if (!displayName) errors.displayName = "내 이름을 적어 주세요.";
+  if (!householdName) errors.householdName = "가구 이름을 적어 주세요.";
+  if (displayName.length > 30) errors.displayName = "30자까지 적을 수 있어요.";
+  if (householdName.length > 30) errors.householdName = "30자까지 적을 수 있어요.";
+  if (errors.displayName || errors.householdName) return { errors, displayName, householdName };
+
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  if (!data?.claims?.sub) redirect("/login");
+
+  const { error } = await supabase.rpc("create_household", {
+    p_display_name: displayName,
+    p_household_name: householdName,
+  });
+  if (error && !error.message.includes("already_in_household")) {
+    return {
+      errors: { form: "저장하지 못했어요. 잠시 뒤 다시 해 주세요." },
+      displayName,
+      householdName,
+    };
+  }
+  refresh();
+  redirect("/");
+}
+
+export async function signOut() {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  refresh();
+  redirect("/");
+}
