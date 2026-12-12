@@ -55,7 +55,8 @@ export async function importLocalItems(raw: unknown): Promise<ImportResult> {
       decision = null;
       decidedAt = null;
     }
-    const doneAt = isoOrNull(entry.done_at);
+    // 끝냄은 정한 재료에만 있다 (DB 규칙과 같게, 하나라도 어긋나면 전체 옮기기가 실패하므로)
+    const doneAt = decision ? isoOrNull(entry.done_at) : null;
 
     rows.push({
       household_id: member.household_id,
