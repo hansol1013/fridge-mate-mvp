@@ -31,34 +31,34 @@ export function DecisionGroups({
       {decide.length > 0 && (
         <section data-testid="decide-group" className="flex flex-col gap-2">
           <h2 className={sectionTitle}>결정이 필요해요</h2>
-          <ul className="divide-y divide-gray-200 rounded-12 border border-gray-300 bg-gray-50">
+          <ul className={`divide-y divide-border-gray-100 ${card}`}>
             {decide.map((item) => (
-              <li key={item.key} className="flex flex-col gap-3 px-4 py-3">
-                <div className="flex justify-between gap-2">
+              <li key={item.key} className="flex items-center justify-between gap-2 px-4 py-3">
+                <div className="flex min-w-0 flex-col">
                   <span className="flex items-center gap-2">
                     <span className="text-body-1 font-medium text-font-gray-900">{item.name}</span>
                     {editHref && <EditLink href={editHref(item.key)} />}
                   </span>
                   <span className="text-body-2 text-font-gray-700">
                     {item.storage} · {formatShort(item.expires_on!)}까지
-                    {isExpired(item, today) && (
-                      <span className="ml-1 font-semibold text-system-red">유통기한 지남</span>
-                    )}
                   </span>
+                  {isExpired(item, today) && (
+                    <span className="text-body-2 font-semibold text-system-red">유통기한 지남</span>
+                  )}
                 </div>
                 {actions && (
-                  <div className="flex gap-2">
+                  <div className="flex shrink-0 gap-2">
                     <button
                       type="button"
                       onClick={() => actions.onDecide(item.key, "use")}
-                      className={button("tonal", "sm", "flex-1")}
+                      className={button("tonal", "sm")}
                     >
                       이번 주에 쓰기
                     </button>
                     <button
                       type="button"
                       onClick={() => actions.onDecide(item.key, "discard")}
-                      className={button("secondary", "sm", "flex-1")}
+                      className={button("secondary", "sm")}
                     >
                       버리기
                     </button>

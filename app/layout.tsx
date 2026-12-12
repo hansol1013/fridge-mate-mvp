@@ -18,9 +18,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <link rel="stylesheet" href={PRETENDARD_CSS} precedence="default" />
       </head>
       <body className="flex min-h-full flex-col">
-        {/* 휴대폰: 흰 화면 가득 / 768px(breakpoint-medium) 이상: 회색 바탕 위에 흰 앱 카드 */}
-        <div className="flex min-h-screen w-full flex-1 flex-col bg-background-gray-0 md:bg-background-gray-100 md:py-8">
-          <div className="mx-auto flex w-full max-w-md flex-1 flex-col bg-background-gray-0 md:overflow-hidden md:rounded-24 md:shadow-level-2">
+        {/* 휴대폰: 흰 화면 가득, 페이지가 스크롤된다
+            768px(breakpoint-medium) 이상: 회색 바탕 가운데에 위아래 꽉 찬 흰 앱 영역(양옆 그림자).
+            바깥 페이지는 스크롤되지 않고 앱 영역 안에서만 스크롤된다(스크롤 막대는 숨김) */}
+        <div className="flex min-h-screen w-full flex-1 flex-col bg-background-gray-0 md:h-dvh md:min-h-0 md:flex-none md:overflow-hidden md:bg-background-gray-100">
+          <div className="mx-auto flex w-full max-w-md flex-1 flex-col bg-background-gray-0 md:min-h-0 md:overflow-y-auto md:shadow-level-2 md:[scrollbar-width:none]">
             {children}
           </div>
         </div>
