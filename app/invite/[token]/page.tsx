@@ -5,15 +5,16 @@ import { getAccount } from "@/lib/account";
 import { createClient } from "@/lib/supabase/server";
 import { LocalNotice } from "../../local-notice";
 import { JoinForm } from "./join-form";
+import { button, helperText, notice, pageMain, pageTitle, textLink } from "@/app/ui";
 
 // 초대 링크를 연 화면 (slices.md S9)
 // ① 로그인 안 함 ② 들어갈까요? ③ 만료 ④ 없는 링크 ⑤ 이미 다른 가구 ⑥ 이미 이 가구 → /
 export default function InvitePage({ params }: PageProps<"/invite/[token]">) {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-4">
+    <main className={pageMain}>
       <LocalNotice />
-      <h1 className="text-2xl font-semibold">가구 초대</h1>
-      <Suspense fallback={<p>불러오는 중…</p>}>
+      <h1 className={pageTitle}>가구 초대</h1>
+      <Suspense fallback={<p className={helperText}>불러오는 중…</p>}>
         <Invite params={params} />
       </Suspense>
     </main>
@@ -37,7 +38,7 @@ async function Invite({ params }: Pick<PageProps<"/invite/[token]">, "params">) 
         <p data-testid="invite-guest">함께 쓰자는 초대를 받았어요. 로그인하면 들어갈 수 있어요.</p>
         <Link
           href={`/login?next=${encodeURIComponent(`/invite/${token}`)}`}
-          className="rounded bg-black px-4 py-3 text-center text-white"
+          className={button("primary")}
         >
           로그인
         </Link>
@@ -71,10 +72,10 @@ async function Invite({ params }: Pick<PageProps<"/invite/[token]">, "params">) 
 
   return (
     <div className="flex flex-col gap-3">
-      <p data-testid="invite-status" className="rounded bg-red-50 px-3 py-2 text-red-800">
+      <p data-testid="invite-status" className={notice("error")}>
         {message}
       </p>
-      <Link href="/" className="text-center underline">
+      <Link href="/" className={`text-center text-body-2 ${textLink}`}>
         처음으로
       </Link>
     </div>

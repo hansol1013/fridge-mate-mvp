@@ -3,6 +3,8 @@
 import { useState, useTransition } from "react";
 import type { ViewItem } from "@/lib/inventory";
 import { InventoryView } from "./inventory-view";
+import { Notice } from "./notice";
+import { button } from "./ui";
 import { decideServerItem, finishServerItem } from "./item-actions";
 
 type Op = { kind: "decide"; key: string; decision: "use" | "discard" } | { kind: "finish"; key: string };
@@ -32,15 +34,17 @@ export function ServerInventory({ items, today }: { items: ViewItem[]; today: st
   return (
     <div className={`flex flex-col gap-4 ${pending ? "opacity-60" : ""}`}>
       {failedOp && (
-        <div
-          data-testid="save-failed"
-          className="flex items-center justify-between gap-2 rounded bg-red-50 px-3 py-2 text-sm text-red-800"
+        <Notice
+          tone="error"
+          testId="save-failed"
+          action={
+            <button type="button" onClick={() => run(failedOp)} className={button("secondary", "sm")}>
+              다시 시도
+            </button>
+          }
         >
-          <span>저장하지 못했어요</span>
-          <button type="button" onClick={() => run(failedOp)} className="font-semibold underline">
-            다시 시도
-          </button>
-        </div>
+          저장하지 못했어요
+        </Notice>
       )}
       <InventoryView
         items={items}

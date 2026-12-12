@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { formatShort } from "@/lib/dates";
+import { itemEmoji } from "@/lib/item-emoji";
 import {
   type StorageFilter,
   type ViewItem,
@@ -12,13 +13,9 @@ import {
 } from "@/lib/inventory";
 import { STORAGES } from "@/lib/local-items";
 import { DecisionGroups, EditLink, type ItemActions } from "./decision-groups";
+import { badge, button, card, chip, sectionTitle } from "./ui";
 
 const FILTERS: StorageFilter[] = ["전체", ...STORAGES];
-
-const chip = (selected: boolean) =>
-  `rounded border px-3 py-1 text-sm ${
-    selected ? "border-black bg-black text-white" : "border-gray-300"
-  }`;
 
 // 재고 목록 화면: 결정이 필요해요 → 할 일 → 냉장고에 있어요 (decisions.md D12)
 // 휴대폰 재료(로그인 전)와 서버 재료(로그인 후)가 같은 화면을 쓴다.
@@ -43,9 +40,9 @@ export function InventoryView({
   if (total === 0) {
     return (
       <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">냉장고에 있어요</h2>
-        <p data-testid="empty">아직 남긴 재료가 없어요</p>
-        <Link href="/items/new" className="rounded bg-black px-4 py-3 text-center text-white">
+        <h2 className={sectionTitle}>냉장고에 있어요</h2>
+        <p data-testid="empty" className="text-body-1 text-font-gray-700">아직 남긴 재료가 없어요</p>
+        <Link href="/items/new" className={button("primary", "md", "w-full")}>
           재료 남기기
         </Link>
       </section>
@@ -61,8 +58,8 @@ export function InventoryView({
 
       <section className="flex flex-col gap-3">
         <div className="flex items-baseline justify-between">
-          <h2 className="text-lg font-semibold">냉장고에 있어요</h2>
-          <span data-testid="item-count" className="text-sm text-gray-600">
+          <h2 className={sectionTitle}>냉장고에 있어요</h2>
+          <span data-testid="item-count" className="text-body-2 text-font-gray-700">
             남긴 재료 {total}개
           </span>
         </div>
@@ -83,28 +80,32 @@ export function InventoryView({
 
         {shown.length === 0 ? (
           // ③ 고른 구분에 재료 없음
-          <p data-testid="filter-empty" className="text-gray-600">
+          <p data-testid="filter-empty" className="text-body-2 text-font-gray-700">
             {filter === "전체" ? "여기에 남은 재료가 없어요" : `${filter}에 남긴 재료가 없어요`}
           </p>
         ) : (
           // ② 재료 있음
-          <ul data-testid="fridge-list" className="divide-y rounded border border-gray-200">
+          <ul data-testid="fridge-list" className="grid grid-cols-3 gap-2">
             {shown.map((item) => (
-              <li key={item.key} className="flex items-center justify-between gap-2 px-3 py-2">
-                <span className="font-medium">{item.name}</span>
-                <span className="flex items-center gap-3 text-sm text-gray-600">
-                  <span>
-                    {item.storage} ·{" "}
-                    {item.expires_on ? `${formatShort(item.expires_on)}까지` : "기한 없음"}
-                  </span>
-                  {editHref && <EditLink href={editHref(item.key)} />}
+              <li key={item.key} className={`flex flex-col items-center gap-1 px-2 pt-3 pb-3 text-center ${card}`}>
+                <span
+                  aria-hidden
+                  className="flex h-12 w-12 items-center justify-center rounded-24 bg-background-gray-50 text-tutie-1"
+                >
+                  {itemEmoji(item.name, item.storage)}
                 </span>
+                <span className="mt-1 w-full truncate text-body-2 font-semibold text-font-gray-900">{item.name}</span>
+                <span className={badge}>{item.storage}</span>
+                <span className="text-caption-1 text-font-gray-700">
+                  {item.expires_on ? `${formatShort(item.expires_on)}까지` : "기한 없음"}
+                </span>
+                {editHref && <EditLink href={editHref(item.key)} />}
               </li>
             ))}
           </ul>
         )}
 
-        <Link href="/items/new" className="rounded bg-black px-4 py-3 text-center text-white">
+        <Link href="/items/new" className={button("primary", "md", "w-full")}>
           재료 남기기
         </Link>
       </section>

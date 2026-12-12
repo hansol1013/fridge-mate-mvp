@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { type WelcomeState, createHousehold } from "../auth-actions";
+import { button, errorText, fieldLabel, input } from "@/app/ui";
 
 export function WelcomeForm() {
   const [state, action, pending] = useActionState<WelcomeState, FormData>(createHousehold, {
@@ -13,34 +14,34 @@ export function WelcomeForm() {
   return (
     <form action={action} noValidate className="flex flex-col gap-4">
       <label className="flex flex-col gap-1">
-        <span className="font-medium">내 이름</span>
+        <span className={fieldLabel}>내 이름</span>
         <input
           name="displayName"
           defaultValue={state.displayName}
           placeholder="예: 지은"
-          className="rounded border border-gray-300 px-3 py-2"
+          className={input}
         />
         {state.errors.displayName && (
-          <span className="text-sm text-red-600">{state.errors.displayName}</span>
+          <span className={errorText}>{state.errors.displayName}</span>
         )}
       </label>
       <label className="flex flex-col gap-1">
-        <span className="font-medium">가구 이름</span>
+        <span className={fieldLabel}>가구 이름</span>
         <input
           name="householdName"
           defaultValue={state.householdName}
           placeholder="예: 우리집"
-          className="rounded border border-gray-300 px-3 py-2"
+          className={input}
         />
         {state.errors.householdName && (
-          <span className="text-sm text-red-600">{state.errors.householdName}</span>
+          <span className={errorText}>{state.errors.householdName}</span>
         )}
       </label>
-      {state.errors.form && <p className="text-sm text-red-600">{state.errors.form}</p>}
+      {state.errors.form && <p className={errorText}>{state.errors.form}</p>}
       <button
         type="submit"
         disabled={pending}
-        className="rounded bg-black px-4 py-3 text-white disabled:opacity-50"
+        className={button("primary")}
       >
         {pending ? "저장하는 중…" : "시작하기"}
       </button>

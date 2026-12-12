@@ -9,10 +9,10 @@ import { ServerInventory } from "./server-inventory";
 
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-4">
+    <main className="mx-auto flex w-full max-w-md flex-col gap-6 px-4 pt-4 pb-10">
       <LocalNotice />
-      <h1 className="text-2xl font-semibold">냉장고 메이트</h1>
-      <Suspense fallback={<p>불러오는 중…</p>}>
+      <h1 className="text-tutie-1 font-semibold text-font-gray-900">냉장고 메이트</h1>
+      <Suspense fallback={<p className="text-body-2 text-font-gray-700">불러오는 중…</p>}>
         <Inventory />
       </Suspense>
     </main>
@@ -25,7 +25,7 @@ async function Inventory() {
 
   if (account.status !== "member") {
     return (
-      <Suspense fallback={<p>불러오는 중…</p>}>
+      <Suspense fallback={<p className="text-body-2 text-font-gray-700">불러오는 중…</p>}>
         <InventoryList />
       </Suspense>
     );
@@ -33,7 +33,7 @@ async function Inventory() {
 
   const items = await getHouseholdItems(account.householdId);
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       <Suspense fallback={null}>
         <LocalImport />
       </Suspense>

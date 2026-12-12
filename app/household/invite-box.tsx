@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { createInvite } from "./invite-actions";
+import { button, errorText, helperText, input } from "@/app/ui";
 
 // 초대 링크 상태 (slices.md S8)
 // ① 링크 없음 ② 링크 있음 ③ 복사됨 ④ 만료됨(다시 만들기)
@@ -46,7 +47,7 @@ export function InviteBox({
       type="button"
       onClick={make}
       disabled={pending}
-      className="rounded bg-black px-4 py-3 text-white disabled:opacity-50"
+      className={button("primary")}
     >
       {pending ? "만드는 중…" : label}
     </button>
@@ -60,7 +61,7 @@ export function InviteBox({
       ) : expired ? (
         // ④ 만료됨
         <>
-          <p data-testid="invite-expired" className="text-sm text-red-700">
+          <p data-testid="invite-expired" className={errorText}>
             링크가 만료됐어요
           </p>
           {makeButton("다시 만들기")}
@@ -73,20 +74,20 @@ export function InviteBox({
             readOnly
             value={url}
             onFocus={(e) => e.currentTarget.select()}
-            className="rounded border border-gray-300 px-3 py-2 text-sm"
+            className={`${input} text-body-2`}
           />
-          <p className="text-sm text-gray-600">{expiresLabel}까지 쓸 수 있어요</p>
+          <p className={helperText}>{expiresLabel}까지 쓸 수 있어요</p>
           <button
             type="button"
             onClick={copy}
-            className="rounded bg-black px-4 py-3 text-white"
+            className={button("primary")}
           >
             {copied ? "복사됨" : "복사"}
           </button>
-          <p className="text-xs text-gray-500">카카오톡 등으로 함께 쓸 사람에게 보내 주세요.</p>
+          <p className="text-caption-1 text-font-gray-500">카카오톡 등으로 함께 쓸 사람에게 보내 주세요.</p>
         </>
       )}
-      {failed && <p className="text-sm text-red-600">링크를 만들지 못했어요. 다시 해 주세요.</p>}
+      {failed && <p className={errorText}>링크를 만들지 못했어요. 다시 해 주세요.</p>}
     </div>
   );
 }

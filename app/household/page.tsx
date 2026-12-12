@@ -6,19 +6,20 @@ import { getAccount } from "@/lib/account";
 import { getLatestInvite, getMembers } from "@/lib/household";
 import { LocalNotice } from "../local-notice";
 import { InviteBox } from "./invite-box";
+import { button, card, helperText, pageMain, pageTitle, sectionTitle, textLink } from "@/app/ui";
 
 // 가구 화면: 구성원 이름 목록 + 초대 링크 (slices.md S8)
 export default function HouseholdPage() {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-4">
+    <main className={pageMain}>
       <LocalNotice />
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">우리 가구</h1>
-        <Link href="/" className="text-sm underline">
+        <h1 className={pageTitle}>우리 가구</h1>
+        <Link href="/" className={`text-body-2 ${textLink}`}>
           처음으로
         </Link>
       </div>
-      <Suspense fallback={<p>불러오는 중…</p>}>
+      <Suspense fallback={<p className={helperText}>불러오는 중…</p>}>
         <Household />
       </Suspense>
     </main>
@@ -33,7 +34,7 @@ async function Household() {
     return (
       <div className="flex flex-col gap-3">
         <p data-testid="household-guest">로그인하면 함께 쓸 수 있어요</p>
-        <Link href="/login" className="rounded bg-black px-4 py-3 text-center text-white">
+        <Link href="/login" className={button("primary")}>
           로그인
         </Link>
       </div>
@@ -41,7 +42,7 @@ async function Household() {
   }
   if (account.status === "no-household") {
     return (
-      <Link href="/welcome" className="rounded bg-black px-4 py-3 text-center text-white">
+      <Link href="/welcome" className={button("primary")}>
         이름과 가구 정하기
       </Link>
     );
@@ -63,10 +64,10 @@ async function Household() {
   return (
     <div className="flex flex-col gap-6">
       <section className="flex flex-col gap-2">
-        <h2 className="text-lg font-semibold">{account.householdName} 냉장고</h2>
-        <ul data-testid="member-list" className="divide-y rounded border border-gray-200">
+        <h2 className={sectionTitle}>{account.householdName} 냉장고</h2>
+        <ul data-testid="member-list" className={`divide-y divide-border-gray-100 ${card}`}>
           {members.map((name, i) => (
-            <li key={i} className="px-3 py-2">
+            <li key={i} className="px-4 py-3 text-body-1 text-font-gray-900">
               {name}
             </li>
           ))}
@@ -74,7 +75,7 @@ async function Household() {
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="text-lg font-semibold">함께 쓸 사람 초대하기</h2>
+        <h2 className={sectionTitle}>함께 쓸 사람 초대하기</h2>
         <InviteBox url={url} expiresLabel={expiresLabel} expired={expired} />
       </section>
     </div>

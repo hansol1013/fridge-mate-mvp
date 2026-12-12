@@ -3,18 +3,19 @@ import { Suspense } from "react";
 import { LocalNotice } from "../../local-notice";
 import { getAccount } from "@/lib/account";
 import { LocalNewItemForm, NewItemForm } from "./new-item-form";
+import { helperText, pageMain, pageTitle, textLink } from "@/app/ui";
 
 export default function NewItemPage() {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-4">
+    <main className={pageMain}>
       <LocalNotice />
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">재료 남기기</h1>
-        <Link href="/" className="text-sm underline">
+        <h1 className={pageTitle}>재료 남기기</h1>
+        <Link href="/" className={`text-body-2 ${textLink}`}>
           처음으로
         </Link>
       </div>
-      <Suspense fallback={<p>불러오는 중…</p>}>
+      <Suspense fallback={<p className={helperText}>불러오는 중…</p>}>
         <FormForAccount />
       </Suspense>
     </main>
@@ -28,7 +29,7 @@ async function FormForAccount() {
     return <NewItemForm mode="server" initialStorage={account.lastStorage} />;
   }
   return (
-    <Suspense fallback={<p>불러오는 중…</p>}>
+    <Suspense fallback={<p className={helperText}>불러오는 중…</p>}>
       <LocalNewItemForm />
     </Suspense>
   );

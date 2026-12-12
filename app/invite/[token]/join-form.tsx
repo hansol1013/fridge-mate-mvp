@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { type JoinState, joinHousehold } from "./join-actions";
+import { button, errorText, fieldLabel, input, sectionTitle } from "@/app/ui";
 
 // ② "우리집에 들어갈까요?" + 내 이름 + 들어가기
 export function JoinForm({
@@ -20,23 +21,23 @@ export function JoinForm({
 
   return (
     <form action={action} noValidate className="flex flex-col gap-4">
-      <p data-testid="join-question" className="text-lg font-semibold">
+      <p data-testid="join-question" className={sectionTitle}>
         {householdName}에 들어갈까요?
       </p>
       <label className="flex flex-col gap-1">
-        <span className="font-medium">내 이름</span>
+        <span className={fieldLabel}>내 이름</span>
         <input
           name="displayName"
           defaultValue={state.displayName}
           placeholder="예: 민수"
-          className="rounded border border-gray-300 px-3 py-2"
+          className={input}
         />
       </label>
-      {state.error && <p className="text-sm text-red-600">{state.error}</p>}
+      {state.error && <p className={errorText}>{state.error}</p>}
       <button
         type="submit"
         disabled={pending}
-        className="rounded bg-black px-4 py-3 text-white disabled:opacity-50"
+        className={button("primary")}
       >
         {pending ? "들어가는 중…" : "들어가기"}
       </button>

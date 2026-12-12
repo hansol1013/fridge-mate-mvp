@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { formatShort } from "@/lib/dates";
 import { type ViewItem, isExpired } from "@/lib/inventory";
+import { button, card, sectionTitle, textLink } from "./ui";
 
 export type ItemActions = {
   onDecide: (key: string, decision: "use" | "discard") => void;
@@ -29,19 +30,19 @@ export function DecisionGroups({
     <>
       {decide.length > 0 && (
         <section data-testid="decide-group" className="flex flex-col gap-2">
-          <h2 className="text-lg font-semibold">결정이 필요해요</h2>
-          <ul className="divide-y rounded border border-amber-300 bg-amber-50">
+          <h2 className={sectionTitle}>결정이 필요해요</h2>
+          <ul className="divide-y divide-secondary-200 rounded-12 border border-secondary-600 bg-secondary-50">
             {decide.map((item) => (
-              <li key={item.key} className="flex flex-col gap-2 px-3 py-2">
+              <li key={item.key} className="flex flex-col gap-3 px-4 py-3">
                 <div className="flex justify-between gap-2">
                   <span className="flex items-center gap-2">
-                    <span className="font-medium">{item.name}</span>
+                    <span className="text-body-1 font-medium text-font-gray-900">{item.name}</span>
                     {editHref && <EditLink href={editHref(item.key)} />}
                   </span>
-                  <span className="text-sm text-gray-600">
+                  <span className="text-body-2 text-font-gray-700">
                     {item.storage} · {formatShort(item.expires_on!)}까지
                     {isExpired(item, today) && (
-                      <span className="ml-1 font-semibold text-red-600">유통기한 지남</span>
+                      <span className="ml-1 font-semibold text-system-red">유통기한 지남</span>
                     )}
                   </span>
                 </div>
@@ -50,14 +51,14 @@ export function DecisionGroups({
                     <button
                       type="button"
                       onClick={() => actions.onDecide(item.key, "use")}
-                      className="flex-1 rounded bg-black px-3 py-2 text-sm text-white"
+                      className={button("tonal", "sm", "flex-1")}
                     >
                       이번 주에 쓰기
                     </button>
                     <button
                       type="button"
                       onClick={() => actions.onDecide(item.key, "discard")}
-                      className="flex-1 rounded border border-gray-400 px-3 py-2 text-sm"
+                      className={button("secondary", "sm", "flex-1")}
                     >
                       버리기
                     </button>
@@ -71,16 +72,16 @@ export function DecisionGroups({
 
       {todo.length > 0 && (
         <section data-testid="todo-group" className="flex flex-col gap-2">
-          <h2 className="text-lg font-semibold">할 일</h2>
-          <ul className="divide-y rounded border border-gray-200">
+          <h2 className={sectionTitle}>할 일</h2>
+          <ul className={`divide-y divide-border-gray-100 ${card}`}>
             {todo.map((item) => (
-              <li key={item.key} className="flex items-center justify-between gap-2 px-3 py-2">
+              <li key={item.key} className="flex items-center justify-between gap-2 px-4 py-3">
                 <div className="flex flex-col">
                   <span className="flex items-center gap-2">
-                    <span className="font-medium">{item.name}</span>
+                    <span className="text-body-1 font-medium text-font-gray-900">{item.name}</span>
                     {editHref && <EditLink href={editHref(item.key)} />}
                   </span>
-                  <span className="text-sm text-gray-600">
+                  <span className="text-body-2 text-font-gray-700">
                     {item.decidedByName ? `${item.decidedByName}님이 ` : ""}
                     {item.decision === "use"
                       ? `쓰기로 정함 · ${formatShort(item.use_by!)}까지`
@@ -91,7 +92,7 @@ export function DecisionGroups({
                   <button
                     type="button"
                     onClick={() => actions.onFinish(item.key)}
-                    className="shrink-0 rounded bg-black px-3 py-2 text-sm text-white"
+                    className={button("tonal", "sm", "shrink-0")}
                   >
                     {item.decision === "use" ? "꺼냈어요" : "버렸어요"}
                   </button>
@@ -108,7 +109,7 @@ export function DecisionGroups({
 // 재료 고치기 화면으로 가는 링크 (S12)
 export function EditLink({ href }: { href: string }) {
   return (
-    <Link href={href} className="text-xs text-gray-500 underline">
+    <Link href={href} className={`text-caption-1 ${textLink}`}>
       고치기
     </Link>
   );

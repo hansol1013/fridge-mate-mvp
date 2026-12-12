@@ -3,6 +3,8 @@
 import { use, useCallback, useEffect, useRef, useState } from "react";
 import { browser } from "react-dom";
 import { clearItems, readItems } from "@/lib/local-items";
+import { Notice } from "./notice";
+import { button } from "./ui";
 import { importLocalItems } from "./import-actions";
 
 type Status =
@@ -56,27 +58,29 @@ export function LocalImport() {
 
   if (status.kind === "saving") {
     return (
-      <p data-testid="import-status" className="rounded bg-blue-50 px-3 py-2 text-sm text-blue-900">
+      <Notice tone="info" testId="import-status">
         휴대폰에 있던 재료 {status.count}개를 저장하고 있어요
-      </p>
+      </Notice>
     );
   }
   if (status.kind === "done") {
     return (
-      <p data-testid="import-status" className="rounded bg-green-50 px-3 py-2 text-sm text-green-900">
+      <Notice tone="success" testId="import-status">
         {status.count}개를 저장했어요
-      </p>
+      </Notice>
     );
   }
   return (
-    <div
-      data-testid="import-status"
-      className="flex items-center justify-between gap-2 rounded bg-red-50 px-3 py-2 text-sm text-red-800"
+    <Notice
+      tone="error"
+      testId="import-status"
+      action={
+        <button type="button" onClick={retry} className={button("secondary", "sm")}>
+          다시 시도
+        </button>
+      }
     >
-      <span>저장하지 못했어요</span>
-      <button type="button" onClick={retry} className="font-semibold underline">
-        다시 시도
-      </button>
-    </div>
+      저장하지 못했어요
+    </Notice>
   );
 }

@@ -1,0 +1,118 @@
+// 공통 부품 모양 (디자인 시스템 토큰만 쓴다. globals.css 참고)
+// 버튼·링크·칩 등이 같은 모양을 쓰도록 클래스 묶음을 한 곳에 둔다.
+// 서버 화면과 브라우저 화면 모두에서 쓸 수 있게 함수만 둔다.
+
+const focusRing =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700";
+
+type ButtonKind = "primary" | "tonal" | "secondary" | "danger" | "dangerOutline";
+type ButtonSize = "md" | "sm";
+
+const BUTTON_KIND: Record<ButtonKind, string> = {
+  // 1순위(화면에 하나): 한 단계 진한 파랑(primary-800). 흰 글자가 잘 읽힌다.
+  primary: "bg-primary-800 text-font-w-gray-0 hover:bg-primary-900",
+  // 2순위: 연한 파랑 바탕 + 파랑 글자 (primary-50 위 primary-800, 약 4.7:1)
+  tonal: "bg-primary-50 text-primary-800 hover:bg-primary-100",
+  // 보조: 흰 바탕 + 회색 테두리
+  secondary:
+    "border border-border-gray-300 bg-background-gray-0 text-font-gray-900 hover:bg-background-gray-50",
+  // 위험: 지우기 등
+  danger: "bg-system-red text-font-w-gray-0 hover:opacity-90",
+  // 위험(처음 누르는 단계): 흰 바탕 + 빨간 테두리·글자
+  dangerOutline: "border border-system-red bg-background-gray-0 text-system-red hover:bg-background-gray-50",
+};
+
+const BUTTON_SIZE: Record<ButtonSize, string> = {
+  md: "h-12 px-4 text-label-l", // 48px
+  sm: "h-9 px-3 text-label-m", // 36px
+};
+
+/** 버튼·버튼 모양 링크 */
+export function button(kind: ButtonKind = "primary", size: ButtonSize = "md", extra = "") {
+  return [
+    "inline-flex items-center justify-center gap-2 rounded-8 font-semibold transition-colors",
+    "disabled:cursor-not-allowed disabled:opacity-40",
+    focusRing,
+    BUTTON_KIND[kind],
+    BUTTON_SIZE[size],
+    extra,
+  ].join(" ");
+}
+
+/** 글자 링크 */
+export const textLink = `text-primary-800 underline underline-offset-2 hover:text-primary-900 ${focusRing}`;
+
+/** 필터 칩 (Secondary 계열) */
+export function chip(selected: boolean) {
+  return [
+    "h-9 rounded-20 border px-3 text-label-m transition-colors",
+    focusRing,
+    selected
+      ? "border-secondary-700 bg-secondary-100 font-semibold text-font-gray-900"
+      : "border-border-gray-200 bg-background-gray-0 text-font-gray-700 hover:bg-background-gray-50",
+  ].join(" ");
+}
+
+/** 뱃지: 보관 구분(냉장·냉동·신선·소스·기타) 같은 짧은 꼬리표 */
+export const badge =
+  "inline-flex items-center rounded-4 bg-background-gray-100 px-[6px] py-[2px] text-caption-1 font-medium text-font-gray-700";
+
+/** 목록 상자 */
+export const card = "rounded-12 border border-border-gray-200 bg-background-gray-0";
+
+/** 섹션 제목 */
+export const sectionTitle = "text-tutie-3 font-semibold text-font-gray-900";
+
+type NoticeTone = "info" | "success" | "warning" | "error";
+
+const NOTICE_TONE: Record<NoticeTone, string> = {
+  info: "bg-primary-50 text-font-gray-900",
+  success: "border border-border-gray-200 bg-background-gray-50 text-font-gray-900",
+  warning: "bg-secondary-50 text-font-gray-900",
+  error: "border border-system-red bg-background-gray-0 text-font-gray-900",
+};
+
+/** 알림 상자 (색만으로 전달하지 않도록 앞에 표시 글자를 함께 쓴다: noticeMark) */
+export function notice(tone: NoticeTone, extra = "") {
+  return `flex items-center gap-2 rounded-8 px-3 py-2 text-body-2 ${NOTICE_TONE[tone]} ${extra}`;
+}
+
+const MARK_TONE: Record<NoticeTone, string> = {
+  info: "bg-system-blue text-font-w-gray-0",
+  success: "bg-system-green text-font-w-gray-0",
+  warning: "bg-system-yellow text-font-gray-900",
+  error: "bg-system-red text-font-w-gray-0",
+};
+
+/** 알림 앞 동그란 표시 (i, ✓, !, !) */
+export function noticeMark(tone: NoticeTone) {
+  return `inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-20 text-caption-1 font-semibold ${MARK_TONE[tone]}`;
+}
+
+export const NOTICE_SYMBOL: Record<NoticeTone, string> = {
+  info: "i",
+  success: "✓",
+  warning: "!",
+  error: "!",
+};
+
+/** 화면 틀: 휴대폰 너비 기준, 여백 16px (breakpoint-small) */
+export const pageMain = "mx-auto flex w-full max-w-md flex-col gap-6 px-4 pt-4 pb-10";
+
+/** 화면 제목 */
+export const pageTitle = "text-tutie-1 font-semibold text-font-gray-900";
+
+/** 입력칸 이름 */
+export const fieldLabel = "text-label-l font-semibold text-font-gray-900";
+
+/** 입력칸 */
+export const input = [
+  "h-12 rounded-8 border border-border-gray-300 bg-background-gray-0 px-3 text-body-1 text-font-gray-900",
+  "placeholder:text-font-gray-400 focus:border-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-100",
+].join(" ");
+
+/** 입력 오류 문구 (빨강 + 문구로 뜻을 전한다) */
+export const errorText = "text-body-2 text-system-red";
+
+/** 보조 설명 문구 */
+export const helperText = "text-body-2 text-font-gray-700";

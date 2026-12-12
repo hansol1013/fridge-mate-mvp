@@ -5,19 +5,20 @@ import type { Storage } from "@/lib/local-items";
 import { createClient } from "@/lib/supabase/server";
 import { LocalNotice } from "../../../local-notice";
 import { EditItemForm } from "./edit-item-form";
+import { helperText, notice, pageMain, pageTitle, textLink } from "@/app/ui";
 
 // 재료 고치기·지우기 (slices.md S12). 로그인 뒤 가구 재료만.
 export default function EditItemPage({ params }: PageProps<"/items/[id]/edit">) {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-4">
+    <main className={pageMain}>
       <LocalNotice />
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">재료 고치기</h1>
-        <Link href="/" className="text-sm underline">
+        <h1 className={pageTitle}>재료 고치기</h1>
+        <Link href="/" className={`text-body-2 ${textLink}`}>
           처음으로
         </Link>
       </div>
-      <Suspense fallback={<p>불러오는 중…</p>}>
+      <Suspense fallback={<p className={helperText}>불러오는 중…</p>}>
         <EditItem params={params} />
       </Suspense>
     </main>
@@ -47,10 +48,10 @@ async function EditItem({ params }: Pick<PageProps<"/items/[id]/edit">, "params"
   if (!item) {
     return (
       <div className="flex flex-col gap-3">
-        <p data-testid="item-not-found" className="rounded bg-red-50 px-3 py-2 text-red-800">
+        <p data-testid="item-not-found" className={notice("error")}>
           없는 재료예요
         </p>
-        <Link href="/" className="text-center underline">
+        <Link href="/" className={`text-center text-body-2 ${textLink}`}>
           처음으로
         </Link>
       </div>

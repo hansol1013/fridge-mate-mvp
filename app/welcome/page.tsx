@@ -3,14 +3,15 @@ import { Suspense } from "react";
 import { LocalNotice } from "../local-notice";
 import { getAccount } from "@/lib/account";
 import { WelcomeForm } from "./welcome-form";
+import { helperText, pageMain, pageTitle } from "@/app/ui";
 
 // 처음 로그인한 사람만: 내 이름, 가구 이름 (slices.md S5)
 export default function WelcomePage() {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-4">
+    <main className={pageMain}>
       <LocalNotice />
-      <h1 className="text-2xl font-semibold">반가워요</h1>
-      <Suspense fallback={<p>불러오는 중…</p>}>
+      <h1 className={pageTitle}>반가워요</h1>
+      <Suspense fallback={<p className={helperText}>불러오는 중…</p>}>
         <WelcomeGate />
       </Suspense>
     </main>
