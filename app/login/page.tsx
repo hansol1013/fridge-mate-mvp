@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { safeNextPath } from "@/lib/next-path";
 import { LocalNotice } from "../local-notice";
 import { LoginForm } from "./login-form";
 
@@ -23,8 +24,8 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
   );
 }
 
-// 주소의 ?error=link (링크가 만료되었거나 잘못됨)
+// 주소의 ?error=link (링크가 만료되었거나 잘못됨), ?next=/invite/… (초대에서 옴, S9)
 async function LinkErrorAware({ searchParams }: Pick<PageProps<"/login">, "searchParams">) {
-  const { error } = await searchParams;
-  return <LoginForm linkError={error === "link"} />;
+  const { error, next } = await searchParams;
+  return <LoginForm linkError={error === "link"} next={safeNextPath(next)} />;
 }

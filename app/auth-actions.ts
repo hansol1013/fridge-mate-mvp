@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { safeNextPath } from "@/lib/next-path";
 import { createClient } from "@/lib/supabase/server";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -20,10 +21,15 @@ export async function sendLoginLink(_prev: LoginState, formData: FormData): Prom
   }
 
   const origin = (await headers()).get("origin");
+  // 초대 링크에서 왔으면 로그인 뒤 그 주소로 돌아온다 (S9)
+  const next = safeNextPath(formData.get("next"));
+  const callback = new URL("/auth/callback", origin ?? "http://localhost:3000");
+  if (next) callback.searchParams.set("next", next);
+
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithOtp({
     email,
-    options: { emailRedirectTo: `${origin}/auth/callback` },
+    options: { emailRedirectTo: callback.toString() },
   });
   if (error) {
     // 실패 이유를 서버 기록(Vercel Logs)에 남긴다. 이메일 주소는 남기지 않는다.

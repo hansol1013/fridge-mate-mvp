@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { type LoginState, sendLoginLink } from "../auth-actions";
 
-export function LoginForm({ linkError }: { linkError: boolean }) {
+export function LoginForm({ linkError, next }: { linkError: boolean; next: string | null }) {
   const [state, action, pending] = useActionState<LoginState, FormData>(sendLoginLink, {
     status: "idle",
   });
@@ -22,6 +22,12 @@ export function LoginForm({ linkError }: { linkError: boolean }) {
 
   return (
     <form action={action} noValidate className="flex flex-col gap-3">
+      {next && <input type="hidden" name="next" value={next} />}
+      {next && (
+        <p className="rounded bg-gray-100 px-3 py-2 text-sm">
+          로그인하면 초대받은 가구로 돌아가요.
+        </p>
+      )}
       {/* ④ 링크가 만료되었거나 잘못됨 */}
       {linkError && state.status === "idle" && (
         <p data-testid="link-error" className="rounded bg-red-50 px-3 py-2 text-sm text-red-700">
