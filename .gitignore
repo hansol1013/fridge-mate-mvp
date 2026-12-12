@@ -31,6 +31,8 @@ yarn-error.log*
 .pnpm-debug.log*
 
 # env files (can opt-in for committing if needed)
+# 비밀 키 파일: GitHub에 올리지 않는다 (Supabase 주소·키)
+.env.local
 .env*
 
 # vercel
