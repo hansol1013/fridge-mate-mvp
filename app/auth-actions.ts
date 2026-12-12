@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { afterLoginPath } from "@/lib/after-login";
 import { safeNextPath } from "@/lib/next-path";
 import { createClient } from "@/lib/supabase/server";
 
@@ -10,7 +11,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export type LoginState =
   | { status: "idle" }
-  | { status: "sent"; email: string }
+  | { status: "sent"; email: string; next: string | null }
   | { status: "error"; message: string; email: string };
 
 // 이메일 로그인 링크 보내기 (decisions.md D2)
@@ -24,6 +25,8 @@ export async function sendLoginLink(_prev: LoginState, formData: FormData): Prom
   // 초대 링크에서 왔으면 로그인 뒤 그 주소로 돌아온다 (S9)
   const next = safeNextPath(formData.get("next"));
   const callback = new URL("/auth/callback", origin ?? "http://localhost:3000");
+  // 메일 템플릿이 이 주소 뒤에 "&token_hash=…" 를 붙이므로 물음표(?) 뒤 값이 늘 하나는 있어야 한다
+  callback.searchParams.set("via", "email");
   if (next) callback.searchParams.set("next", next);
 
   const supabase = await createClient();
@@ -43,7 +46,27 @@ export async function sendLoginLink(_prev: LoginState, formData: FormData): Prom
       email,
     };
   }
-  return { status: "sent", email };
+  return { status: "sent", email, next };
+}
+
+export type CodeState = { error?: string };
+
+// 메일의 숫자 코드로 로그인 (로그인을 요청한 이 화면에서). 성공하면 갈 곳으로 보낸다.
+export async function verifyLoginCode(_prev: CodeState, formData: FormData): Promise<CodeState> {
+  const email = String(formData.get("email") ?? "").trim();
+  const code = String(formData.get("code") ?? "").replace(/\s/g, "");
+  if (!/^\d{6,10}$/.test(code)) return { error: "메일에 있는 숫자 코드를 넣어 주세요." };
+  if (!EMAIL_RE.test(email)) return { error: "처음부터 다시 해 주세요." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.verifyOtp({ email, token: code, type: "email" });
+  if (error) {
+    console.error("verifyLoginCode failed", { code: error.code, status: error.status });
+    return { error: "코드가 맞지 않거나 만료됐어요. 가장 최근 메일의 코드를 넣어 주세요." };
+  }
+  const path = await afterLoginPath(supabase, formData.get("next"));
+  refresh();
+  redirect(path);
 }
 
 export type WelcomeState = {
