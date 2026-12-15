@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { type WelcomeState, createHousehold } from "../auth-actions";
+import { BottomCta, IntroBlock } from "@/app/components";
 import { button, errorText, fieldLabel, input } from "@/app/ui";
 
 export function WelcomeForm() {
@@ -12,7 +13,12 @@ export function WelcomeForm() {
   });
 
   return (
-    <form action={action} noValidate className="flex flex-col gap-4">
+    <form action={action} noValidate className="flex flex-1 flex-col">
+      <div className="flex flex-col gap-6 px-4 pt-12 pb-8">
+      {/* Figma S-03 첫 설정 */}
+      <IntroBlock title="반가워요" level={1}>
+        냉장고를 같이 쓸 때 보여 줄 이름을 정해 주세요
+      </IntroBlock>
       <label className="flex flex-col gap-1">
         <span className={fieldLabel}>내 이름</span>
         <input
@@ -38,13 +44,12 @@ export function WelcomeForm() {
         )}
       </label>
       {state.errors.form && <p className={errorText}>{state.errors.form}</p>}
-      <button
-        type="submit"
-        disabled={pending}
-        className={button("primary")}
-      >
-        {pending ? "저장하는 중…" : "시작하기"}
-      </button>
+      </div>
+      <BottomCta>
+        <button type="submit" disabled={pending} className={button("primary", "md", "w-full")}>
+          {pending ? "저장 중…" : "시작하기"}
+        </button>
+      </BottomCta>
     </form>
   );
 }

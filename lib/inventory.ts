@@ -1,4 +1,4 @@
-// 재고 목록의 거르기·정렬 규칙 (decisions.md D12 3번 묶음, slices.md S2)
+// 재고 목록의 거르기·정렬 규칙 (decisions.md D12, slices.md S2·S3)
 // 로그인 전(브라우저)과 로그인 후(서버) 모두 같은 규칙을 쓴다.
 
 import { addDays } from "./dates";
@@ -21,11 +21,13 @@ export type ViewItem = InventoryItem & {
   key: string;
   /** 쓰기·버리기를 정한 사람 이름 (로그인 뒤, S7). 로그인 전에는 없음 */
   decidedByName?: string | null;
+  /** 남긴 사람 이름 (로그인 뒤). 로그인 전에는 없음 */
+  createdByName?: string | null;
 };
 
 export type StorageFilter = "전체" | Storage;
 
-/** 유통기한 며칠 전부터 "결정이 필요해요"로 올리나 (decisions.md D9) */
+/** 유통기한 며칠 전부터 "결정할 재료"로 올리나 (decisions.md D9) */
 export const DECIDE_DAYS_BEFORE = 7;
 
 /** 결정 필요: 유통기한이 있고, 오늘(한국 날짜) ≥ 유통기한 − 7일이고, 아직 안 정했고, 안 끝낸 재료 */
@@ -42,16 +44,17 @@ export function isExpired(item: InventoryItem, today: string): boolean {
   return item.expires_on !== null && today > item.expires_on;
 }
 
-/** 목록의 세 묶음 (decisions.md D12). 끝낸 재료는 어디에도 없다. */
+/**
+ * 홈(S-05)과 결정할 재료(S-17)에 나누는 규칙 (decisions.md D12 2026-12-15).
+ * 끝낸 재료(버리기로 정한 재료 포함)는 어디에도 없다.
+ */
 export function groupItems<T extends InventoryItem>(items: T[], today: string) {
   const active = items.filter((item) => item.done_at === null);
   return {
-    /** 1. 결정이 필요해요 */
+    /** 결정할 재료 (띠의 개수, S-17 목록). 유통기한 빠른 순 */
     decide: sortByExpiry(active.filter((item) => needsDecision(item, today))),
-    /** 2. 할 일 ("쓰기"·"버리기"로 정했고 안 끝낸 재료) */
-    todo: sortByExpiry(active.filter((item) => item.decision !== null)),
-    /** 3. 냉장고에 있어요 (나머지) */
-    fridge: active.filter((item) => item.decision === null && !needsDecision(item, today)),
+    /** 냉장고에 있어요: 끝내지 않은 모든 재료 (결정할 재료·쓰기로 정한 재료 포함) */
+    fridge: active,
   };
 }
 

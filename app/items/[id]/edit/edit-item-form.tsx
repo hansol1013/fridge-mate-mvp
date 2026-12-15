@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useState, useTransition } from "react";
 import { QUICK_PICKS, formatShort, todayKst } from "@/lib/dates";
 import { type Expiry, resolveExpiry } from "@/lib/expiry";
 import { STORAGES, type Storage } from "@/lib/local-items";
 import { deleteItem, editItem } from "./edit-actions";
-import { button, chip, errorText, fieldLabel, helperText, input, notice, textLink } from "@/app/ui";
+import { BottomCta, ConfirmModal } from "@/app/components";
+import { button, chip, errorText, fieldLabel, helperText, input, notice } from "@/app/ui";
 
 // 재료 고치기 화면 (slices.md S12)
 // ① 고치기 전 ② 저장됨 → / ③ "정말 지울까요?" ④ 지워짐 → /
@@ -51,8 +51,9 @@ export function EditItemForm({
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+    <div className="flex flex-1 flex-col">
+      <form onSubmit={handleSubmit} noValidate className="flex flex-1 flex-col">
+        <div className="flex flex-col gap-6 px-4 pt-2 pb-8">
         <label className="flex flex-col gap-1">
           <span className={fieldLabel}>이름</span>
           <input
@@ -65,7 +66,7 @@ export function EditItemForm({
         </label>
 
         <fieldset className="flex flex-col gap-1">
-          <legend className={`mb-2 ${fieldLabel}`}>보관 구분</legend>
+          <legend className={`mb-2 ${fieldLabel}`}>구분</legend>
           <div className="flex flex-wrap gap-2">
             {STORAGES.map((s) => (
               <button
@@ -107,15 +108,13 @@ export function EditItemForm({
               기한 없음
             </button>
           </div>
-          <label className="mt-2 flex items-center gap-2 text-body-2 text-font-gray-900">
-            직접 고르기
+          <label className="mt-3 flex flex-col gap-1">
+            <span className="text-body-2 text-font-gray-700">직접 고르기</span>
             <input
               type="date"
               value={expiry.kind === "date" ? expiry.value : ""}
               onChange={(e) => setExpiry({ kind: "date", value: e.target.value })}
-              className={`h-9 rounded-8 border px-2 text-body-2 ${
-                expiry.kind === "date" ? "border-gray-900 bg-gray-100" : "border-border-gray-300"
-              }`}
+              className={`${input} ${expiry.kind === "date" ? "border-border-gray-900" : ""}`}
             />
           </label>
           <span data-testid="expiry-preview" className={helperText}>
@@ -133,59 +132,49 @@ export function EditItemForm({
             저장하지 못했어요. 다시 해 주세요.
           </p>
         )}
-        <button
-          type="submit"
-          disabled={pending}
-          className={button("primary")}
-        >
-          {pending ? "저장하는 중…" : "저장"}
-        </button>
-      </form>
-
-      <section className="flex flex-col gap-2 border-t border-border-gray-200 pt-4">
-        {!confirming ? (
+          {/* 지우기: 처음엔 danger-outline, 확인 모달에서 danger (디자인 규칙) */}
           <button
             type="button"
             onClick={() => setConfirming(true)}
             disabled={pending}
-            className={button("dangerOutline")}
+            className={button("dangerOutline", "md", "w-full")}
           >
             지우기
           </button>
-        ) : (
-          // ③ 확인
-          <div data-testid="delete-confirm" className="flex flex-col gap-3 rounded-12 border border-system-red bg-background-gray-0 p-4">
-            <p className="text-label-l font-semibold text-system-red">정말 지울까요?</p>
-            <p className={errorText}>
-              잘못 남긴 재료를 없애는 버튼이에요. 다 먹은 재료는 지우지 말고 목록에서 처리해 주세요.
-            </p>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={handleDelete}
-                disabled={pending}
-                className={button("danger", "md", "flex-1")}
-              >
-                {pending ? "지우는 중…" : "지우기"}
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirming(false)}
-                disabled={pending}
-                className={button("secondary", "md", "flex-1")}
-              >
-                취소
-              </button>
-            </div>
-            {failed === "delete" && (
-              <p className={errorText}>지우지 못했어요. 다시 해 주세요.</p>
-            )}
-          </div>
-        )}
-        <Link href="/" className={`text-center text-body-2 ${textLink}`}>
-          고치지 않고 돌아가기
-        </Link>
-      </section>
+        </div>
+        <BottomCta>
+          <button type="submit" disabled={pending} className={button("primary", "md", "w-full")}>
+            {pending ? "저장 중…" : "저장하기"}
+          </button>
+        </BottomCta>
+      </form>
+
+      {confirming && (
+        // ③ 확인 (Figma S-07 지우기 확인)
+        <ConfirmModal
+          testId="delete-confirm"
+          title="이 재료를 지울까요?"
+          description="잘못 남긴 재료를 없애는 버튼이에요. 지우면 되돌릴 수 없어요. 다 먹은 재료는 지우지 말고 목록에서 처리해 주세요."
+        >
+          <button
+            type="button"
+            onClick={() => setConfirming(false)}
+            disabled={pending}
+            className={button("secondary", "md", "flex-1")}
+          >
+            취소
+          </button>
+          <button
+            type="button"
+            onClick={handleDelete}
+            disabled={pending}
+            className={button("danger", "md", "flex-1")}
+          >
+            {pending ? "지우는 중…" : "지우기"}
+          </button>
+          {failed === "delete" && <p className={`basis-full ${errorText}`}>지우지 못했어요. 다시 해 주세요.</p>}
+        </ConfirmModal>
+      )}
     </div>
   );
 }

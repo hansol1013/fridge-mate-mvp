@@ -68,6 +68,37 @@ export function formatShort(date: string): string {
   return `${m}/${d}(${weekday})`;
 }
 
+/** "12.22" 형태 (S-10 고른 재료 행) */
+export function formatDot(date: string): string {
+  const { m, d } = parse(date);
+  return `${m}.${d}`;
+}
+
+/** "12월 7일" 형태 (S-17 "엄마가 12월 7일에 남김") */
+export function formatKoreanDay(date: string): string {
+  const { m, d } = parse(date);
+  return `${m}월 ${d}일`;
+}
+
+/** from 부터 to 까지 며칠 남았나 (지났으면 음수) */
+export function daysBetween(from: string, to: string): number {
+  const a = parse(from);
+  const b = parse(to);
+  return Math.round((Date.UTC(b.y, b.m - 1, b.d) - Date.UTC(a.y, a.m - 1, a.d)) / 86_400_000);
+}
+
+/** 남은 날 표시 (디자인 규칙 D-day label): "D-3" · "오늘까지" · "기한 지남" · "기한 없음" */
+export function dDay(expiresOn: string | null, today: string): {
+  text: string;
+  tone: "relaxed" | "soon" | "expired" | "none";
+} {
+  if (!expiresOn) return { text: "기한 없음", tone: "none" };
+  const left = daysBetween(today, expiresOn);
+  if (left < 0) return { text: "기한 지남", tone: "expired" };
+  if (left === 0) return { text: "오늘까지", tone: "soon" };
+  return { text: `D-${left}`, tone: left <= 7 ? "soon" : "relaxed" };
+}
+
 /** 이번 주 일요일. 오늘이 일요일이면 오늘 (decisions.md D10) */
 export function thisSunday(today: string): string {
   const { y, m, d } = parse(today);

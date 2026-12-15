@@ -99,8 +99,37 @@ export function addItem(input: {
   return item;
 }
 
+/** 여러 재료를 한 번에 남긴다 (S-10 "N개 남기기"). 마지막 구분은 한 번에 정한 구분 */
+export function addItems(
+  inputs: { name: string; storage: Storage; expires_on: string | null }[],
+  lastStorage: Storage,
+): LocalItem[] {
+  const now = new Date().toISOString();
+  const added: LocalItem[] = inputs.map((input) => ({
+    local_id: crypto.randomUUID(),
+    name: input.name.trim(),
+    storage: input.storage,
+    expires_on: input.expires_on,
+    created_at: now,
+    decision: null,
+    decided_at: null,
+    use_by: null,
+    done_at: null,
+  }));
+  writeItems([...readItems(), ...added]);
+  localStorage.setItem(LAST_STORAGE_KEY, lastStorage);
+  return added;
+}
+
+/** 방금 남긴 재료 되돌리기 (토스트 "되돌리기") */
+export function removeItems(localIds: string[]): void {
+  const ids = new Set(localIds);
+  writeItems(readItems().filter((item) => !ids.has(item.local_id)));
+}
+
 /**
- * "이번 주에 쓰기" / "버리기"를 정한다 (S3, decisions.md D10).
+ * "이번 주에 쓰기" / "버리기"를 정한다 (S3, decisions.md D10·D11 2026-12-15).
+ * 정하면 끝: 버리기는 끝낸 시각도 함께 적어 냉장고에서 빠진다(기록은 남김).
  * 유통기한은 바꾸지 않는다. useBy 는 "쓰기"일 때 이번 주 일요일.
  */
 export function decideItem(
@@ -108,27 +137,27 @@ export function decideItem(
   decision: "use" | "discard",
   useBy: string | null,
 ): void {
+  const now = new Date().toISOString();
   const items = readItems().map((item) =>
     item.local_id === localId
       ? {
           ...item,
           decision,
-          decided_at: new Date().toISOString(),
+          decided_at: now,
           use_by: decision === "use" ? useBy : null,
+          done_at: decision === "discard" ? now : null,
         }
       : item,
   );
   writeItems(items);
 }
 
-/**
- * "꺼냈어요" / "버렸어요": 끝낸 시각을 기록하고 목록에서 숨긴다 (S4, decisions.md D11).
- * 기록은 지우지 않는다.
- */
-export function finishItem(localId: string): void {
-  const now = new Date().toISOString();
+/** 정한 것 되돌리기 (토스트 "되돌리기"): 정하기 전으로 */
+export function undecideItem(localId: string): void {
   const items = readItems().map((item) =>
-    item.local_id === localId && item.done_at === null ? { ...item, done_at: now } : item,
+    item.local_id === localId
+      ? { ...item, decision: null, decided_at: null, use_by: null, done_at: null }
+      : item,
   );
   writeItems(items);
 }

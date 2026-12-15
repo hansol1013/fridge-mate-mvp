@@ -1,39 +1,48 @@
-// 재료 카드 아이콘: 재료 이름으로 이모지를 고른다.
-// - 위에서부터 차례로 보고, 이름에 단어가 들어 있으면 그 이모지를 쓴다. (먼저 맞은 것이 이긴다)
-//   예) "굴소스"는 "소스"가 먼저 맞아 🫙, "닭갈비"는 "닭"이 먼저 맞아 🍗
+// 재료 카드 아이콘: 재료 이름으로 그림을 고른다.
+// - 위에서부터 차례로 보고, 이름에 단어가 들어 있으면 그 줄을 쓴다. (먼저 맞은 것이 이긴다)
+//   예) "굴소스"는 "소스"가 먼저 맞아 소스병, "닭갈비"는 "닭"이 먼저 맞아 닭고기, "고추장"은 "고추"보다 "고추장"이 먼저 맞아 소스병
+// - 그림(image)은 Figma "Set — 재료 20종"(노드 20:2)을 배경을 투명하게 바꿔 public/ingredients/에 넣은 것이다.
+//   그림이 없는 재료는 이모지를 쓴다.
 // - 단어 목록은 docs/recipes.md 재료 사전의 "비슷한 이름"을 바탕으로 자주 넣는 재료를 더했다. (가정)
 // - 어느 것에도 맞지 않으면 보관 구분 그림을 쓴다.
-// 이모지는 꾸밈이라 화면 읽기 프로그램에는 읽히지 않게 한다(aria-hidden).
+// 아이콘은 꾸밈이라 화면 읽기 프로그램에는 읽히지 않게 한다(aria-hidden, alt="").
 
-const BY_NAME: [string[], string][] = [
-  [["소스", "케첩", "마요네즈", "드레싱", "춘장", "짜장", "쌈장", "잼"], "🫙"],
-  [["닭", "치킨"], "🍗"],
+export type IngredientImage =
+  | "egg" | "milk" | "tofu" | "green-onion" | "onion" | "garlic" | "potato" | "carrot" | "zucchini" | "napa-cabbage"
+  | "chili" | "mushroom" | "pork" | "beef" | "chicken" | "fish" | "sausage" | "cheese" | "dumpling" | "sauce-jar";
+
+type Row = [words: string[], emoji: string, image?: IngredientImage];
+
+const BY_NAME: Row[] = [
+  [["소스", "케첩", "케찹", "마요네즈", "드레싱", "춘장", "짜장", "쌈장", "고추장", "된장", "간장", "잼"], "🫙", "sauce-jar"],
+  [["닭", "치킨"], "🍗", "chicken"],
   [["오리"], "🍖"],
-  [["돼지", "삼겹", "목살", "앞다리", "뒷다리", "대패", "항정", "베이컨"], "🥓"],
-  [["소고기", "쇠고기", "차돌", "우삼겹", "양지", "사태", "등심", "불고기", "갈비", "스테이크", "다짐육"], "🥩"],
-  [["소시지", "햄", "스팸"], "🌭"],
+  [["돼지", "삼겹", "목살", "앞다리", "뒷다리", "대패", "항정", "베이컨"], "🥓", "pork"],
+  [["소고기", "쇠고기", "차돌", "우삼겹", "양지", "사태", "등심", "불고기", "갈비", "스테이크", "다짐육"], "🥩", "beef"],
+  [["소시지", "햄", "스팸"], "🌭", "sausage"],
   [["어묵", "오뎅"], "🍢"],
-  [["만두"], "🥟"],
+  [["만두"], "🥟", "dumpling"],
   [["새우"], "🦐"],
   [["오징어", "문어", "낙지", "쭈꾸미", "주꾸미"], "🦑"],
-  [["생선", "고등어", "연어", "갈치", "삼치", "조기", "참치", "명태", "동태"], "🐟"],
-  [["두부"], "🧈"],
-  [["계란", "달걀"], "🥚"],
-  [["우유"], "🥛"],
-  [["치즈"], "🧀"],
+  [["생선", "고등어", "연어", "갈치", "삼치", "조기", "참치", "명태", "동태"], "🐟", "fish"],
+  [["두부"], "🧈", "tofu"],
+  [["계란", "달걀"], "🥚", "egg"],
+  [["우유"], "🥛", "milk"],
+  [["치즈"], "🧀", "cheese"],
   [["버터"], "🧈"],
   [["요거트", "요구르트"], "🥣"],
-  [["김치", "묵은지", "배추", "양배추", "상추", "깻잎", "시금치"], "🥬"],
-  [["대파", "쪽파", "실파", "부추", "미나리"], "🌿"],
-  [["양파"], "🧅"],
-  [["마늘"], "🧄"],
-  [["고추"], "🌶️"],
+  [["김치", "묵은지", "배추"], "🥬", "napa-cabbage"],
+  [["상추", "깻잎", "시금치"], "🥬"],
+  [["대파", "쪽파", "실파", "부추", "미나리"], "🌿", "green-onion"],
+  [["양파"], "🧅", "onion"],
+  [["마늘"], "🧄", "garlic"],
+  [["고추"], "🌶️", "chili"],
   [["고구마"], "🍠"],
-  [["감자"], "🥔"],
-  [["당근"], "🥕"],
-  [["애호박", "호박", "주키니", "오이"], "🥒"],
+  [["감자"], "🥔", "potato"],
+  [["당근"], "🥕", "carrot"],
+  [["애호박", "호박", "주키니", "오이"], "🥒", "zucchini"],
   [["브로콜리"], "🥦"],
-  [["버섯", "표고", "느타리", "새송이", "팽이", "양송이"], "🍄"],
+  [["버섯", "표고", "느타리", "새송이", "팽이", "양송이"], "🍄", "mushroom"],
   [["숙주", "콩나물"], "🌱"],
   [["옥수수"], "🌽"],
   [["토마토"], "🍅"],
@@ -55,18 +64,21 @@ const BY_NAME: [string[], string][] = [
   [["주스", "음료"], "🧃"],
 ];
 
-const BY_STORAGE: Record<string, string> = {
-  냉장: "🥡",
-  냉동: "🧊",
-  신선: "🥬",
-  소스: "🫙",
-  기타: "📦",
+const BY_STORAGE: Record<string, { emoji: string; image?: IngredientImage }> = {
+  냉장: { emoji: "🥡" },
+  냉동: { emoji: "🧊" },
+  신선: { emoji: "🥬" },
+  소스: { emoji: "🫙", image: "sauce-jar" },
+  기타: { emoji: "📦" },
 };
 
-export function itemEmoji(name: string, storage: string): string {
+export type ItemIcon = { emoji: string; src?: string };
+
+export function itemIcon(name: string, storage: string): ItemIcon {
   const n = name.replace(/\s/g, "");
-  for (const [words, emoji] of BY_NAME) {
-    if (words.some((w) => n.includes(w))) return emoji;
+  for (const [words, emoji, image] of BY_NAME) {
+    if (words.some((w) => n.includes(w))) return { emoji, src: image && `/ingredients/${image}.png` };
   }
-  return BY_STORAGE[storage] ?? "📦";
+  const s = BY_STORAGE[storage] ?? { emoji: "📦" };
+  return { emoji: s.emoji, src: s.image && `/ingredients/${s.image}.png` };
 }

@@ -11,6 +11,7 @@ type ItemRow = {
   created_at: string;
   decision: "use" | "discard" | null;
   decided_by: string | null;
+  created_by: string;
   use_by: string | null;
   done_at: string | null;
 };
@@ -22,7 +23,7 @@ export async function getHouseholdItems(householdId: string): Promise<ViewItem[]
   const [{ data, error }, { data: members }] = await Promise.all([
     supabase
       .from("items")
-      .select("id, name, storage, expires_on, created_at, decision, decided_by, use_by, done_at")
+      .select("id, name, storage, expires_on, created_at, decision, decided_by, created_by, use_by, done_at")
       .eq("household_id", householdId)
       .is("done_at", null)
       .is("deleted_at", null) // 지운 재료는 숨긴다 (S12)
@@ -33,9 +34,25 @@ export async function getHouseholdItems(householdId: string): Promise<ViewItem[]
   if (error) throw new Error(`재료를 불러오지 못했어요: ${error.code}`);
 
   const names = new Map((members ?? []).map((m) => [m.id as string, m.display_name as string]));
-  return data.map(({ id, decided_by, ...rest }) => ({
+  return data.map(({ id, decided_by, created_by, ...rest }) => ({
     ...rest,
     key: id,
     decidedByName: decided_by ? (names.get(decided_by) ?? null) : null,
+    createdByName: names.get(created_by) ?? null,
   }));
+}
+
+/** 재료 고르기(S-09) 그리드용: 우리 가구가 전에 남긴 재료 이름과 구분 (최근 순, 같은 이름은 한 번) */
+export async function getHouseholdItemNames(householdId: string): Promise<{ name: string; storage: Storage }[]> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("items")
+    .select("name, storage")
+    .eq("household_id", householdId)
+    .is("deleted_at", null) // 지우거나 되돌린 재료 이름은 빼고, 다 쓴·버린 재료 이름은 남긴다
+    .order("created_at", { ascending: false })
+    .limit(200)
+    .returns<{ name: string; storage: Storage }[]>();
+  const seen = new Set<string>();
+  return (data ?? []).filter((row) => (seen.has(row.name) ? false : (seen.add(row.name), true)));
 }

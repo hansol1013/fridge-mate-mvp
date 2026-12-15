@@ -1,21 +1,14 @@
-import Link from "next/link";
 import { Suspense } from "react";
-import { LocalNotice } from "../../local-notice";
 import { getAccount } from "@/lib/account";
+import { getHouseholdItemNames } from "@/lib/server-items";
 import { LocalNewItemForm, NewItemForm } from "./new-item-form";
-import { helperText, pageMain, pageTitle, textLink } from "@/app/ui";
+import { helperText, pageMain } from "@/app/ui";
 
+// S-09 재료 고르기 → S-10 구분·기한 정하기 (헤더는 단계마다 폼이 그린다)
 export default function NewItemPage() {
   return (
     <main className={pageMain}>
-      <LocalNotice />
-      <div className="flex items-center justify-between">
-        <h1 className={pageTitle}>재료 남기기</h1>
-        <Link href="/" className={`text-body-2 ${textLink}`}>
-          처음으로
-        </Link>
-      </div>
-      <Suspense fallback={<p className={helperText}>불러오는 중…</p>}>
+      <Suspense fallback={<p className={`px-4 pt-6 ${helperText}`}>불러오는 중…</p>}>
         <FormForAccount />
       </Suspense>
     </main>
@@ -26,10 +19,11 @@ export default function NewItemPage() {
 async function FormForAccount() {
   const account = await getAccount();
   if (account.status === "member") {
-    return <NewItemForm mode="server" initialStorage={account.lastStorage} />;
+    const previous = await getHouseholdItemNames(account.householdId);
+    return <NewItemForm mode="server" initialStorage={account.lastStorage} previous={previous} />;
   }
   return (
-    <Suspense fallback={<p className={helperText}>불러오는 중…</p>}>
+    <Suspense fallback={<p className={`px-4 pt-6 ${helperText}`}>불러오는 중…</p>}>
       <LocalNewItemForm />
     </Suspense>
   );

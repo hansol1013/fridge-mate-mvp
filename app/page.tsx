@@ -2,21 +2,42 @@ import { Suspense } from "react";
 import { todayKst } from "@/lib/dates";
 import { getAccount } from "@/lib/account";
 import { getHouseholdItems } from "@/lib/server-items";
+import { BottomTabBar } from "./bottom-tab-bar";
+import { PageBody, PageHeader } from "./components";
 import { InventoryList } from "./inventory-list";
 import { LocalImport } from "./local-import";
 import { LocalNotice } from "./local-notice";
 import { ServerInventory } from "./server-inventory";
+import { FlashToast } from "./toast";
+import { helperText, pageMain } from "./ui";
 
+// S-05 냉장고 (홈)
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-6 px-4 pt-4 pb-10">
-      <LocalNotice />
-      <h1 className="text-tutie-1 font-semibold text-font-gray-900">냉장고 메이트</h1>
-      <Suspense fallback={<p className="text-body-2 text-font-gray-700">불러오는 중…</p>}>
-        <Inventory />
+    <main className={pageMain}>
+      <Suspense fallback={<PageHeader title="냉장고 메이트" />}>
+        <HomeHeader />
       </Suspense>
+      <PageBody>
+        <LocalNotice />
+        <Suspense fallback={<p className={helperText}>불러오는 중…</p>}>
+          <Inventory />
+        </Suspense>
+      </PageBody>
+      {/* S-10 저장 뒤 "N개 남겼어요 · 되돌리기" */}
+      <Suspense fallback={null}>
+        <FlashToast />
+      </Suspense>
+      <BottomTabBar active="fridge" />
     </main>
   );
+}
+
+// 제목: 로그인 뒤 "우리집 냉장고", 그 전 "내 냉장고"
+async function HomeHeader() {
+  const account = await getAccount();
+  const title = account.status === "member" ? `${account.householdName} 냉장고` : "내 냉장고";
+  return <PageHeader title={title} />;
 }
 
 // 로그인 전: 휴대폰 재료 / 로그인 뒤(가구 있음): 휴대폰 재료를 옮기고 서버 재료를 보여 준다
@@ -25,7 +46,7 @@ async function Inventory() {
 
   if (account.status !== "member") {
     return (
-      <Suspense fallback={<p className="text-body-2 text-font-gray-700">불러오는 중…</p>}>
+      <Suspense fallback={<p className={helperText}>불러오는 중…</p>}>
         <InventoryList />
       </Suspense>
     );

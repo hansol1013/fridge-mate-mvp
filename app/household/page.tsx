@@ -4,24 +4,22 @@ import { Suspense } from "react";
 import { formatShort, todayKst } from "@/lib/dates";
 import { getAccount } from "@/lib/account";
 import { getLatestInvite, getMembers } from "@/lib/household";
-import { LocalNotice } from "../local-notice";
+import { BottomTabBar } from "../bottom-tab-bar";
+import { EmptyState, PageBody, PageHeader, SectionHeader } from "../components";
 import { InviteBox } from "./invite-box";
-import { button, card, helperText, pageMain, pageTitle, sectionTitle, textLink } from "@/app/ui";
+import { badge, button, helperText, pageMain } from "@/app/ui";
 
 // 가구 화면: 구성원 이름 목록 + 초대 링크 (slices.md S8)
 export default function HouseholdPage() {
   return (
     <main className={pageMain}>
-      <LocalNotice />
-      <div className="flex items-center justify-between">
-        <h1 className={pageTitle}>우리 가구</h1>
-        <Link href="/" className={`text-body-2 ${textLink}`}>
-          처음으로
-        </Link>
-      </div>
-      <Suspense fallback={<p className={helperText}>불러오는 중…</p>}>
-        <Household />
-      </Suspense>
+      <PageHeader title="우리 집" />
+      <PageBody>
+        <Suspense fallback={<p className={helperText}>불러오는 중…</p>}>
+          <Household />
+        </Suspense>
+      </PageBody>
+      <BottomTabBar active="home" />
     </main>
   );
 }
@@ -32,19 +30,30 @@ async function Household() {
   // ⑤ 로그인 안 함
   if (account.status === "guest") {
     return (
-      <div className="flex flex-col gap-3">
-        <p data-testid="household-guest">로그인하면 함께 쓸 수 있어요</p>
-        <Link href="/login" className={button("primary")}>
-          로그인
-        </Link>
-      </div>
+      <EmptyState
+        testId="household-guest"
+        face="default"
+        title="로그인하면 함께 쓸 수 있어요"
+        description="가족을 초대하면 같은 냉장고를 같이 보고 함께 정해요"
+        action={
+          <Link href="/login" className={button("tonal", "md")}>
+            로그인
+          </Link>
+        }
+      />
     );
   }
   if (account.status === "no-household") {
     return (
-      <Link href="/welcome" className={button("primary")}>
-        이름과 가구 정하기
-      </Link>
+      <EmptyState
+        face="default"
+        title="이름과 가구를 정해 주세요"
+        action={
+          <Link href="/welcome" className={button("tonal", "md")}>
+            이름과 가구 정하기
+          </Link>
+        }
+      />
     );
   }
 
@@ -63,19 +72,26 @@ async function Household() {
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="flex flex-col gap-2">
-        <h2 className={sectionTitle}>{account.householdName} 냉장고</h2>
-        <ul data-testid="member-list" className={`divide-y divide-border-gray-100 ${card}`}>
+      <section className="flex flex-col gap-1">
+        <SectionHeader title="가구" />
+        <p className="flex min-h-14 items-center text-body-1 text-font-gray-900">{account.householdName} 냉장고</p>
+      </section>
+
+      <section className="flex flex-col gap-1">
+        <SectionHeader title="구성원" count={members.length} />
+        <ul data-testid="member-list" className="divide-y divide-border-gray-100">
           {members.map((name, i) => (
-            <li key={i} className="px-4 py-3 text-body-1 text-font-gray-900">
+            <li key={i} className="flex min-h-14 items-center gap-2 text-body-1 text-font-gray-900">
               {name}
+              {/* [가정] 이름이 같으면 나로 본다 (구성원 목록에 사람 번호가 없어서) */}
+              {name === account.displayName && <span className={badge}>나</span>}
             </li>
           ))}
         </ul>
       </section>
 
-      <section className="flex flex-col gap-2">
-        <h2 className={sectionTitle}>함께 쓸 사람 초대하기</h2>
+      <section className="flex flex-col gap-3">
+        <SectionHeader title="함께 쓸 사람 초대하기" />
         <InviteBox url={url} expiresLabel={expiresLabel} expired={expired} />
       </section>
     </div>
