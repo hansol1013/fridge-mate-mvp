@@ -9,8 +9,6 @@ import { createClient } from "@/lib/supabase/server";
 // 로그인 뒤 재료 저장 (slices.md S7). 날짜는 서버에서 한국 시간으로 계산한다.
 // 가구(household_id)는 화면에서 받지 않고 서버가 DB에서 찾는다.
 
-export type SavedItem = { name: string; storage: Storage; expires_on: string | null };
-
 async function me() {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
@@ -18,17 +16,27 @@ async function me() {
   return { supabase, userId };
 }
 
-/** 재료 남기기. 실패하면 null */
-export async function createItem(input: {
-  name: unknown;
-  storage: unknown;
-  expiry: unknown;
-}): Promise<SavedItem | null> {
-  const name = typeof input.name === "string" ? input.name.trim() : "";
-  const storage = input.storage;
-  const expiry = parseExpiry(input.expiry);
-  if (!name || name.length > 50 || !expiry) return null;
-  if (typeof storage !== "string" || !(STORAGES as readonly string[]).includes(storage)) return null;
+function isStorage(value: unknown): value is Storage {
+  return typeof value === "string" && (STORAGES as readonly string[]).includes(value);
+}
+
+/**
+ * 여러 재료를 한 번에 남긴다 (S-10 "N개 남기기", slices.md S1·S7).
+ * 하나라도 틀리면 아무것도 저장하지 않는다. 성공하면 새 재료 id 목록, 실패하면 null
+ */
+export async function createItems(input: {
+  items: unknown;
+  lastStorage: unknown;
+}): Promise<string[] | null> {
+  if (!Array.isArray(input.items) || input.items.length === 0 || input.items.length > 50) return null;
+  const today = todayKst();
+  const rows: { name: string; storage: Storage; expires_on: string | null }[] = [];
+  for (const raw of input.items as Record<string, unknown>[]) {
+    const name = typeof raw?.name === "string" ? raw.name.trim() : "";
+    const expiry = parseExpiry(raw?.expiry);
+    if (!name || name.length > 50 || !expiry || !isStorage(raw.storage)) return null;
+    rows.push({ name, storage: raw.storage, expires_on: resolveExpiry(expiry, today) });
+  }
 
   const { supabase, userId } = await me();
   if (!userId) return null;
@@ -39,28 +47,43 @@ export async function createItem(input: {
     .maybeSingle();
   if (!member) return null;
 
-  const saved: SavedItem = {
-    name,
-    storage: storage as Storage,
-    expires_on: resolveExpiry(expiry, todayKst()),
-  };
-  const { error } = await supabase.from("items").insert({
-    household_id: member.household_id,
-    created_by: userId,
-    ...saved,
-  });
+  const { data, error } = await supabase
+    .from("items")
+    .insert(rows.map((row) => ({ household_id: member.household_id, created_by: userId, ...row })))
+    .select("id");
   if (error) {
-    console.error("createItem failed", { code: error.code });
+    console.error("createItems failed", { code: error.code });
     return null;
   }
 
   // 마지막으로 고른 구분 (다음에 미리 선택)
-  await supabase.from("profiles").update({ last_storage: saved.storage }).eq("id", userId);
+  if (isStorage(input.lastStorage)) {
+    await supabase.from("profiles").update({ last_storage: input.lastStorage }).eq("id", userId);
+  }
   refresh();
-  return saved;
+  return data.map((row) => row.id as string);
 }
 
-/** "이번 주에 쓰기" / "버리기" */
+/** 방금 남긴 재료 되돌리기: 지우기(S12)와 같이 행은 남기고 지운 시각만 적는다 */
+export async function undoCreateItems(itemIds: string[]): Promise<boolean> {
+  const { supabase, userId } = await me();
+  if (!userId || !Array.isArray(itemIds)) return false;
+  let ok = true;
+  for (const id of itemIds) {
+    const { error } = await supabase.rpc("delete_item", { p_item_id: id });
+    if (error) {
+      console.error("undoCreateItems failed", { code: error.code });
+      ok = false;
+    }
+  }
+  refresh();
+  return ok;
+}
+
+/**
+ * "이번 주에 쓰기" / "버리기" (decisions.md D11 2026-12-15: 정하면 끝).
+ * 버리기는 정한 뒤 바로 끝낸 것으로 적어 냉장고에서 뺀다 (기록은 남김).
+ */
 export async function decideServerItem(itemId: string, decision: "use" | "discard"): Promise<boolean> {
   if (decision !== "use" && decision !== "discard") return false;
   const { supabase, userId } = await me();
@@ -70,12 +93,27 @@ export async function decideServerItem(itemId: string, decision: "use" | "discar
     p_decision: decision,
     p_use_by: decision === "use" ? thisSunday(todayKst()) : null,
   });
-  if (error) console.error("decideServerItem failed", { code: error.code, message: error.message });
+  if (error) {
+    console.error("decideServerItem failed", { code: error.code, message: error.message });
+    refresh();
+    return false;
+  }
+  if (decision === "discard") {
+    const { error: finishError } = await supabase.rpc("finish_item", { p_item_id: itemId });
+    if (finishError) {
+      console.error("decideServerItem finish failed", { code: finishError.code, message: finishError.message });
+      refresh();
+      return false;
+    }
+  }
   refresh();
-  return !error;
+  return true;
 }
 
-/** "꺼냈어요" / "버렸어요" */
+/**
+ * 예전 방식으로 "버리기"만 정하고 끝내지 않은 재료를 끝낸다 (2026-12-15 전에 정한 재료).
+ * 냉장고 카드의 "버리기" 꼬리표 재료를 고치기 화면에서 치울 때 쓴다.
+ */
 export async function finishServerItem(itemId: string): Promise<boolean> {
   const { supabase, userId } = await me();
   if (!userId) return false;

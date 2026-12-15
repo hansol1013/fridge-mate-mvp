@@ -11,11 +11,17 @@ export const metadata: Metadata = {
 const PRETENDARD_CSS =
   "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css";
 
+// 아이콘: Material Symbols Rounded (Apache 2.0, 무료). Google Fonts 에서 불러온다.
+// 굵기 400, 채움 0~1 만 받는다. block: 글꼴이 오기 전 아이콘 이름 글자가 보이지 않게 한다.
+const ICON_CSS =
+  "https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=block";
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ko" className="h-full antialiased">
       <head>
         <link rel="stylesheet" href={PRETENDARD_CSS} precedence="default" />
+        <link rel="stylesheet" href={ICON_CSS} precedence="default" />
       </head>
       <body className="flex min-h-full flex-col">
         {/* 휴대폰: 흰 화면 가득, 페이지가 스크롤된다

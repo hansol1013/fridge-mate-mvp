@@ -2,7 +2,8 @@
 
 import { useActionState } from "react";
 import { type JoinState, joinHousehold } from "./join-actions";
-import { button, errorText, fieldLabel, input, sectionTitle } from "@/app/ui";
+import { BottomCta, IntroBlock } from "@/app/components";
+import { button, errorText, fieldLabel, input } from "@/app/ui";
 
 // ② "우리집에 들어갈까요?" + 내 이름 + 들어가기
 export function JoinForm({
@@ -20,10 +21,11 @@ export function JoinForm({
   );
 
   return (
-    <form action={action} noValidate className="flex flex-col gap-4">
-      <p data-testid="join-question" className={sectionTitle}>
-        {householdName}에 들어갈까요?
-      </p>
+    <form action={action} noValidate className="flex flex-1 flex-col">
+      <div data-testid="join-question" className="flex flex-col gap-6 px-4 pt-4 pb-8">
+      <IntroBlock title={`${householdName}에 들어갈까요?`}>
+        함께 쓰자는 초대를 받았어요. 들어가면 같은 냉장고를 같이 봐요.
+      </IntroBlock>
       <label className="flex flex-col gap-1">
         <span className={fieldLabel}>내 이름</span>
         <input
@@ -34,13 +36,12 @@ export function JoinForm({
         />
       </label>
       {state.error && <p className={errorText}>{state.error}</p>}
-      <button
-        type="submit"
-        disabled={pending}
-        className={button("primary")}
-      >
-        {pending ? "들어가는 중…" : "들어가기"}
-      </button>
+      </div>
+      <BottomCta>
+        <button type="submit" disabled={pending} className={button("primary", "md", "w-full")}>
+          {pending ? "들어가는 중…" : "들어가기"}
+        </button>
+      </BottomCta>
     </form>
   );
 }

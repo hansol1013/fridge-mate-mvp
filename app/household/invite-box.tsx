@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { createInvite } from "./invite-actions";
-import { button, errorText, helperText, input } from "@/app/ui";
+import { button, errorText } from "@/app/ui";
 
 // 초대 링크 상태 (slices.md S8)
 // ① 링크 없음 ② 링크 있음 ③ 복사됨 ④ 만료됨(다시 만들기)
@@ -47,14 +47,14 @@ export function InviteBox({
       type="button"
       onClick={make}
       disabled={pending}
-      className={button("primary")}
+      className={button("tonal", "md", "w-full")}
     >
       {pending ? "만드는 중…" : label}
     </button>
   );
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-3 rounded-12 bg-background-gray-50 p-4">
       {!url ? (
         // ① 링크 없음
         makeButton("초대 링크 만들기")
@@ -69,22 +69,25 @@ export function InviteBox({
       ) : (
         // ② 링크 있음 / ③ 복사됨
         <>
-          <input
-            data-testid="invite-url"
-            readOnly
-            value={url}
-            onFocus={(e) => e.currentTarget.select()}
-            className={`${input} text-body-2`}
-          />
-          <p className={helperText}>{expiresLabel}까지 쓸 수 있어요</p>
+          <div className="flex flex-col gap-1">
+            <input
+              data-testid="invite-url"
+              readOnly
+              aria-label="초대 링크"
+              value={url}
+              onFocus={(e) => e.currentTarget.select()}
+              className="truncate bg-transparent text-body-2 text-font-gray-700 focus:outline-none"
+            />
+            <p className="text-caption-1 text-font-gray-700">{expiresLabel}까지 쓸 수 있어요</p>
+          </div>
           <button
             type="button"
             onClick={copy}
-            className={button("primary")}
+            className={button("tonal", "md", "w-full")}
           >
-            {copied ? "복사됨" : "복사"}
+            {copied ? "복사됨" : "링크 복사"}
           </button>
-          <p className="text-caption-1 text-font-gray-500">카카오톡 등으로 함께 쓸 사람에게 보내 주세요.</p>
+          <p className="text-caption-1 text-font-gray-700">카카오톡 등으로 함께 쓸 사람에게 보내 주세요.</p>
         </>
       )}
       {failed && <p className={errorText}>링크를 만들지 못했어요. 다시 해 주세요.</p>}

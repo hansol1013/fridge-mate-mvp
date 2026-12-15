@@ -10,16 +10,17 @@ type ButtonSize = "md" | "sm";
 
 const BUTTON_KIND: Record<ButtonKind, string> = {
   // 1순위(화면에 하나): 한 단계 진한 파랑(primary-800). 흰 글자가 잘 읽힌다.
-  primary: "bg-primary-800 text-font-w-gray-0 hover:bg-primary-900",
+  primary: "bg-primary-800 text-font-w-gray-0 hover:bg-primary-900 active:bg-primary-900",
   // 2순위: 연한 파랑 바탕 + 파랑 글자 (primary-50 위 primary-800, 약 4.7:1)
-  tonal: "bg-primary-50 text-primary-800 hover:bg-primary-100",
+  tonal: "bg-primary-50 text-primary-800 hover:bg-primary-100 active:bg-primary-100 active:text-primary-900",
   // 보조: 흰 바탕 + 회색 테두리
   secondary:
-    "border border-border-gray-300 bg-background-gray-0 text-font-gray-900 hover:bg-background-gray-50",
+    "border border-border-gray-300 bg-background-gray-0 text-font-gray-900 hover:bg-background-gray-50 active:bg-background-gray-100",
   // 위험: 지우기 등
   danger: "bg-system-red text-font-w-gray-0 hover:opacity-90",
   // 위험(처음 누르는 단계): 흰 바탕 + 빨간 테두리·글자
-  dangerOutline: "border border-system-red bg-background-gray-0 text-system-red hover:bg-background-gray-50",
+  dangerOutline:
+    "border border-system-red bg-background-gray-0 text-system-red hover:bg-background-gray-50 active:bg-background-gray-100",
 };
 
 const BUTTON_SIZE: Record<ButtonSize, string> = {
@@ -45,11 +46,11 @@ export const textLink = `text-primary-800 underline underline-offset-2 hover:tex
 /** 필터 칩 (회색 계열: 고르면 진한 회색) */
 export function chip(selected: boolean) {
   return [
-    "h-9 rounded-20 border px-3 text-label-m transition-colors",
+    "h-9 shrink-0 rounded-20 border px-3 text-label-m whitespace-nowrap transition-colors",
     focusRing,
     selected
       ? "border-gray-900 bg-gray-900 font-semibold text-font-w-gray-0"
-      : "border-border-gray-200 bg-background-gray-0 text-font-gray-700 hover:bg-background-gray-50",
+      : "border-border-gray-200 bg-background-gray-0 font-medium text-font-gray-700 hover:bg-background-gray-50 active:bg-background-gray-100",
   ].join(" ");
 }
 
@@ -59,6 +60,13 @@ export const badge =
 
 /** 목록 상자 */
 export const card = "rounded-12 border border-border-gray-200 bg-background-gray-0";
+
+/** 재료 카드 (Figma Ingredient card): 라운드 lg, 얇은 테두리, 안쪽 16 */
+export const ingredientCard =
+  "flex flex-col gap-2 rounded-16 border border-border-gray-100 bg-background-gray-0 p-4 text-left";
+
+/** 목록 행 (Item row / Action row): 최소 56 */
+export const listRow = "flex min-h-14 items-center justify-between gap-3 py-3";
 
 /** 섹션 제목 */
 export const sectionTitle = "text-tutie-3 font-semibold text-font-gray-900";
@@ -96,8 +104,8 @@ export const NOTICE_SYMBOL: Record<NoticeTone, string> = {
   error: "!",
 };
 
-/** 화면 틀: 휴대폰 너비 기준, 여백 16px (breakpoint-small) */
-export const pageMain = "mx-auto flex w-full max-w-md flex-col gap-6 px-4 pt-4 pb-10";
+/** 화면 틀: 헤더(PageHeader) + 몸통(PageBody) + 아래 고정 영역이 세로로 쌓인다 */
+export const pageMain = "flex w-full flex-1 flex-col";
 
 /** 화면 제목 */
 export const pageTitle = "text-tutie-1 font-semibold text-font-gray-900";

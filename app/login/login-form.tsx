@@ -2,7 +2,8 @@
 
 import { useActionState } from "react";
 import { type CodeState, type LoginState, sendLoginLink, verifyLoginCode } from "../auth-actions";
-import { button, card, errorText, fieldLabel, helperText, input, notice, sectionTitle } from "@/app/ui";
+import { BottomCta, IntroBlock } from "@/app/components";
+import { button, errorText, fieldLabel, input, notice } from "@/app/ui";
 
 export function LoginForm({ linkError, next }: { linkError: boolean; next: string | null }) {
   const [state, action, pending] = useActionState<LoginState, FormData>(sendLoginLink, {
@@ -15,7 +16,10 @@ export function LoginForm({ linkError, next }: { linkError: boolean; next: strin
   }
 
   return (
-    <form action={action} noValidate className="flex flex-col gap-3">
+    <form action={action} noValidate className="flex flex-1 flex-col">
+      <div className="flex flex-col gap-6 px-4 pt-4 pb-8">
+      {/* Figma S-02 로그인 · 기본: 캐릭터 + 제목 */}
+      <IntroBlock title="이메일로 로그인해요">메일로 로그인 링크를 보내 드려요. 비밀번호는 없어요.</IntroBlock>
       {next && <input type="hidden" name="next" value={next} />}
       {next && (
         <p className={notice("info")}>
@@ -44,13 +48,12 @@ export function LoginForm({ linkError, next }: { linkError: boolean; next: strin
           <span className={errorText}>{state.message}</span>
         )}
       </label>
-      <button
-        type="submit"
-        disabled={pending}
-        className={button("primary")}
-      >
-        {pending ? "보내는 중…" : "로그인 링크 받기"}
-      </button>
+      </div>
+      <BottomCta>
+        <button type="submit" disabled={pending} className={button("primary", "md", "w-full")}>
+          {pending ? "보내는 중…" : "로그인 링크 받기"}
+        </button>
+      </BottomCta>
     </form>
   );
 }
@@ -58,17 +61,18 @@ export function LoginForm({ linkError, next }: { linkError: boolean; next: strin
 function SentStep({ email, next }: { email: string; next: string | null }) {
   const [state, action, pending] = useActionState<CodeState, FormData>(verifyLoginCode, {});
   return (
-    <div data-testid="login-sent" className={`flex flex-col gap-3 p-4 ${card}`}>
-      <p className={sectionTitle}>메일함을 확인하세요</p>
-      <p className={helperText}>
+    <form data-testid="login-sent" action={action} noValidate className="flex flex-1 flex-col">
+      <div className="flex flex-col gap-6 px-4 pt-4 pb-8">
+      {/* Figma S-02 로그인 · 보냄 */}
+      <IntroBlock title="메일함을 확인하세요">
         {email}로 로그인 메일을 보냈어요. 메일의 <b>로그인하기</b>를 누르면 그 기기에서 로그인돼요.
         휴대폰에서 눌러도 돼요.
-      </p>
-      <form action={action} noValidate className="flex flex-col gap-2 border-t border-border-gray-200 pt-3">
+      </IntroBlock>
         <input type="hidden" name="email" value={email} />
         {next && <input type="hidden" name="next" value={next} />}
+        <p className="text-body-2 text-font-gray-700">이 화면에서 로그인하려면 메일의 숫자 코드를 넣어 주세요</p>
         <label className="flex flex-col gap-1">
-          <span className="text-body-2 font-medium text-font-gray-900">이 화면에서 로그인하려면 메일의 숫자 코드를 넣어 주세요</span>
+          <span className={fieldLabel}>숫자 코드</span>
           <input
             name="code"
             inputMode="numeric"
@@ -78,14 +82,12 @@ function SentStep({ email, next }: { email: string; next: string | null }) {
           />
         </label>
         {state.error && <span className={errorText}>{state.error}</span>}
-        <button
-          type="submit"
-          disabled={pending}
-          className={button("primary")}
-        >
+      </div>
+      <BottomCta>
+        <button type="submit" disabled={pending} className={button("primary", "md", "w-full")}>
           {pending ? "확인하는 중…" : "코드로 로그인"}
         </button>
-      </form>
-    </div>
+      </BottomCta>
+    </form>
   );
 }

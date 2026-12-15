@@ -3,22 +3,16 @@ import { Suspense } from "react";
 import { getAccount } from "@/lib/account";
 import type { Storage } from "@/lib/local-items";
 import { createClient } from "@/lib/supabase/server";
-import { LocalNotice } from "../../../local-notice";
+import { EmptyState, PageHeader } from "../../../components";
 import { EditItemForm } from "./edit-item-form";
-import { helperText, notice, pageMain, pageTitle, textLink } from "@/app/ui";
+import { button, helperText, pageMain } from "@/app/ui";
 
 // 재료 고치기·지우기 (slices.md S12). 로그인 뒤 가구 재료만.
 export default function EditItemPage({ params }: PageProps<"/items/[id]/edit">) {
   return (
     <main className={pageMain}>
-      <LocalNotice />
-      <div className="flex items-center justify-between">
-        <h1 className={pageTitle}>재료 고치기</h1>
-        <Link href="/" className={`text-body-2 ${textLink}`}>
-          처음으로
-        </Link>
-      </div>
-      <Suspense fallback={<p className={helperText}>불러오는 중…</p>}>
+      <PageHeader title="재료 고치기" back="/" />
+      <Suspense fallback={<p className={`px-4 ${helperText}`}>불러오는 중…</p>}>
         <EditItem params={params} />
       </Suspense>
     </main>
@@ -47,14 +41,17 @@ async function EditItem({ params }: Pick<PageProps<"/items/[id]/edit">, "params"
   // ⑤ 없는 재료 (다른 가구 재료, 지운 재료, 로그인 안 함 포함)
   if (!item) {
     return (
-      <div className="flex flex-col gap-3">
-        <p data-testid="item-not-found" className={notice("error")}>
-          없는 재료예요
-        </p>
-        <Link href="/" className={`text-center text-body-2 ${textLink}`}>
-          처음으로
-        </Link>
-      </div>
+      <EmptyState
+        testId="item-not-found"
+        face="soon"
+        title="없는 재료예요"
+        description="지웠거나 다른 가구의 재료예요."
+        action={
+          <Link href="/" className={button("tonal", "md")}>
+            냉장고로
+          </Link>
+        }
+      />
     );
   }
 

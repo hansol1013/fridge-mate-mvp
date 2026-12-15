@@ -1,0 +1,80 @@
+"use client";
+
+import { use, useEffect, useState } from "react";
+import { browser } from "react-dom";
+import { type Flash, clearFlash, peekFlash } from "@/lib/flash";
+import { removeItems } from "@/lib/local-items";
+import { undoCreateItems } from "./item-actions";
+
+const focusRing =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700";
+
+/**
+ * 토스트 (Figma Toast): 결과 한 줄 + "되돌리기". 하단 탭 위에 5초 동안 뜬다.
+ * 되돌릴 수 없는 일만 확인 창을 띄우고, 나머지는 토스트로 알린다 (decisions.md D18).
+ */
+export function Toast({
+  text,
+  actionLabel = "되돌리기",
+  onAction,
+  onClose,
+}: {
+  text: string;
+  actionLabel?: string;
+  onAction?: () => void;
+  onClose: () => void;
+}) {
+  useEffect(() => {
+    const timer = setTimeout(onClose, 5000);
+    return () => clearTimeout(timer);
+  }, [onClose, text]);
+
+  return (
+    <div
+      role="status"
+      data-testid="toast"
+      className="fixed inset-x-0 bottom-[calc(var(--spacing-tab-bar)+env(safe-area-inset-bottom)+12px)] z-30 mx-auto flex w-[calc(100%-32px)] max-w-[398px] items-center justify-between gap-3 rounded-8 bg-gray-900 px-4 py-3 text-body-2 text-font-w-gray-0 shadow-level-2"
+    >
+      <span>{text}</span>
+      {onAction && (
+        <button
+          type="button"
+          onClick={() => {
+            onAction();
+            onClose();
+          }}
+          className={`shrink-0 text-label-m font-semibold text-primary-200 underline underline-offset-2 ${focusRing}`}
+        >
+          {actionLabel}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** 앞 화면이 남긴 토스트를 한 번 보여 준다 (S-10 저장 → S-05) */
+export function FlashToast() {
+  use(browser("토스트 내용은 이 탭의 sessionStorage 에 있다."));
+  const [flash, setFlash] = useState<Flash | null>(() => peekFlash());
+
+  useEffect(() => {
+    clearFlash();
+  }, []);
+
+  if (!flash) return null;
+  const undo = flash.undo;
+  return (
+    <Toast
+      text={flash.text}
+      onClose={() => setFlash(null)}
+      onAction={
+        undo
+          ? () => {
+              if (undo.kind === "local") removeItems(undo.ids);
+              else void undoCreateItems(undo.ids);
+            }
+          : undefined
+      }
+    />
+  );
+}
