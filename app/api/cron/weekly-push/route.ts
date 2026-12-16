@@ -6,7 +6,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 // Vercel 은 예약 작업을 부를 때 "Authorization: Bearer <CRON_SECRET>" 을 붙인다. 맞지 않으면 거절한다.
 
 function authorized(request: Request): boolean {
-  const secret = process.env.CRON_SECRET?.trim();
+  // 값에 "CRON_SECRET="·따옴표·공백이 붙어 들어가도 값만 쓴다
+  const secret = (process.env.CRON_SECRET ?? "").trim().replace(/^CRON_SECRET=/, "").replace(/^["']|["']$/g, "").trim();
   if (!secret) return false;
   const given = Buffer.from(request.headers.get("authorization") ?? "");
   const expected = Buffer.from(`Bearer ${secret}`);
@@ -45,7 +46,7 @@ export async function GET(request: Request) {
   const gone: string[] = [];
   await Promise.all(
     subs.map(async (sub) => {
-      const result = await sendPush(sub, decideMessage(counts.get(sub.household_id) ?? 0));
+      const { result } = await sendPush(sub, decideMessage(counts.get(sub.household_id) ?? 0));
       if (result === "sent") sent++;
       else if (result === "gone") gone.push(sub.endpoint);
       else failed++;

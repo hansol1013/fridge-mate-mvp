@@ -65,7 +65,7 @@ export function NotificationSetup({ publicKey }: { publicKey: string | null }) {
       const result = await sendTestPush();
       if (!result.ok) setError(result.error);
       else if (result.count === 0) setTestResult("결정할 재료가 없어서 보내지 않았어요");
-      else if (result.sent === 0) setError("보내지 못했어요. 알림을 껐다가 다시 켜 주세요.");
+      else if (result.sent === 0) setError(`보내지 못했어요. 알림을 껐다가 다시 켜 주세요. (${result.status})`);
       else setTestResult(`"결정할 재료가 ${result.count}개 있어요" 알림을 보냈어요`);
     } catch {
       setError("보내지 못했어요. 다시 시도해 주세요.");

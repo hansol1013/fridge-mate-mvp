@@ -50,22 +50,23 @@ export function pushReady(): boolean {
 }
 
 /**
- * 한 구독으로 보낸다. 결과: "sent" 보냄 / "gone" 만료된 구독(지워야 함) / "failed" 그 밖의 실패
+ * 한 구독으로 보낸다. result: "sent" 보냄 / "gone" 만료된 구독(지워야 함) / "failed" 그 밖의 실패.
+ * status: 푸시 서비스가 돌려준 번호 (원인 확인용)
  */
 export async function sendPush(sub: Subscription, message: ReturnType<typeof decideMessage>) {
   const details = vapidDetails();
-  if (!details) return "failed" as const;
+  if (!details) return { result: "failed" as const, status: 0 };
   try {
     await sendNotification(
       { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
       JSON.stringify(message),
       { vapidDetails: details, TTL: 60 * 60 * 12, urgency: "normal" },
     );
-    return "sent" as const;
+    return { result: "sent" as const, status: 201 };
   } catch (e) {
     const status = (e as { statusCode?: number }).statusCode;
-    if (status === 404 || status === 410) return "gone" as const;
-    console.error("sendPush failed", { status });
-    return "failed" as const;
+    if (status === 404 || status === 410) return { result: "gone" as const, status };
+    console.error("sendPush failed", { status, body: (e as { body?: string }).body?.slice(0, 200) });
+    return { result: "failed" as const, status: status ?? -1 };
   }
 }

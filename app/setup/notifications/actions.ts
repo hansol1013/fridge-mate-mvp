@@ -41,7 +41,7 @@ export async function deletePushSubscription(endpoint: unknown): Promise<boolean
  * 0개면 보내지 않는다 (금요일 밤 알림과 같은 규칙). 다른 사람의 기기로는 보낼 수 없다.
  */
 export async function sendTestPush(): Promise<
-  { ok: true; count: number; sent: number } | { ok: false; error: string }
+  { ok: true; count: number; sent: number; status: number } | { ok: false; error: string }
 > {
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
@@ -51,7 +51,7 @@ export async function sendTestPush(): Promise<
   // RLS: 내 가구의 재료만 세고, 내 구독만 읽는다
   const counts = await countDecideByHousehold(supabase);
   const count = [...counts.values()].reduce((a, b) => a + b, 0);
-  if (count === 0) return { ok: true, count: 0, sent: 0 };
+  if (count === 0) return { ok: true, count: 0, sent: 0, status: 0 };
 
   const { data: subs, error } = await supabase
     .from("push_subscriptions")
@@ -60,10 +60,13 @@ export async function sendTestPush(): Promise<
   if (error) return { ok: false, error: "구독을 읽지 못했어요" };
 
   let sent = 0;
+  let status = 0;
   for (const sub of subs) {
-    const result = await sendPush(sub, decideMessage(count));
+    const r = await sendPush(sub, decideMessage(count));
+    const result = r.result;
+    if (result !== "sent") status = r.status;
     if (result === "sent") sent++;
     if (result === "gone") await supabase.rpc("delete_push_subscription", { p_endpoint: sub.endpoint });
   }
-  return { ok: true, count, sent };
+  return { ok: true, count, sent, status };
 }
