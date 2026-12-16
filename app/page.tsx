@@ -7,6 +7,7 @@ import { PageBody, PageHeader } from "./components";
 import { InventoryList } from "./inventory-list";
 import { LocalImport } from "./local-import";
 import { LocalNotice } from "./local-notice";
+import { NotifyLink } from "./notify-link";
 import { ServerInventory } from "./server-inventory";
 import { FlashToast } from "./toast";
 import { helperText, pageMain } from "./ui";
@@ -55,6 +56,8 @@ async function Inventory() {
   const items = await getHouseholdItems(account.householdId);
   return (
     <div className="flex flex-col gap-6">
+      {/* 알림을 아직 허용하지 않았으면 "알림 받기 설정" (S10, 로그인 뒤에만) */}
+      <NotifyLink />
       <Suspense fallback={null}>
         <LocalImport />
       </Suspense>

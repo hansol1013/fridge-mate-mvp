@@ -1,0 +1,130 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { type PushState, readPushState, subscribePush, toSaved } from "@/lib/push";
+import { button, errorText, helperText } from "@/app/ui";
+import { deletePushSubscription, savePushSubscription } from "./actions";
+
+// 알림 받기 설정 (slices.md S10 `/setup/notifications`). 기능 확인용 단순한 화면.
+// 상태: ① 아이폰 홈 화면 추가 안내 ② 허용 전 ③ 허용됨 ④ 거절됨 ⑤ 지원 안 함 (⑥ 로그인 안 함은 page.tsx)
+export function NotificationSetup() {
+  const [state, setState] = useState<PushState>("checking");
+  const [sub, setSub] = useState<PushSubscription | null>(null);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    readPushState(true)
+      .then(async (result) => {
+        // 이미 허용된 기기는 서버에도 저장돼 있게 맞춘다 (같은 기기면 덮어쓴다)
+        const saved = result.sub ? toSaved(result.sub) : null;
+        if (saved) await savePushSubscription(saved);
+        if (alive) {
+          setState(result.state);
+          setSub(result.sub);
+        }
+      })
+      .catch(() => alive && setState("unsupported"));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  async function turnOn() {
+    setPending(true);
+    setError(null);
+    try {
+      const result = await subscribePush();
+      if (result.sub) {
+        const saved = toSaved(result.sub);
+        if (!saved || !(await savePushSubscription(saved))) {
+          await result.sub.unsubscribe();
+          setError("저장하지 못했어요. 다시 시도해 주세요.");
+          setPending(false);
+          return;
+        }
+      }
+      setState(result.state);
+      setSub(result.sub);
+    } catch {
+      setError("알림을 켜지 못했어요. 다시 시도해 주세요.");
+    }
+    setPending(false);
+  }
+
+  async function turnOff() {
+    if (!sub) return;
+    setPending(true);
+    setError(null);
+    const ok = await deletePushSubscription(sub.endpoint);
+    if (ok) {
+      await sub.unsubscribe();
+      setSub(null);
+      setState("default");
+    } else {
+      setError("알림을 끄지 못했어요. 다시 시도해 주세요.");
+    }
+    setPending(false);
+  }
+
+  return (
+    <section data-testid="notify-setup" data-state={state} className="flex flex-col gap-4 pt-2">
+      <p className="text-body-1 text-font-gray-900">
+        금요일 밤 8시에 &quot;결정할 재료가 N개 있어요&quot; 알림을 한 번 보내드려요.
+      </p>
+
+      {state === "checking" && <p className={helperText}>확인 중…</p>}
+
+      {state === "ios-guide" && (
+        <div className="flex flex-col gap-2">
+          <p className="text-body-1 font-semibold text-font-gray-900">아이폰은 홈 화면에 추가해야 알림을 받아요</p>
+          <ol className="list-decimal pl-5 text-body-2 text-font-gray-700">
+            <li>Safari 아래쪽 공유 버튼(네모에 위 화살표)을 눌러요.</li>
+            <li>&quot;홈 화면에 추가&quot;를 누르고, 오른쪽 위 &quot;추가&quot;를 눌러요.</li>
+            <li>홈 화면에 생긴 &quot;냉장고 메이트&quot;를 눌러 열어요.</li>
+            <li>열린 앱에서 다시 이 화면(알림 받기)으로 와서 &quot;알림 받기&quot;를 눌러요.</li>
+          </ol>
+          <p className={helperText}>iOS 16.4 이상에서 받을 수 있어요.</p>
+        </div>
+      )}
+
+      {state === "default" && (
+        <button type="button" disabled={pending} onClick={() => void turnOn()} className={button("primary", "md", "w-full")}>
+          {pending ? "켜는 중…" : "알림 받기"}
+        </button>
+      )}
+
+      {state === "granted" && (
+        <div className="flex flex-col gap-3">
+          <p data-testid="notify-granted" className="text-body-1 font-semibold text-primary-800">
+            알림을 받을 수 있어요
+          </p>
+          <button type="button" disabled={pending} onClick={() => void turnOff()} className={button("secondary", "sm", "self-start")}>
+            {pending ? "끄는 중…" : "알림 끄기"}
+          </button>
+        </div>
+      )}
+
+      {state === "denied" && (
+        <div className="flex flex-col gap-2">
+          <p className="text-body-1 font-semibold text-font-gray-900">알림을 거절했어요</p>
+          <p className={helperText}>다시 받으려면 설정에서 켜 주세요.</p>
+          <ul className="list-disc pl-5 text-body-2 text-font-gray-700">
+            <li>안드로이드 크롬: 주소창 왼쪽 아이콘 → 권한(사이트 설정) → 알림 → 허용</li>
+            <li>아이폰(홈 화면 앱): 설정 → 알림 → 냉장고 메이트 → 알림 허용</li>
+          </ul>
+          <p className={helperText}>바꾼 뒤 이 화면을 새로 열어 주세요.</p>
+        </div>
+      )}
+
+      {state === "unsupported" && (
+        <p className="text-body-1 text-font-gray-900">이 브라우저는 알림을 지원하지 않아요. 크롬이나 Safari에서 열어 주세요.</p>
+      )}
+
+      {state === "no-key" && <p className={errorText}>알림 키가 아직 설정되지 않았어요 (NEXT_PUBLIC_VAPID_PUBLIC_KEY).</p>}
+
+      {error && <p className={errorText}>{error}</p>}
+    </section>
+  );
+}
