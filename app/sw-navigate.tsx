@@ -8,17 +8,46 @@ import { useEffect } from "react";
 export function SwNavigate() {
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
-    function onMessage(event: MessageEvent) {
-      const data = event.data as { type?: string; url?: string } | null;
-      if (data?.type !== "navigate" || typeof data.url !== "string") return;
-      const target = new URL(data.url, window.location.origin);
+
+    function go(url: string) {
+      const target = new URL(url, window.location.origin);
       if (target.origin !== window.location.origin) return; // 우리 사이트 주소만
       if (target.pathname + target.search !== window.location.pathname + window.location.search) {
         window.location.assign(target.pathname + target.search);
       }
     }
+
+    function onMessage(event: MessageEvent) {
+      const data = event.data as { type?: string; url?: string } | null;
+      if (data?.type === "navigate" && typeof data.url === "string") go(data.url);
+    }
+
+    // 알림을 누른 뒤 앱이 다시 보이면, 서비스 워커가 적어 둔 주소(2분 안)로 옮긴다
+    async function checkPending() {
+      if (document.visibilityState !== "visible" || !("caches" in window)) return;
+      try {
+        const cache = await caches.open("notify");
+        const res = await cache.match("/__pending-nav");
+        if (!res) return;
+        await cache.delete("/__pending-nav");
+        const { url, at } = (await res.json()) as { url?: string; at?: number };
+        if (typeof url === "string" && typeof at === "number" && Date.now() - at < 2 * 60 * 1000) go(url);
+      } catch {
+        // 확인하지 못하면 그냥 둔다
+      }
+    }
+
     navigator.serviceWorker.addEventListener("message", onMessage);
-    return () => navigator.serviceWorker.removeEventListener("message", onMessage);
+    document.addEventListener("visibilitychange", checkPending);
+    window.addEventListener("focus", checkPending);
+    void checkPending();
+    // 알림 파일(sw.js)이 바뀌었으면 바로 새 버전을 받는다
+    void navigator.serviceWorker.getRegistration().then((r) => r?.update()).catch(() => undefined);
+    return () => {
+      navigator.serviceWorker.removeEventListener("message", onMessage);
+      document.removeEventListener("visibilitychange", checkPending);
+      window.removeEventListener("focus", checkPending);
+    };
   }, []);
   return null;
 }
