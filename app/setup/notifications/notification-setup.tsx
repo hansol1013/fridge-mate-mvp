@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { type PushState, readPushState, subscribePush, toSaved } from "@/lib/push";
 import { button, errorText, helperText } from "@/app/ui";
-import { deletePushSubscription, savePushSubscription } from "./actions";
+import { deletePushSubscription, savePushSubscription, sendTestPush } from "./actions";
 
 // 알림 받기 설정 (slices.md S10 `/setup/notifications`). 기능 확인용 단순한 화면.
 // 상태: ① 아이폰 홈 화면 추가 안내 ② 허용 전 ③ 허용됨 ④ 거절됨 ⑤ 지원 안 함 (⑥ 로그인 안 함은 page.tsx)
@@ -12,6 +12,7 @@ export function NotificationSetup({ publicKey }: { publicKey: string | null }) {
   const [sub, setSub] = useState<PushSubscription | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [testResult, setTestResult] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -51,6 +52,23 @@ export function NotificationSetup({ publicKey }: { publicKey: string | null }) {
       // 원인을 알 수 있게 오류 이름을 함께 보여 준다 (예: NotAllowedError, InvalidAccessError)
       const detail = e instanceof Error ? `${e.name}: ${e.message}` : String(e);
       setError(`알림을 켜지 못했어요. 다시 시도해 주세요. (${detail})`);
+    }
+    setPending(false);
+  }
+
+  // 시험 알림 (S15): 내 기기로, 우리 가구의 결정할 재료 수로 보낸다
+  async function sendTest() {
+    setPending(true);
+    setError(null);
+    setTestResult(null);
+    try {
+      const result = await sendTestPush();
+      if (!result.ok) setError(result.error);
+      else if (result.count === 0) setTestResult("결정할 재료가 없어서 보내지 않았어요");
+      else if (result.sent === 0) setError("보내지 못했어요. 알림을 껐다가 다시 켜 주세요.");
+      else setTestResult(`"결정할 재료가 ${result.count}개 있어요" 알림을 보냈어요`);
+    } catch {
+      setError("보내지 못했어요. 다시 시도해 주세요.");
     }
     setPending(false);
   }
@@ -102,8 +120,12 @@ export function NotificationSetup({ publicKey }: { publicKey: string | null }) {
           <p data-testid="notify-granted" className="text-body-1 font-semibold text-primary-800">
             알림을 받을 수 있어요
           </p>
+          <button type="button" disabled={pending} onClick={() => void sendTest()} className={button("primary", "md", "w-full")}>
+            지금 시험 알림 보내기
+          </button>
+          {testResult && <p data-testid="test-result" className={helperText}>{testResult}</p>}
           <button type="button" disabled={pending} onClick={() => void turnOff()} className={button("secondary", "sm", "self-start")}>
-            {pending ? "끄는 중…" : "알림 끄기"}
+            알림 끄기
           </button>
         </div>
       )}

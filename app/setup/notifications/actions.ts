@@ -1,5 +1,6 @@
 "use server";
 
+import { countDecideByHousehold, decideMessage, pushReady, sendPush, type Subscription } from "@/lib/push-send";
 import { createClient } from "@/lib/supabase/server";
 
 // 알림 구독 저장·삭제 (slices.md S10). 본인 구독만 저장·삭제한다.
@@ -33,4 +34,36 @@ export async function deletePushSubscription(endpoint: unknown): Promise<boolean
   const { error } = await supabase.rpc("delete_push_subscription", { p_endpoint: endpoint });
   if (error) console.error("deletePushSubscription failed", { code: error.code, message: error.message });
   return !error;
+}
+
+/**
+ * 시험 알림 (slices.md S15): 지금 로그인한 사람의 기기에만, 우리 가구의 결정할 재료 수로 보낸다.
+ * 0개면 보내지 않는다 (금요일 밤 알림과 같은 규칙). 다른 사람의 기기로는 보낼 수 없다.
+ */
+export async function sendTestPush(): Promise<
+  { ok: true; count: number; sent: number } | { ok: false; error: string }
+> {
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  if (!claims?.claims?.sub) return { ok: false, error: "로그인이 필요해요" };
+  if (!pushReady()) return { ok: false, error: "알림 키가 설정되지 않았어요" };
+
+  // RLS: 내 가구의 재료만 세고, 내 구독만 읽는다
+  const counts = await countDecideByHousehold(supabase);
+  const count = [...counts.values()].reduce((a, b) => a + b, 0);
+  if (count === 0) return { ok: true, count: 0, sent: 0 };
+
+  const { data: subs, error } = await supabase
+    .from("push_subscriptions")
+    .select("endpoint, p256dh, auth")
+    .returns<Subscription[]>();
+  if (error) return { ok: false, error: "구독을 읽지 못했어요" };
+
+  let sent = 0;
+  for (const sub of subs) {
+    const result = await sendPush(sub, decideMessage(count));
+    if (result === "sent") sent++;
+    if (result === "gone") await supabase.rpc("delete_push_subscription", { p_endpoint: sub.endpoint });
+  }
+  return { ok: true, count, sent };
 }
