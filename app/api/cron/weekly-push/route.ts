@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { countDecideByHousehold, decideMessage, pushReady, sendPush, type Subscription } from "@/lib/push-send";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { vapidPrivateKey, vapidPublicKey } from "@/lib/vapid";
 
 // 금요일 밤 8시(한국 시간) 알림 (slices.md S15). vercel.json 의 예약 작업이 부른다 (UTC 11:00).
 // Vercel 은 예약 작업을 부를 때 "Authorization: Bearer <CRON_SECRET>" 을 붙인다. 맞지 않으면 거절한다.
@@ -19,7 +20,13 @@ export async function GET(request: Request) {
 
   const supabase = createAdminClient();
   if (!supabase || !pushReady()) {
-    return Response.json({ ok: false, error: "키가 설정되지 않았어요" }, { status: 500 });
+    // 어느 키가 비었는지 이름만 알려 준다 (값은 보이지 않는다)
+    const missing = [
+      ...(supabase ? [] : ["SUPABASE_SERVICE_ROLE_KEY"]),
+      ...(vapidPublicKey() ? [] : ["NEXT_PUBLIC_VAPID_PUBLIC_KEY"]),
+      ...(vapidPrivateKey() ? [] : ["VAPID_PRIVATE_KEY"]),
+    ];
+    return Response.json({ ok: false, error: "키가 설정되지 않았어요", missing }, { status: 500 });
   }
 
   // 1) 가구별 결정할 재료 수. 0개인 가구는 목록에 없다 → 보내지 않는다
