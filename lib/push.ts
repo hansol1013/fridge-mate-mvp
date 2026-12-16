@@ -62,14 +62,23 @@ export async function subscribePush(key: string | null): Promise<{ state: PushSt
   if (permission === "denied") return { state: "denied", sub: null };
   if (permission !== "granted") return { state: "default", sub: null };
 
-  const registration = await navigator.serviceWorker.register(SW_URL, { scope: "/", updateViaCache: "none" });
-  await navigator.serviceWorker.ready;
-  const sub =
-    (await registration.pushManager.getSubscription()) ??
-    (await registration.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(key),
-    }));
+  await navigator.serviceWorker.register(SW_URL, { scope: "/", updateViaCache: "none" });
+  const registration = await navigator.serviceWorker.ready;
+  const applicationServerKey = urlBase64ToUint8Array(key);
+  if (applicationServerKey.length !== 65) throw new Error(`알림 키 모양이 달라요 (${applicationServerKey.length}바이트)`);
+  const options = { userVisibleOnly: true, applicationServerKey };
+  let sub = await registration.pushManager.getSubscription();
+  if (!sub) {
+    try {
+      sub = await registration.pushManager.subscribe(options);
+    } catch (e) {
+      // 예전 키로 만든 구독이 남아 있으면 지우고 한 번 더 시도한다
+      const old = await registration.pushManager.getSubscription();
+      if (!old) throw e;
+      await old.unsubscribe();
+      sub = await registration.pushManager.subscribe(options);
+    }
+  }
   return { state: "granted", sub };
 }
 

@@ -8,7 +8,9 @@ import { NotificationSetup } from "./notification-setup";
 // 알림용 공개 키: 요청 때 서버 환경 변수에서 읽는다 (이름을 나눠 써서 빌드 때 코드에 박히지 않게 한다)
 function vapidPublicKey(): string | null {
   const name = ["NEXT_PUBLIC", "VAPID", "PUBLIC", "KEY"].join("_");
-  return process.env[name]?.trim() || null;
+  // 붙여 넣을 때 따옴표·공백이 섞여도 쓸 수 있게 정리한다
+  const value = process.env[name]?.replace(/[s"']/g, "") ?? "";
+  return value || null;
 }
 
 // 홈 화면 추가·알림 받기 (slices.md S10). 로그인 뒤에만 쓴다 (slices.md: S10~S21 은 로그인 뒤).

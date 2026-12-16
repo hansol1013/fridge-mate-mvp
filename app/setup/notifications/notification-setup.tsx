@@ -47,8 +47,10 @@ export function NotificationSetup({ publicKey }: { publicKey: string | null }) {
       }
       setState(result.state);
       setSub(result.sub);
-    } catch {
-      setError("알림을 켜지 못했어요. 다시 시도해 주세요.");
+    } catch (e) {
+      // 원인을 알 수 있게 오류 이름을 함께 보여 준다 (예: NotAllowedError, InvalidAccessError)
+      const detail = e instanceof Error ? `${e.name}: ${e.message}` : String(e);
+      setError(`알림을 켜지 못했어요. 다시 시도해 주세요. (${detail})`);
     }
     setPending(false);
   }
