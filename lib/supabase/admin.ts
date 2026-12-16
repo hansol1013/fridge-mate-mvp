@@ -8,7 +8,7 @@ export function createAdminClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   // 값에 이름·따옴표·줄바꿈이 섞여 들어가도 키 모양(sb_secret_… 또는 예전 eyJ… 키)만 골라 쓴다
   const raw = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
-  const key = raw.match(/sb_secret_[A-Za-z0-9_-]+/)?.[0] ?? raw.match(/eyJ[A-Za-z0-9_-]+.[A-Za-z0-9_-]+.[A-Za-z0-9_-]+/)?.[0];
+  const key = raw.match(/sb_secret_[A-Za-z0-9_-]+/)?.[0] ?? raw.match(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/)?.[0];
   if (!url || !key) return null;
   return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }
