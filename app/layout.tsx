@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { SwNavigate } from "./sw-navigate";
 
 export const metadata: Metadata = {
   title: "냉장고 메이트",
@@ -24,6 +25,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <link rel="stylesheet" href={ICON_CSS} precedence="default" />
       </head>
       <body className="flex min-h-full flex-col">
+        <SwNavigate />
         {/* 휴대폰: 흰 화면 가득, 페이지가 스크롤된다
             768px(breakpoint-medium) 이상: 회색 바탕 가운데에 위아래 꽉 찬 흰 앱 영역(양옆 그림자).
             바깥 페이지는 스크롤되지 않고 앱 영역 안에서만 스크롤된다(스크롤 막대는 숨김) */}
