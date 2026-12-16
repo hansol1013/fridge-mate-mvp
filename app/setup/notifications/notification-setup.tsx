@@ -7,7 +7,7 @@ import { deletePushSubscription, savePushSubscription } from "./actions";
 
 // 알림 받기 설정 (slices.md S10 `/setup/notifications`). 기능 확인용 단순한 화면.
 // 상태: ① 아이폰 홈 화면 추가 안내 ② 허용 전 ③ 허용됨 ④ 거절됨 ⑤ 지원 안 함 (⑥ 로그인 안 함은 page.tsx)
-export function NotificationSetup() {
+export function NotificationSetup({ publicKey }: { publicKey: string | null }) {
   const [state, setState] = useState<PushState>("checking");
   const [sub, setSub] = useState<PushSubscription | null>(null);
   const [pending, setPending] = useState(false);
@@ -15,7 +15,7 @@ export function NotificationSetup() {
 
   useEffect(() => {
     let alive = true;
-    readPushState(true)
+    readPushState(true, publicKey)
       .then(async (result) => {
         // 이미 허용된 기기는 서버에도 저장돼 있게 맞춘다 (같은 기기면 덮어쓴다)
         const saved = result.sub ? toSaved(result.sub) : null;
@@ -29,13 +29,13 @@ export function NotificationSetup() {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [publicKey]);
 
   async function turnOn() {
     setPending(true);
     setError(null);
     try {
-      const result = await subscribePush();
+      const result = await subscribePush(publicKey);
       if (result.sub) {
         const saved = toSaved(result.sub);
         if (!saved || !(await savePushSubscription(saved))) {

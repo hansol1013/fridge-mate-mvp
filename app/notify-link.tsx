@@ -12,7 +12,8 @@ export function NotifyLink() {
 
   useEffect(() => {
     let alive = true;
-    readPushState(false)
+    // 키 여부와 상관없이 허용 전이면 링크를 보인다
+    readPushState(false, "link")
       .then((result) => alive && setState(result.state))
       .catch(() => alive && setState("unsupported"));
     return () => {

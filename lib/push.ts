@@ -1,5 +1,6 @@
 // 알림 상태 확인·구독 (slices.md S10). 브라우저에서만 부른다 ("use client" 컴포넌트 안에서).
 // 알림용 공개 키(NEXT_PUBLIC_VAPID_PUBLIC_KEY)는 .env.local 과 Vercel 환경 변수에만 둔다.
+// 키는 서버가 화면을 만들 때 읽어 넘겨준다(배포 때 코드에 박지 않는다). 키를 나중에 넣어도 다시 빌드할 필요가 없다.
 
 export type PushState =
   | "checking"
@@ -31,12 +32,8 @@ function isSupported(): boolean {
   return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 }
 
-function publicKey(): string | null {
-  return process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || null;
-}
-
-/** 지금 이 기기의 알림 상태. register 가 true 면 서비스 워커를 등록한다(설정 화면) */
-export async function readPushState(register: boolean): Promise<{ state: PushState; sub: PushSubscription | null }> {
+/** 지금 이 기기의 알림 상태. register 가 true 면 서비스 워커를 등록한다(설정 화면). publicKey 가 없으면 "no-key" */
+export async function readPushState(register: boolean, publicKey: string | null): Promise<{ state: PushState; sub: PushSubscription | null }> {
   if (isIOS() && !isStandalone()) return { state: "ios-guide", sub: null };
   if (!isSupported()) return { state: "unsupported", sub: null };
   if (Notification.permission === "denied") return { state: "denied", sub: null };
@@ -46,7 +43,7 @@ export async function readPushState(register: boolean): Promise<{ state: PushSta
     : await navigator.serviceWorker.getRegistration("/");
   const sub = registration ? await registration.pushManager.getSubscription() : null;
   if (Notification.permission === "granted" && sub) return { state: "granted", sub };
-  if (!publicKey()) return { state: "no-key", sub: null };
+  if (!publicKey) return { state: "no-key", sub: null };
   return { state: "default", sub: null };
 }
 
@@ -59,8 +56,7 @@ function urlBase64ToUint8Array(base64: string): Uint8Array<ArrayBuffer> {
 }
 
 /** 알림 권한을 묻고 구독한다. 허용하면 구독, 거절하면 null */
-export async function subscribePush(): Promise<{ state: PushState; sub: PushSubscription | null }> {
-  const key = publicKey();
+export async function subscribePush(key: string | null): Promise<{ state: PushState; sub: PushSubscription | null }> {
   if (!key) return { state: "no-key", sub: null };
   const permission = await Notification.requestPermission();
   if (permission === "denied") return { state: "denied", sub: null };
