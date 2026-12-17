@@ -65,8 +65,7 @@ function SentStep({ email, next }: { email: string; next: string | null }) {
       <div className="flex flex-col gap-6 px-4 pt-4 pb-8">
       {/* Figma S-02 로그인 · 보냄 */}
       <IntroBlock title="메일함을 확인하세요">
-        {email}로 로그인 메일을 보냈어요. 메일의 <b>로그인하기</b>를 누르면 그 기기에서 로그인돼요.
-        휴대폰에서 눌러도 돼요.
+        {email}으로 보낸 메일에서 [로그인하기]를 누르면 바로 들어와요.
       </IntroBlock>
         <input type="hidden" name="email" value={email} />
         {next && <input type="hidden" name="next" value={next} />}

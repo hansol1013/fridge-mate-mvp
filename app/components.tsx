@@ -34,7 +34,7 @@ export function Icon({
 /** 캐릭터 표정 (Figma Logo/Mascot 58:70) */
 export type MascotFace = "default" | "fresh" | "recommend" | "soon";
 
-export function Mascot({ face = "default", size = 96 }: { face?: MascotFace; size?: 64 | 96 | 120 }) {
+export function Mascot({ face = "default", size = 96 }: { face?: MascotFace; size?: 64 | 96 | 120 | 136 }) {
   return <Image src={`/mascot/${face}.svg`} alt="" width={size} height={size} unoptimized priority />;
 }
 
@@ -106,7 +106,7 @@ export function IntroBlock({
   children,
   level = 2,
 }: {
-  title: string;
+  title?: string; // 없으면 캐릭터 + 설명만 (제목이 헤더에 있는 S-03)
   children?: React.ReactNode;
   level?: 1 | 2; // 헤더가 없는 화면(S-03)은 1
 }) {
@@ -115,7 +115,7 @@ export function IntroBlock({
     <div className="flex flex-col items-start gap-3">
       <Mascot size={64} />
       <div className="flex flex-col gap-1">
-        <Heading className="text-tutie-1 font-semibold text-font-gray-900">{title}</Heading>
+        {title && <Heading className="text-tutie-1 font-semibold text-font-gray-900">{title}</Heading>}
         {children && <p className="text-body-2 text-font-gray-700">{children}</p>}
       </div>
     </div>

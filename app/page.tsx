@@ -11,6 +11,7 @@ import { NotifyLink } from "./notify-link";
 import { ServerInventory } from "./server-inventory";
 import { FlashToast } from "./toast";
 import { helperText, pageMain } from "./ui";
+import { WelcomeSplash } from "./welcome-splash";
 
 // S-05 냉장고 (홈)
 export default function Home() {
@@ -30,8 +31,17 @@ export default function Home() {
         <FlashToast />
       </Suspense>
       <BottomTabBar active="fridge" />
+      {/* S-01 환영: 앱을 열 때마다 한 번 */}
+      <Suspense fallback={<WelcomeSplash loggedIn={false} pending />}>
+        <Splash />
+      </Suspense>
     </main>
   );
+}
+
+async function Splash() {
+  const account = await getAccount();
+  return <WelcomeSplash loggedIn={account.status !== "guest"} />;
 }
 
 // 제목: 로그인 뒤 "우리집 냉장고", 그 전 "내 냉장고"
@@ -59,7 +69,7 @@ async function Inventory() {
       {/* 알림을 아직 허용하지 않았으면 "알림 받기 설정" (S10, 로그인 뒤에만) */}
       <NotifyLink />
       <Suspense fallback={null}>
-        <LocalImport />
+        <LocalImport householdName={account.householdName} />
       </Suspense>
       <ServerInventory items={items} today={todayKst()} />
     </div>

@@ -3,7 +3,7 @@
 import { use, useCallback, useEffect, useRef, useState } from "react";
 import { browser } from "react-dom";
 import { clearItems, readItems } from "@/lib/local-items";
-import { Notice } from "./notice";
+import { BottomCta, EmptyState, type MascotFace } from "./components";
 import { button } from "./ui";
 import { importLocalItems } from "./import-actions";
 
@@ -15,7 +15,7 @@ type Status =
 
 // 로그인 직후: 휴대폰에 있던 재료를 내 가구로 옮긴다 (slices.md S6)
 // ① 옮길 재료 없음 ② 옮기는 중 ③ 옮김 완료 ④ 실패 (브라우저 재료는 지우지 않음)
-export function LocalImport() {
+export function LocalImport({ householdName }: { householdName: string }) {
   use(browser("옮길 재료는 이 브라우저의 localStorage에 있다."));
 
   const [status, setStatus] = useState<Status>(() => {
@@ -56,31 +56,67 @@ export function LocalImport() {
 
   if (status.kind === "idle") return null;
 
+  // S-04 재료 옮기기 (Figma 50:2340 옮기는 중 · 40:1341 완료 · 50:2357 실패): 화면 전체
   if (status.kind === "saving") {
     return (
-      <Notice tone="info" testId="import-status">
-        휴대폰에 있던 재료 {status.count}개를 저장하고 있어요
-      </Notice>
+      <ImportScreen
+        face="default"
+        title={`휴대폰에 있던 재료 ${status.count}개를 저장하고 있어요`}
+        description="잠시만 기다려 주세요. 화면을 닫지 마세요."
+      />
     );
   }
   if (status.kind === "done") {
     return (
-      <Notice tone="success" testId="import-status">
-        {status.count}개를 저장했어요
-      </Notice>
+      <ImportScreen
+        face="fresh"
+        title={`재료 ${status.count}개를 저장했어요`}
+        description={`휴대폰에 남긴 재료를 ${householdName} 냉장고로 옮겼어요. 이제 가족 모두 같이 볼 수 있어요.`}
+        action={
+          <button type="button" onClick={() => setStatus({ kind: "idle" })} className={button("primary", "md", "w-full")}>
+            냉장고
+          </button>
+        }
+      />
     );
   }
   return (
-    <Notice
-      tone="error"
-      testId="import-status"
+    <ImportScreen
+      face="soon"
+      title="저장하지 못했어요"
+      description="휴대폰에 있는 재료는 그대로 있어요. 다시 시도해 주세요."
       action={
-        <button type="button" onClick={retry} className={button("secondary", "sm")}>
+        <button type="button" onClick={retry} className={button("primary", "md", "w-full")}>
           다시 시도
         </button>
       }
-    >
-      저장하지 못했어요
-    </Notice>
+    />
+  );
+}
+
+// 앱 영역을 덮는 화면: 가운데 캐릭터 + 제목 + 설명, 아래 버튼
+function ImportScreen({
+  face,
+  title,
+  description,
+  action,
+}: {
+  face: MascotFace;
+  title: string;
+  description: string;
+  action?: React.ReactNode;
+}) {
+  return (
+    <div className="fixed inset-0 z-30 flex justify-center bg-background-gray-0 md:bg-background-gray-100">
+      <div
+        role="status"
+        className="flex w-full max-w-md flex-col bg-background-gray-0 md:shadow-level-2"
+      >
+        <div className="flex flex-1 flex-col items-center justify-center pb-12">
+          <EmptyState testId="import-status" face={face} title={title} description={description} />
+        </div>
+        {action && <BottomCta>{action}</BottomCta>}
+      </div>
+    </div>
   );
 }
