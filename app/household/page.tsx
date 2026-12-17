@@ -7,9 +7,11 @@ import { getLatestInvite, getMembers } from "@/lib/household";
 import { BottomTabBar } from "../bottom-tab-bar";
 import { EmptyState, PageBody, PageHeader, SectionHeader } from "../components";
 import { InviteBox } from "./invite-box";
+import { NotifySetting } from "./notify-setting";
+import { vapidPublicKey } from "@/lib/vapid";
 import { badge, button, helperText, pageMain } from "@/app/ui";
 
-// 가구 화면: 구성원 이름 목록 + 초대 링크 (slices.md S8)
+// 가구 화면: 구성원 이름 목록 + 초대 링크 (slices.md S8) + 설정 > 금요일 밤에 알려 주기 (S10·S15)
 export default function HouseholdPage() {
   return (
     <main className={pageMain}>
@@ -93,6 +95,11 @@ async function Household() {
       <section className="flex flex-col gap-3">
         <SectionHeader title="함께 쓸 사람 초대하기" />
         <InviteBox url={url} expiresLabel={expiresLabel} expired={expired} />
+      </section>
+
+      <section className="flex flex-col gap-1">
+        <SectionHeader title="설정" />
+        <NotifySetting publicKey={vapidPublicKey()} />
       </section>
     </div>
   );
