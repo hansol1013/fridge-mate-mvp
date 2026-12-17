@@ -98,9 +98,9 @@ export function WelcomeSplash({ loggedIn, pending = false }: { loggedIn: boolean
             </p>
           </div>
           <p className="text-center text-body-1 text-font-gray-700">
-            장 본 재료를 남겨 두면
+            가족과 냉장고를 함께 쓰며
             <br />
-            유통기한 7일 전에 쓸지 버릴지 함께 정해요
+            남은 재료를 같이 챙겨요
           </p>
         </div>
         {!loggedIn && !pending && (
