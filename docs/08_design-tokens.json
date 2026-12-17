@@ -1,0 +1,254 @@
+{
+  "$meta": {
+    "project": "냉장고 메이트 (fridge-mate)",
+    "source": "저장소 app/globals.css (Figma Design-System > Faundation) 그대로 + 보충 표시(supplement)된 값",
+    "updated_at": "2026-12-15",
+    "accessibility": "WCAG 2.1 AA",
+    "supplement": [
+      "color.overlay",
+      "icon",
+      "size",
+      "layout",
+      "motion",
+      "opacity",
+      "color.on-primary-tonal-pressed"
+    ]
+  },
+  "color": {
+    "palette": {
+      "primary-50": "#e3f3ff",
+      "primary-100": "#bcdfff",
+      "primary-200": "#8eccff",
+      "primary-300": "#59b7ff",
+      "primary-400": "#2ea6ff",
+      "primary-500": "#0095ff",
+      "primary-600": "#2186ff",
+      "primary-700": "#2c72ff",
+      "primary-800": "#325fec",
+      "primary-900": "#383bcc",
+      "gray-0": "#ffffff",
+      "gray-50": "#f7f7fb",
+      "gray-100": "#f2f2f6",
+      "gray-200": "#e5e5e9",
+      "gray-300": "#c3c3c6",
+      "gray-400": "#a4a4a8",
+      "gray-500": "#7b7b7e",
+      "gray-600": "#66666a",
+      "gray-700": "#47474a",
+      "gray-800": "#262629",
+      "gray-900": "#17171a",
+      "gray-1000": "#000000",
+      "system-red": "#eb003b",
+      "system-yellow": "#ffb724",
+      "system-green": "#008a1e",
+      "system-blue": "#2768ff",
+      "icon-gray-900": "#17191a"
+    },
+    "primary": "#325fec",
+    "primary-pressed": "#383bcc",
+    "on-primary": "#ffffff",
+    "primary-tonal": "#e3f3ff",
+    "primary-tonal-pressed": "#bcdfff",
+    "on-primary-tonal": "#325fec",
+    "on-primary-tonal-pressed": "#383bcc",
+    "focus": "#2c72ff",
+    "background": "#ffffff",
+    "background-wide": "#f2f2f6",
+    "surface": "#ffffff",
+    "surface-subtle": "#f7f7fb",
+    "surface-muted": "#f2f2f6",
+    "surface-inverse": "#17171a",
+    "overlay": "rgba(23, 23, 26, 0.4)",
+    "text": {
+      "primary": "#17171a",
+      "secondary": "#47474a",
+      "disabled": "#a4a4a8",
+      "on-inverse": "#ffffff"
+    },
+    "border": "#e5e5e9",
+    "border-subtle": "#f2f2f6",
+    "border-strong": "#c3c3c6",
+    "border-selected": "#17171a",
+    "icon": {
+      "default": "#47474a",
+      "strong": "#17191a",
+      "disabled": "#a4a4a8",
+      "active": "#325fec",
+      "on-primary": "#ffffff"
+    },
+    "state": {
+      "success": "#008a1e",
+      "warning": "#ffb724",
+      "error": "#eb003b",
+      "info": "#2768ff"
+    }
+  },
+  "font": {
+    "family": {
+      "base": "Pretendard Variable, Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Apple SD Gothic Neo, Noto Sans KR, sans-serif"
+    },
+    "weight": {
+      "semibold": 600,
+      "medium": 500,
+      "regular": 400
+    },
+    "scale": {
+      "heading-1": {
+        "size": 44,
+        "weight": 600,
+        "lineHeight": 1.46
+      },
+      "heading-2": {
+        "size": 36,
+        "weight": 600,
+        "lineHeight": 1.46
+      },
+      "heading-3": {
+        "size": 32,
+        "weight": 600,
+        "lineHeight": 1.46
+      },
+      "heading-4": {
+        "size": 28,
+        "weight": 600,
+        "lineHeight": 1.46
+      },
+      "tutie-1": {
+        "size": 24,
+        "weight": 600,
+        "lineHeight": 1.46
+      },
+      "tutie-2": {
+        "size": 20,
+        "weight": 600,
+        "lineHeight": 1.46
+      },
+      "tutie-3": {
+        "size": 18,
+        "weight": 600,
+        "lineHeight": 1.46
+      },
+      "label-l": {
+        "size": 16,
+        "weight": 600,
+        "lineHeight": 1.46
+      },
+      "label-m": {
+        "size": 14,
+        "weight": 600,
+        "lineHeight": 1.46
+      },
+      "label-s": {
+        "size": 12,
+        "weight": 500,
+        "lineHeight": 1.4
+      },
+      "body-1": {
+        "size": 16,
+        "weight": 400,
+        "lineHeight": 1.46
+      },
+      "body-2": {
+        "size": 14,
+        "weight": 400,
+        "lineHeight": 1.46
+      },
+      "caption-1": {
+        "size": 12,
+        "weight": 500,
+        "lineHeight": 1.4
+      },
+      "caption-2": {
+        "size": 11,
+        "weight": 400,
+        "lineHeight": 1.4
+      }
+    }
+  },
+  "space": {
+    "1": 4,
+    "2": 8,
+    "3": 12,
+    "4": 16,
+    "5": 20,
+    "6": 24,
+    "8": 32,
+    "10": 40,
+    "12": 48,
+    "14": 56,
+    "16": 64,
+    "20": 80
+  },
+  "radius": {
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 20,
+    "2xl": 24,
+    "full": 9999
+  },
+  "shadow": {
+    "elevation-1": "0 2px 8px 0 rgba(23, 23, 26, 0.08)",
+    "elevation-2": "2px 4px 24px 0 rgba(23, 23, 26, 0.08)",
+    "elevation-3": "4px 4px 32px 0 rgba(23, 23, 26, 0.08)",
+    "elevation-4": "4px 6px 40px 0 rgba(23, 23, 26, 0.08)"
+  },
+  "breakpoint": {
+    "mobile": 0,
+    "tablet": 768,
+    "desktop": 1024
+  },
+  "layout": {
+    "frame": 390,
+    "content-max": 448,
+    "margin": 16,
+    "columns": 4,
+    "gutter": 8,
+    "header": 64,
+    "tab-bar": 72,
+    "touch-min": 44
+  },
+  "size": {
+    "button-md": 48,
+    "button-sm": 36,
+    "input": 48,
+    "chip": 36,
+    "segment": 40,
+    "add-button": 48,
+    "icon-button": 44,
+    "list-row": 56,
+    "checkbox": 24,
+    "switch-w": 48,
+    "switch-h": 28,
+    "tile": 72,
+    "count-badge": 20,
+    "sheet-handle-w": 40,
+    "sheet-handle-h": 4
+  },
+  "icon": {
+    "set": "Material Symbols Rounded",
+    "license": "Apache-2.0",
+    "size": {
+      "sm": 20,
+      "md": 24,
+      "lg": 48
+    },
+    "weight": 400,
+    "fill": {
+      "default": 0,
+      "selected": 1
+    }
+  },
+  "motion": {
+    "duration": {
+      "fast": 120,
+      "base": 200,
+      "sheet": 280
+    },
+    "toast-ms": 4000
+  },
+  "opacity": {
+    "disabled": 0.4
+  }
+}
