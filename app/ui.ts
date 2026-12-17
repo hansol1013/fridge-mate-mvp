@@ -124,3 +124,13 @@ export const errorText = "text-body-2 text-system-red";
 
 /** 보조 설명 문구 */
 export const helperText = "text-body-2 text-font-gray-700";
+
+/** 하단 탭 항목 (Figma Tab item 6:64): 높이 72, 위아래 12, 아이콘 24 ↔ 글 4, 글 label-s(500).
+ *  선택: 파란 아이콘(채움) + 파란 글 */
+export function tabItem(active: boolean) {
+  return [
+    "flex h-tab-bar flex-1 flex-col items-center gap-1 py-3 text-label-s font-medium",
+    focusRing,
+    active ? "text-primary-800" : "text-font-gray-700 active:bg-background-gray-50",
+  ].join(" ");
+}
