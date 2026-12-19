@@ -33,3 +33,15 @@ export async function getLatestInvite(householdId: string): Promise<Invite | nul
   const expired = new Date(data.expires_at).getTime() <= Date.now();
   return { token: data.token, expiresAt: data.expires_at, expired };
 }
+
+// 이번 달(한국 날짜) 이 가구가 재고 목록을 연 날 수 (slices.md S11). RLS 가 같은 가구 기록만 보여 준다.
+// monthStart 는 "YYYY-MM-01" (한국 날짜)
+export async function countListViewDays(householdId: string, monthStart: string): Promise<number> {
+  const supabase = await createClient();
+  const { count } = await supabase
+    .from("list_views")
+    .select("viewed_on", { count: "exact", head: true })
+    .eq("household_id", householdId)
+    .gte("viewed_on", monthStart);
+  return count ?? 0;
+}
