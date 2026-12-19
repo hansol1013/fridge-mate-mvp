@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { todayKst } from "@/lib/dates";
 import { getAccount } from "@/lib/account";
@@ -56,6 +57,8 @@ async function HomeHeader() {
 async function Inventory() {
   const account = await getAccount();
 
+  // 가구에서 나왔거나 내보내진 사람은 새 가구 만들기로 (S21)
+  if (account.status === "no-household") redirect("/welcome");
   if (account.status !== "member") {
     return (
       <Suspense fallback={<p className={helperText}>불러오는 중…</p>}>

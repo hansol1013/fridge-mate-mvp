@@ -5,13 +5,15 @@ import { formatShort, todayKst } from "@/lib/dates";
 import { getAccount } from "@/lib/account";
 import { getLatestInvite, getMembers } from "@/lib/household";
 import { BottomTabBar } from "../bottom-tab-bar";
-import { EmptyState, PageBody, PageHeader, SectionHeader } from "../components";
+import { EmptyState, Icon, PageBody, PageHeader, SectionHeader } from "../components";
+import { MemberList } from "./member-list";
 import { InviteBox } from "./invite-box";
 import { NotifySetting } from "./notify-setting";
 import { vapidPublicKey } from "@/lib/vapid";
-import { badge, button, helperText, pageMain } from "@/app/ui";
+import { button, helperText, listRow, pageMain, textLink } from "@/app/ui";
 
 // 가구 화면: 구성원 이름 목록 + 초대 링크 (slices.md S8) + 설정 > 금요일 밤에 알려 주기 (S10·S15)
+// S21: 가구 이름 고치기(→ /household/name), 구성원 내보내기, 혼자일 때 링크로 들어가기, 내 정보·계정(→ /account)
 export default function HouseholdPage() {
   return (
     <main className={pageMain}>
@@ -76,30 +78,38 @@ async function Household() {
     <div className="flex flex-col gap-6">
       <section className="flex flex-col gap-1">
         <SectionHeader title="가구" />
-        <p className="flex min-h-14 items-center text-body-1 text-font-gray-900">{account.householdName} 냉장고</p>
+        <Link href="/household/name" data-testid="household-name" className={`${listRow} text-body-1 text-font-gray-900`}>
+          <span className="min-w-0 truncate">{account.householdName} 냉장고</span>
+          <Icon name="chevron_right" className="text-icon-gray-600" />
+        </Link>
       </section>
 
       <section className="flex flex-col gap-1">
         <SectionHeader title="구성원" count={members.length} />
-        <ul data-testid="member-list" className="divide-y divide-border-gray-100">
-          {members.map((name, i) => (
-            <li key={i} className="flex min-h-14 items-center gap-2 text-body-1 text-font-gray-900">
-              {name}
-              {/* [가정] 이름이 같으면 나로 본다 (구성원 목록에 사람 번호가 없어서) */}
-              {name === account.displayName && <span className={badge}>나</span>}
-            </li>
-          ))}
-        </ul>
+        <MemberList members={members} meId={account.userId} householdName={account.householdName} />
       </section>
 
       <section className="flex flex-col gap-3">
         <SectionHeader title="함께 쓸 사람 초대하기" />
         <InviteBox url={url} expiresLabel={expiresLabel} expired={expired} />
+        {/* 혼자일 때: 초대받은 사람이 새 가구를 잘못 만든 경우 (Figma S21-1 혼자 43:1327) */}
+        {members.length === 1 && (
+          <p data-testid="invite-entry" className={helperText}>
+            초대 링크를 받았나요?{" "}
+            <Link href="/invite" className={textLink}>
+              링크로 들어가기
+            </Link>
+          </p>
+        )}
       </section>
 
       <section className="flex flex-col gap-1">
         <SectionHeader title="설정" />
         <NotifySetting publicKey={vapidPublicKey()} />
+        <Link href="/account" data-testid="account-link" className={`${listRow} text-body-1 text-font-gray-900`}>
+          내 정보·계정
+          <Icon name="chevron_right" className="text-icon-gray-600" />
+        </Link>
       </section>
     </div>
   );

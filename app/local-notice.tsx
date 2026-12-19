@@ -7,8 +7,8 @@ import { textLink } from "./ui";
 
 // 냉장고 화면 위 안내 (decisions.md D1, slices.md S5)
 //  - 로그인 전: Figma S2 로그인 안 함의 안내 띠 "이 휴대폰에만 저장돼요 · 로그인"
-//  - 로그인 후: "지은님 · 로그아웃"
-//    [가정] 디자인은 로그아웃을 S21-2 내 정보·계정에 두지만 S21-2 은 아직 없어서(4단계) 여기 작게 둔다.
+//  - 가구 없음: "이름과 가구 정하기 · 로그아웃"
+//  - 가구 있음: 띠 없음. 로그아웃은 우리 집 > 내 정보·계정(/account, S21-2)에 있다
 // 로그인 상태는 쿠키에서 읽으므로 <Suspense> 안에서 나중에 채워진다.
 export function LocalNotice() {
   return (
@@ -73,12 +73,5 @@ async function AccountBar() {
     );
   }
 
-  return (
-    <div data-testid="account-bar" className="flex flex-wrap items-center gap-2 text-body-2 text-font-gray-700">
-      {/* 가구 이름은 위 제목에 있고 우리 집 화면은 하단 탭으로 간다 */}
-      <span>{account.displayName}님</span>
-      <span aria-hidden>·</span>
-      <SignOutButton />
-    </div>
-  );
+  return null;
 }

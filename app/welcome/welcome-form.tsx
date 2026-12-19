@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { type WelcomeState, createHousehold } from "../auth-actions";
 import { BottomCta, IntroBlock, PageHeader } from "@/app/components";
-import { button, errorText, fieldLabel, input } from "@/app/ui";
+import { button, errorText, fieldLabel, helperText, input, textLink } from "@/app/ui";
 
 export function WelcomeForm() {
   const [state, action, pending] = useActionState<WelcomeState, FormData>(createHousehold, {
@@ -45,6 +46,13 @@ export function WelcomeForm() {
         )}
       </label>
       {state.errors.form && <p className={errorText}>{state.errors.form}</p>}
+      {/* 초대받은 사람이 새 가구를 잘못 만들지 않게 (Figma S5-3 입구 행 43:1323, slices.md S21) */}
+      <p data-testid="invite-entry" className={helperText}>
+        초대 링크가 있나요?{" "}
+        <Link href="/invite" className={textLink}>
+          링크로 들어가기
+        </Link>
+      </p>
       </div>
       <BottomCta>
         <button type="submit" disabled={pending} className={button("primary", "md", "w-full")}>
