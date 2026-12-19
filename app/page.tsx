@@ -12,6 +12,7 @@ import { RecordListView } from "./record-list-view";
 import { ServerInventory } from "./server-inventory";
 import { FlashToast } from "./toast";
 import { HomeScreenCard } from "./home-screen-card";
+import { HomeHeader as HomeHeaderBar } from "./home-header";
 import { helperText, pageMain } from "./ui";
 import { WelcomeSplash } from "./welcome-splash";
 
@@ -50,7 +51,8 @@ async function Splash() {
 async function HomeHeader() {
   const account = await getAccount();
   const title = account.status === "member" ? `${account.householdName} 냉장고` : "내 냉장고";
-  return <PageHeader title={title} />;
+  // 오른쪽 [고르기] (S23)
+  return <HomeHeaderBar title={title} />;
 }
 
 // 로그인 전: 휴대폰 재료 / 로그인 뒤(가구 있음): 휴대폰 재료를 옮기고 서버 재료를 보여 준다

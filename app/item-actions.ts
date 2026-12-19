@@ -155,3 +155,19 @@ export async function undecideServerItem(itemId: string): Promise<boolean> {
   refresh();
   return !error;
 }
+
+/**
+ * 고른 재료 여러 개를 한 번에 지운다 (S23). 같은 가구 재료만 지워진다(DB 함수가 확인).
+ * 성공하면 지운 개수, 실패하면 null
+ */
+export async function deleteServerItems(itemIds: string[]): Promise<number | null> {
+  const { supabase, userId } = await me();
+  if (!userId || itemIds.length === 0) return null;
+  const { data, error } = await supabase.rpc("delete_items", { p_ids: itemIds });
+  if (error) {
+    console.error("deleteServerItems failed", { code: error.code });
+    return null;
+  }
+  refresh();
+  return typeof data === "number" ? data : itemIds.length;
+}

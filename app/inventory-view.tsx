@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { type SheetAction, ItemSheet } from "./item-sheet";
 import {
   decideServerItem,
@@ -10,6 +10,7 @@ import {
   undecideServerItem,
   undoUsedUpServerItem,
   markUsedUpServerItem,
+  deleteServerItems,
 } from "./item-actions";
 import { Toast } from "./toast";
 import { itemIcon } from "@/lib/item-emoji";
@@ -20,9 +21,17 @@ import {
   groupItems,
   sortByExpiry,
 } from "@/lib/inventory";
-import { STORAGES } from "@/lib/local-items";
-import { DDay, EmptyState, Icon, SectionHeader } from "./components";
-import { badge, button, chip, ingredientCard } from "./ui";
+import { STORAGES, removeItems } from "@/lib/local-items";
+import {
+  getSelectMode,
+  getServerSelectMode,
+  setSelectAvailable,
+  setSelecting,
+  subscribeSelectMode,
+  togglePicked,
+} from "@/lib/select-mode";
+import { ConfirmModal, DDay, EmptyState, Icon, SectionHeader } from "./components";
+import { badge, button, chip, errorText, ingredientCard } from "./ui";
 
 const FILTERS: StorageFilter[] = ["전체", ...STORAGES];
 
@@ -52,6 +61,46 @@ export function InventoryView({
 
   const visible = items.filter((item) => !hidden.has(item.key));
   const { decide, fridge } = groupItems(visible, today);
+
+  // 고르기 모드 (S23): 헤더의 [고르기]/[취소]와 같은 값을 본다
+  const mode = useSyncExternalStore(subscribeSelectMode, getSelectMode, getServerSelectMode);
+  const hasItems = fridge.length > 0;
+  useEffect(() => {
+    setSelectAvailable(hasItems);
+  }, [hasItems]);
+  // 다른 화면으로 가면 고르기 모드를 끝낸다
+  useEffect(() => () => setSelectAvailable(false), []);
+  const [confirming, setConfirming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteFailed, setDeleteFailed] = useState(false);
+  const picked = mode.on ? fridge.filter((item) => mode.picked.includes(item.key)) : [];
+
+  // 고른 재료 지우기: 로그인 뒤는 서버(S12처럼 기록 남김), 로그인 전은 이 휴대폰에서
+  async function deletePicked() {
+    const keys = picked.map((item) => item.key);
+    if (keys.length === 0) return;
+    setDeleting(true);
+    setDeleteFailed(false);
+    let count: number | null = null;
+    try {
+      if (server) count = await deleteServerItems(keys);
+      else {
+        removeItems(keys);
+        count = keys.length;
+      }
+    } catch {
+      count = null;
+    }
+    setDeleting(false);
+    if (count === null) {
+      setDeleteFailed(true);
+      return;
+    }
+    setHidden((prev) => new Set([...prev, ...keys]));
+    setConfirming(false);
+    setSelecting(false);
+    setToast({ text: `재료 ${keys.length}개를 지웠어요` });
+  }
   const openItem = openKey ? visible.find((item) => item.key === openKey) : undefined;
 
   function hide(key: string, on: boolean) {
@@ -129,7 +178,8 @@ export function InventoryView({
 
   return (
     <div className="flex flex-col gap-6">
-      {decide.length > 0 && <DecideBanner count={decide.length} />}
+      {/* 고르는 동안은 띠를 숨긴다 (Figma S23 고르는 중) */}
+      {decide.length > 0 && !mode.on && <DecideBanner count={decide.length} />}
 
       <section className="flex flex-col gap-3">
         <SectionHeader title="냉장고에 있어요" count={fridge.length} />
@@ -177,6 +227,27 @@ export function InventoryView({
                   </span>
                 </>
               );
+              if (mode.on) {
+                // 고르기 모드: 누르면 고르거나 뺀다 (오른쪽 위 동그라미, 고르면 파란 테두리)
+                const on = mode.picked.includes(item.key);
+                return (
+                  <li key={item.key}>
+                    <button
+                      type="button"
+                      data-testid="pick-card"
+                      onClick={() => togglePicked(item.key)}
+                      aria-pressed={on}
+                      aria-label={`${item.name} 고르기`}
+                      className={`${ingredientCard} relative h-full w-full text-left active:bg-background-gray-100 ${
+                        on ? "border-primary-800 ring-1 ring-primary-800" : ""
+                      } ${focusRing}`}
+                    >
+                      <SelectMark on={on} />
+                      {body}
+                    </button>
+                  </li>
+                );
+              }
               return (
                 <li key={item.key}>
                   <button
@@ -194,6 +265,51 @@ export function InventoryView({
           </ul>
         )}
       </section>
+
+      {mode.on && (
+        // 하단 탭 자리를 덮는 "N개 지우기" (Figma S23 고르는 중)
+        <div className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-md bg-background-gray-0 px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] shadow-level-1">
+          <button
+            type="button"
+            data-testid="delete-picked"
+            disabled={picked.length === 0}
+            onClick={() => {
+              setDeleteFailed(false);
+              setConfirming(true);
+            }}
+            className={button("danger", "md", "w-full")}
+          >
+            {picked.length > 0 ? `${picked.length}개 지우기` : "지울 재료를 골라 주세요"}
+          </button>
+        </div>
+      )}
+
+      {confirming && picked.length > 0 && (
+        // Figma S23 지우기 확인 145:2803 [가정 문구]
+        <ConfirmModal
+          testId="delete-picked-confirm"
+          title={`재료 ${picked.length}개를 지울까요?`}
+          description="고른 재료를 냉장고에서 지워요. 지우면 되돌릴 수 없어요."
+        >
+          <button
+            type="button"
+            onClick={() => setConfirming(false)}
+            disabled={deleting}
+            className={button("secondary", "md", "flex-1")}
+          >
+            취소
+          </button>
+          <button
+            type="button"
+            onClick={() => void deletePicked()}
+            disabled={deleting}
+            className={button("danger", "md", "flex-1")}
+          >
+            {deleting ? "지우는 중…" : "지우기"}
+          </button>
+          {deleteFailed && <p className={`basis-full ${errorText}`}>지우지 못했어요. 다시 해 주세요.</p>}
+        </ConfirmModal>
+      )}
 
       {openItem && (
         <ItemSheet
@@ -227,17 +343,32 @@ const useTag =
   "inline-flex items-center rounded-4 bg-primary-50 px-[6px] py-[2px] text-caption-1 font-medium text-primary-800";
 
 /** 결정할 재료 띠 (Figma Review banner): 누르면 결정할 재료(S3) */
+/** 고름 표시 (Figma Select mark 145:2622): 안 고름 = 흰 동그라미, 고름 = 파란 동그라미 + 체크 */
+function SelectMark({ on }: { on: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className={`absolute top-2 right-2 flex h-6 w-6 items-center justify-center rounded-full ${
+        on ? "bg-primary-800 text-font-w-gray-0" : "border-[1.5px] border-border-gray-300 bg-background-gray-0"
+      }`}
+    >
+      {on && <Icon name="check" size={20} />}
+    </span>
+  );
+}
+
 function DecideBanner({ count }: { count: number }) {
   return (
     <Link
       href="/decide"
       data-testid="decide-banner"
-      className={`flex min-h-14 items-center gap-2 rounded-12 bg-primary-50 px-4 py-3 active:bg-primary-100 ${focusRing}`}
+      className={`flex min-h-14 items-center gap-2 rounded-12 bg-background-gray-50 px-4 py-3 active:bg-background-gray-100 ${focusRing}`}
     >
-      <Icon name="notifications" size={20} className="text-primary-700" />
-      <span className="text-label-l font-semibold text-primary-800">결정할 재료 {count}개</span>
-      <span className="ml-auto text-body-2 text-primary-800">유통기한 7일 안 남았어요</span>
-      <Icon name="chevron_right" size={20} className="text-primary-800" />
+      {/* 2026-12-19 사용자: 눈에 덜 띄게 회색으로 (파란 띠 → 회색 띠) */}
+      <Icon name="notifications" size={20} className="text-icon-gray-600" />
+      <span className="text-label-l font-semibold text-font-gray-900">결정할 재료 {count}개</span>
+      <span className="ml-auto text-body-2 text-font-gray-700">유통기한 7일 안 남았어요</span>
+      <Icon name="chevron_right" size={20} className="text-icon-gray-600" />
     </Link>
   );
 }

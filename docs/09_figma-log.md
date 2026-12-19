@@ -271,3 +271,16 @@
 - 03 Screens 프레임 50개의 앞 번호를 슬라이스 번호로 바꿨다 (예: `S-06 재료 시트 · 재고` → `S13 재료 시트 · 재고`). 대응표는 [06_screen-structure.md](06_screen-structure.md) 맨 위.
 - 화면 모양은 바꾸지 않았다. `S3` 화면은 이름만 "결정할 재료" → "곧 기한이 끝나요"로 바꿨고, 버튼·문구(쓰기 단계 없앰)는 아직 예전 모양이다.
 - 05 Flow의 SC-·F- 번호는 그대로 뒀다.
+
+## 2026-12-19 · S23 여러 개 지우기 시안 + 결정할 재료 띠 회색 (사용자)
+
+| 화면 | 상태 | id | 위치 | 확인 |
+|---|---|---|---|---|
+| S23 여러 개 지우기 | 입구(헤더 고르기) | 145:2623 | x0, y17500 | 확인 |
+| S23 여러 개 지우기 | 고르는 중 | 145:2648 | x470, y17500 | 확인 |
+| S23 여러 개 지우기 | 지우기 확인 | 145:2803 | x940, y17500 | 확인 |
+
+- 새 컴포넌트: Select mark 145:2622 (State=Off 흰 동그라미+회색 테두리 / On 파랑+체크). 03 Screens 페이지 x1460에 둠 — 02 Components로 옮길지는 정리 후보
+- S2 기본을 복제. 입구: 헤더 오른쪽 Text link "고르기"(검색 아이콘 옆). 고르는 중: 헤더 "재료 고르기" + Text link "취소", Review banner 숨김, 하단 탭 대신 Bottom CTA(Button danger "2개 지우기"), 고른 카드 테두리 color/primary 2
+- 지우기 확인: overlay + Confirm modal "재료 2개를 지울까요?" / "고른 재료를 냉장고에서 지워요. 지우면 되돌릴 수 없어요." [가정]
+- Review banner 15:204 색 변경(사용자: 눈에 덜 띄게): 바탕 color/surface-subtle(눌림 surface-muted), 제목 color/text/primary, 설명 color/text/secondary, 아이콘 color/icon/default
