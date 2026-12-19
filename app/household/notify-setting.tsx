@@ -91,7 +91,7 @@ export function NotifySetting({ publicKey }: { publicKey: string | null }) {
           <span className={noticeMark("warning")} aria-hidden>
             {NOTICE_SYMBOL.warning}
           </span>
-          알림이 막혀 있어요. 휴대폰 설정에서 이 앱(사이트)의 알림을 허용해 주세요.
+          알림이 막혀 있어요. 휴대폰 설정 &gt; 브라우저 &gt; 알림에서 이 사이트를 허용해 주세요
         </p>
       )}
       {state === "ios-guide" && (

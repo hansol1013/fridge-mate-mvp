@@ -7,10 +7,10 @@ import { PageBody, PageHeader } from "./components";
 import { InventoryList } from "./inventory-list";
 import { LocalImport } from "./local-import";
 import { LocalNotice } from "./local-notice";
-import { NotifyLink } from "./notify-link";
 import { RecordListView } from "./record-list-view";
 import { ServerInventory } from "./server-inventory";
 import { FlashToast } from "./toast";
+import { HomeScreenCard } from "./home-screen-card";
 import { helperText, pageMain } from "./ui";
 import { WelcomeSplash } from "./welcome-splash";
 
@@ -69,8 +69,8 @@ async function Inventory() {
     <div className="flex flex-col gap-6">
       {/* 목록을 연 날 기록 (S11, 로그인 뒤에만) */}
       <RecordListView />
-      {/* 알림을 아직 허용하지 않았으면 "알림 받기 설정" (S10, 로그인 뒤에만) */}
-      <NotifyLink />
+      {/* 홈 화면 앱이 아니면 "홈 화면 추가" 안내 카드 (S10, 로그인 뒤에만). 알림은 우리 집 화면 스위치로 켠다 */}
+      <HomeScreenCard />
       <Suspense fallback={null}>
         <LocalImport householdName={account.householdName} />
       </Suspense>

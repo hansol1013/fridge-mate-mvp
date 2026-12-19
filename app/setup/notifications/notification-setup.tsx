@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { type PushState, readPushState, subscribePush, toSaved } from "@/lib/push";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { type PushState, isIOS, isStandalone, readPushState, subscribePush, toSaved } from "@/lib/push";
 import { button, errorText, helperText } from "@/app/ui";
 import { deletePushSubscription, savePushSubscription, sendTestPush } from "./actions";
+
+const noSubscribe = () => () => {};
 
 // 알림 받기 설정 (slices.md S10 `/setup/notifications`). 기능 확인용 단순한 화면.
 // 상태: ① 아이폰 홈 화면 추가 안내 ② 허용 전 ③ 허용됨 ④ 거절됨 ⑤ 지원 안 함 (⑥ 로그인 안 함은 page.tsx)
@@ -13,6 +15,8 @@ export function NotificationSetup({ publicKey }: { publicKey: string | null }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [testResult, setTestResult] = useState<string | null>(null);
+  // 안드로이드 등에서 브라우저로 열었으면 홈 화면 추가 방법도 보여 준다 (냉장고의 안내 카드에서 온 경우, S10)
+  const showAndroidGuide = useSyncExternalStore(noSubscribe, () => !isIOS() && !isStandalone(), () => false);
 
   useEffect(() => {
     let alive = true;
@@ -106,6 +110,17 @@ export function NotificationSetup({ publicKey }: { publicKey: string | null }) {
             <li>열린 앱에서 다시 이 화면(알림 받기)으로 와서 &quot;알림 받기&quot;를 눌러요.</li>
           </ol>
           <p className={helperText}>iOS 16.4 이상에서 받을 수 있어요.</p>
+        </div>
+      )}
+
+      {showAndroidGuide && (
+        <div data-testid="home-screen-guide" className="flex flex-col gap-2">
+          <p className="text-body-1 font-semibold text-font-gray-900">홈 화면에 추가하기</p>
+          <ol className="list-decimal pl-5 text-body-2 text-font-gray-700">
+            <li>크롬 오른쪽 위 점 세 개(⋮) 메뉴를 눌러요.</li>
+            <li>&quot;홈 화면에 추가&quot;(또는 &quot;앱 설치&quot;)를 누르고 &quot;추가&quot;를 눌러요.</li>
+            <li>홈 화면에 생긴 &quot;냉장고 메이트&quot;로 열면 앱처럼 바로 열려요.</li>
+          </ol>
         </div>
       )}
 
