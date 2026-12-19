@@ -23,6 +23,8 @@ export type ViewItem = InventoryItem & {
   decidedByName?: string | null;
   /** 남긴 사람 이름 (로그인 뒤). 로그인 전에는 없음 */
   createdByName?: string | null;
+  /** 쓰기·버리기를 정한 시각 (재료 시트 "엄마가 정함 · 12월 15일", S13) */
+  decided_at?: string | null;
 };
 
 export type StorageFilter = "전체" | Storage;

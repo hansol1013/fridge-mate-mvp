@@ -1,23 +1,56 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { getAccount } from "@/lib/account";
+import { countShoppingItems } from "@/lib/shopping";
 import { Icon } from "./components";
 import { SoonTab } from "./soon-tab";
 import { tabItem } from "./ui";
 
 // 하단 탭 (Figma Bottom tab bar 6:153). 높이 72 + 기기 아래 안전 영역.
 // 냉장고 · 요리 · (+ 남기기) · 살 것 · 우리 집.
-// 요리(S14·S16)·살 것(S13) 화면은 아직 없어서, 누르면 "곧 만들어요" 토스트만 띄운다 (2026-12-17 사용자).
-// 살 것 개수 배지는 0이면 숨기는데, 살 것 목록이 아직 없어 지금은 늘 숨김이다.
-type Tab = "fridge" | "home";
+// 요리(S14·S16) 화면은 아직 없어서, 누르면 "곧 만들어요" 토스트만 띄운다 (2026-12-17 사용자).
+// 살 것은 /shopping 링크 (S13, 2026-12-19). 담긴 개수 배지는 0이면 숨긴다 (Figma Count badge).
+type Tab = "fridge" | "shopping" | "home";
 
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700";
 
-function TabLink({ href, label, icon, active }: { href: string; label: string; icon: string; active: boolean }) {
+function TabLink({
+  href,
+  label,
+  icon,
+  active,
+  badge,
+}: {
+  href: string;
+  label: string;
+  icon: string;
+  active: boolean;
+  badge?: React.ReactNode;
+}) {
   return (
-    <Link href={href} aria-current={active ? "page" : undefined} className={tabItem(active)}>
+    <Link href={href} aria-current={active ? "page" : undefined} className={`relative ${tabItem(active)}`}>
       <Icon name={icon} fill={active} />
       {label}
+      {badge}
     </Link>
+  );
+}
+
+// 살 것 개수 (로그인 뒤 가구의 살 것). 로그인 전이거나 0이면 그리지 않는다
+async function ShoppingBadge() {
+  const account = await getAccount();
+  if (account.status !== "member") return null;
+  const count = await countShoppingItems(account.householdId);
+  if (count === 0) return null;
+  return (
+    <span
+      data-testid="shopping-badge"
+      className="absolute top-[9px] left-[calc(50%+4px)] flex h-5 min-w-5 items-center justify-center rounded-full bg-primary-800 px-1 text-caption-1 font-medium text-font-w-gray-0"
+    >
+      {count}
+      <span className="sr-only">개 담김</span>
+    </span>
   );
 }
 
@@ -38,7 +71,17 @@ export function BottomTabBar({ active }: { active: Tab }) {
           <Icon name="add" />
         </Link>
       </div>
-      <SoonTab label="살 것" icon="shopping_cart" />
+      <TabLink
+        href="/shopping"
+        label="살 것"
+        icon="shopping_cart"
+        active={active === "shopping"}
+        badge={
+          <Suspense fallback={null}>
+            <ShoppingBadge />
+          </Suspense>
+        }
+      />
       <TabLink href="/household" label="우리 집" icon="home" active={active === "home"} />
     </nav>
   );

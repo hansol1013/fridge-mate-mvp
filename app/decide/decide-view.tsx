@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useState } from "react";
 import { formatKoreanDay, todayKst } from "@/lib/dates";
 import { type ViewItem, groupItems } from "@/lib/inventory";
+import { subject } from "@/lib/korean";
 import { DDay, EmptyState } from "../components";
+import { ItemSheet } from "../item-sheet";
 import { Toast } from "../toast";
 import { badge, button } from "../ui";
 
@@ -13,14 +15,17 @@ import { badge, button } from "../ui";
 // 정하면 끝: 버튼 대신 결과 꼬리표 + 정한 사람. 다음에 열면 정한 행은 없다.
 // 기한 지난 재료도 [버리기][쓰기] 둘 다 고른다 (2026-12-15 사용자).
 
-type Decision = "use" | "discard";
+// 재료 이름을 누르면 재료 시트(S-06)가 열린다 (slices.md S13, 디자인 06 SC-2). 시트에서 고른 것도 이 행의 결과가 된다.
 
-/** 받침이 있으면 "이", 없으면 "가" ("한솔이", "엄마가") */
-function subject(name: string) {
-  const code = name.charCodeAt(name.length - 1) - 0xac00;
-  if (code < 0 || code > 11171) return `${name}이(가)`;
-  return code % 28 === 0 ? `${name}가` : `${name}이`;
-}
+type Decision = "use" | "discard";
+/** 행의 결과: 쓰기 · 버리기 · 다 썼어요(시트에서, 기한 지난 재료) */
+type RowResult = Decision | "used_up";
+
+const RESULT_LABEL: Record<RowResult, string> = {
+  use: "쓰기로 정함",
+  discard: "버리기로 정함",
+  used_up: "다 썼어요",
+};
 
 export function DecideView({
   items,
@@ -28,6 +33,7 @@ export function DecideView({
   myName,
   onDecide,
   onUndo,
+  onUsedUp,
 }: {
   items: ViewItem[];
   today: string;
@@ -37,11 +43,17 @@ export function DecideView({
   onDecide: (key: string, decision: Decision) => boolean | Promise<boolean>;
   /** 되돌리기. 없으면 토스트에 되돌리기를 보여 주지 않는다 */
   onUndo?: (key: string) => void;
+  /** 다 썼어요 (로그인 뒤에만). 없으면 시트가 로그인 안내를 보여 준다 */
+  onUsedUp?: (key: string) => Promise<boolean>;
 }) {
   // 화면을 연 순간의 결정할 재료. 정한 행도 이 화면에서는 남겨 결과를 보여 준다.
   const [rows] = useState(() => groupItems(items, today).decide);
-  const [results, setResults] = useState<Record<string, Decision>>({});
-  const [toast, setToast] = useState<{ key: string; text: string; failed?: boolean } | null>(null);
+  const [results, setResults] = useState<Record<string, RowResult>>({});
+  const [toast, setToast] = useState<{ key: string; text: string; failed?: boolean; usedUp?: boolean } | null>(
+    null,
+  );
+  const [openKey, setOpenKey] = useState<string | null>(null);
+  const openItem = openKey ? rows.find((item) => item.key === openKey) : undefined;
 
   async function decide(item: ViewItem, decision: Decision) {
     setResults((r) => ({ ...r, [item.key]: decision }));
@@ -54,6 +66,28 @@ export function DecideView({
       // 네트워크 오류도 실패로 보여 준다
     }
     if (!ok) {
+      setResults((r) => {
+        const next = { ...r };
+        delete next[item.key];
+        return next;
+      });
+      setToast({ key: item.key, text: "저장하지 못했어요. 다시 눌러 주세요", failed: true });
+    }
+  }
+
+  async function markUsedUp(item: ViewItem) {
+    if (!onUsedUp) return;
+    setResults((r) => ({ ...r, [item.key]: "used_up" }));
+    let ok = false;
+    try {
+      ok = await onUsedUp(item.key);
+    } catch {
+      // 네트워크 오류도 실패로 보여 준다
+    }
+    if (ok) {
+      // 다 썼어요 되돌리기는 냉장고 화면에서 한다 (이 화면은 결정할 재료만 다룬다)
+      setToast({ key: item.key, text: "살 것에 담았어요", usedUp: true });
+    } else {
       setResults((r) => {
         const next = { ...r };
         delete next[item.key];
@@ -102,7 +136,14 @@ export function DecideView({
                 <li key={item.key} className="flex min-h-14 items-center justify-between gap-3 py-3">
                   <div className="flex min-w-0 flex-col gap-1">
                     <span className="flex flex-wrap items-center gap-2">
-                      <span className="text-body-1 font-semibold text-font-gray-900">{item.name}</span>
+                      <button
+                        type="button"
+                        onClick={() => setOpenKey(item.key)}
+                        aria-haspopup="dialog"
+                        className="text-left text-body-1 font-semibold text-font-gray-900 underline-offset-2 active:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700"
+                      >
+                        {item.name}
+                      </button>
                       <span className={badge}>{item.storage}</span>
                       <DDay expiresOn={item.expires_on} today={today} />
                     </span>
@@ -118,10 +159,10 @@ export function DecideView({
                     <span
                       data-testid="decided-tag"
                       className={`inline-flex h-9 shrink-0 items-center rounded-8 px-3 text-label-m font-semibold ${
-                        result === "use" ? "bg-primary-50 text-primary-800" : "bg-background-gray-100 text-font-gray-700"
+                        result === "discard" ? "bg-background-gray-100 text-font-gray-700" : "bg-primary-50 text-primary-800"
                       }`}
                     >
-                      {result === "use" ? "쓰기로 정함" : "버리기로 정함"}
+                      {RESULT_LABEL[result]}
                     </span>
                   ) : (
                     <div className="flex shrink-0 gap-2">
@@ -140,11 +181,24 @@ export function DecideView({
         </div>
       )}
 
+      {openItem && (
+        <ItemSheet
+          item={openItem}
+          today={today}
+          guest={!onUsedUp}
+          onClose={() => setOpenKey(null)}
+          onAction={(action) => {
+            if (action === "use" || action === "discard") void decide(openItem, action);
+            else if (action === "used_up") void markUsedUp(openItem);
+          }}
+        />
+      )}
+
       {toast && (
         <Toast
           text={toast.text}
           onClose={() => setToast(null)}
-          onAction={!toast.failed && onUndo ? () => undo(toast.key) : undefined}
+          onAction={!toast.failed && !toast.usedUp && onUndo ? () => undo(toast.key) : undefined}
         />
       )}
     </div>

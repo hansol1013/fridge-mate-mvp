@@ -122,3 +122,36 @@ export async function finishServerItem(itemId: string): Promise<boolean> {
   refresh();
   return !error;
 }
+
+/**
+ * "다 썼어요" (재료 시트 S-06, slices.md S13, decisions.md D16).
+ * 다 쓴 시각 + 살 것 추가 + 기록을 DB 함수 하나로 한 번에 한다. 성공하면 true
+ */
+export async function markUsedUpServerItem(itemId: string): Promise<boolean> {
+  const { supabase, userId } = await me();
+  if (!userId || typeof itemId !== "string") return false;
+  const { error } = await supabase.rpc("use_up_item", { p_item_id: itemId });
+  if (error) console.error("markUsedUpServerItem failed", { code: error.code, message: error.message });
+  refresh();
+  return !error;
+}
+
+/** "살 것에 담았어요 · 되돌리기": 재료를 냉장고로 돌리고 담긴 살 것을 뺀다 */
+export async function undoUsedUpServerItem(itemId: string): Promise<boolean> {
+  const { supabase, userId } = await me();
+  if (!userId || typeof itemId !== "string") return false;
+  const { error } = await supabase.rpc("undo_use_up_item", { p_item_id: itemId });
+  if (error) console.error("undoUsedUpServerItem failed", { code: error.code, message: error.message });
+  refresh();
+  return !error;
+}
+
+/** 재료 시트 "되돌리기": "이번 주에 쓰기"로 정한 결과를 지운다 (다시 결정할 재료가 될 수 있다) */
+export async function undecideServerItem(itemId: string): Promise<boolean> {
+  const { supabase, userId } = await me();
+  if (!userId || typeof itemId !== "string") return false;
+  const { error } = await supabase.rpc("undecide_item", { p_item_id: itemId });
+  if (error) console.error("undecideServerItem failed", { code: error.code, message: error.message });
+  refresh();
+  return !error;
+}

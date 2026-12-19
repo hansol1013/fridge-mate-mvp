@@ -2,7 +2,16 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import { type SheetAction, ItemSheet } from "./item-sheet";
+import {
+  decideServerItem,
+  finishServerItem,
+  undecideServerItem,
+  undoUsedUpServerItem,
+  markUsedUpServerItem,
+} from "./item-actions";
+import { Toast } from "./toast";
 import { itemIcon } from "@/lib/item-emoji";
 import {
   type StorageFilter,
@@ -26,21 +35,78 @@ const focusRing =
 export function InventoryView({
   items,
   today,
-  editable = false,
+  server = false,
 }: {
   items: ViewItem[];
   today: string;
-  // 로그인 뒤에만: 재료 카드를 누르면 고치기 화면 (S12)
-  editable?: boolean;
+  // 로그인 뒤: 시트의 버튼이 서버에 저장한다. 로그인 전: 시트에 로그인 안내 (S13)
+  server?: boolean;
 }) {
   const [filter, setFilter] = useState<StorageFilter>("전체");
+  // 재료 카드를 누르면 재료 시트(S-06)가 열린다 (S13: 고치기 화면으로 바로 가던 S12 임시 동작을 바꿈)
+  const [openKey, setOpenKey] = useState<string | null>(null);
+  // 방금 다 썼어요·버리기로 뺀 재료. 서버 목록이 새로 올 때까지 바로 숨긴다
+  const [hidden, setHidden] = useState<Set<string>>(() => new Set());
+  const [toast, setToast] = useState<ToastState | null>(null);
+  const closeToast = useCallback(() => setToast(null), []);
 
-  const { decide, fridge } = groupItems(items, today);
+  const visible = items.filter((item) => !hidden.has(item.key));
+  const { decide, fridge } = groupItems(visible, today);
+  const openItem = openKey ? visible.find((item) => item.key === openKey) : undefined;
+
+  function hide(key: string, on: boolean) {
+    setHidden((prev) => {
+      const next = new Set(prev);
+      if (on) next.add(key);
+      else next.delete(key);
+      return next;
+    });
+  }
+
+  // 시트 버튼 → 서버 저장 → 토스트 (실패하면 "저장하지 못했어요 · 다시 시도", 07 Toast)
+  async function run(item: ViewItem, action: SheetAction) {
+    const removes = action === "used_up" || action === "discard" || action === "finish";
+    if (removes) hide(item.key, true);
+    const done = {
+      use: { text: `${item.name} 쓰기로 정했어요`, undo: () => undecideServerItem(item.key) },
+      discard: { text: `${item.name} 버리기로 정했어요` },
+      used_up: {
+        text: "살 것에 담았어요",
+        undo: async () => {
+          hide(item.key, false);
+          return undoUsedUpServerItem(item.key);
+        },
+      },
+      undecide: { text: "쓰기로 정한 것을 되돌렸어요" },
+      finish: { text: `${item.name} 냉장고에서 뺐어요` },
+    }[action] as { text: string; undo?: () => Promise<boolean> };
+
+    let ok = false;
+    try {
+      ok =
+        action === "use" || action === "discard"
+          ? await decideServerItem(item.key, action)
+          : action === "used_up"
+            ? await markUsedUpServerItem(item.key)
+            : action === "undecide"
+              ? await undecideServerItem(item.key)
+              : await finishServerItem(item.key);
+    } catch {
+      // 네트워크 오류도 실패로 보여 준다
+    }
+    if (ok) {
+      setToast({ text: done.text, actionLabel: done.undo ? "되돌리기" : undefined, onAction: done.undo });
+    } else {
+      if (removes) hide(item.key, false);
+      setToast({ text: "저장하지 못했어요", actionLabel: "다시 시도", onAction: () => run(item, action) });
+    }
+  }
   const total = fridge.length;
 
   // ① 재료 없음 (Figma S-05 빈 화면: 캐릭터 기본)
   if (total === 0) {
     return (
+      <>
       <EmptyState
         testId="empty"
         face="default"
@@ -52,6 +118,8 @@ export function InventoryView({
           </Link>
         }
       />
+      {toast && <InventoryToast toast={toast} onClose={closeToast} />}
+      </>
     );
   }
 
@@ -111,24 +179,46 @@ export function InventoryView({
               );
               return (
                 <li key={item.key}>
-                  {editable ? (
-                    <Link
-                      href={`/items/${item.key}/edit`}
-                      aria-label={`${item.name} 고치기`}
-                      className={`${ingredientCard} h-full active:bg-background-gray-100 ${focusRing}`}
-                    >
-                      {body}
-                    </Link>
-                  ) : (
-                    <div className={`${ingredientCard} h-full`}>{body}</div>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => setOpenKey(item.key)}
+                    aria-haspopup="dialog"
+                    aria-label={`${item.name} 자세히`}
+                    className={`${ingredientCard} h-full w-full text-left active:bg-background-gray-100 ${focusRing}`}
+                  >
+                    {body}
+                  </button>
                 </li>
               );
             })}
           </ul>
         )}
       </section>
+
+      {openItem && (
+        <ItemSheet
+          item={openItem}
+          today={today}
+          guest={!server}
+          onClose={() => setOpenKey(null)}
+          onAction={(action) => void run(openItem, action)}
+        />
+      )}
+      {toast && <InventoryToast toast={toast} onClose={closeToast} />}
     </div>
+  );
+}
+
+type ToastState = { text: string; actionLabel?: string; onAction?: () => unknown };
+
+function InventoryToast({ toast, onClose }: { toast: ToastState; onClose: () => void }) {
+  return (
+    <Toast
+      text={toast.text}
+      actionLabel={toast.actionLabel}
+      onAction={toast.onAction ? () => void toast.onAction?.() : undefined}
+      onClose={onClose}
+    />
   );
 }
 
