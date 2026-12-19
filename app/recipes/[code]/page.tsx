@@ -1,0 +1,129 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { getAccount } from "@/lib/account";
+import { todayKst } from "@/lib/dates";
+import { object } from "@/lib/korean";
+import { getRecipeDetail, youtubeSearchUrl } from "@/lib/recipes";
+import { BottomCta, DDay, EmptyState, PageBody, PageHeader, SectionHeader } from "../../components";
+import { badge, button, helperText, pageMain } from "../../ui";
+import { LoadError } from "../load-error";
+import { AddMissingButton } from "./add-missing-button";
+
+// S14 레시피 상세 (slices.md S14, Figma 35:1188 기본 · 48:2064 모든 재료 있음).
+// 재료가 다 있으면 "모든 재료가 있어요" (2026-12-19 사용자: slices.md 문구. Figma는 "재료 N개가 모두 집에 있어요").
+// 있는 재료는 냉장고에 남긴 이름(예: 삼겹살)으로 보여 준다 (2026-12-19 사용자).
+// 레시피 상세에서는 다 썼어요·버렸어요를 하지 않는다. "곧 기한" 문구는 S16에서 넣는다 (2026-12-19 사용자)
+export default function RecipeDetailPage({ params }: PageProps<"/recipes/[code]">) {
+  return (
+    <main className={pageMain}>
+      <Suspense
+        fallback={
+          <>
+            <PageHeader title="" back="/recipes" />
+            <p className={`px-4 ${helperText}`}>불러오는 중…</p>
+          </>
+        }
+      >
+        <RecipeDetail params={params} />
+      </Suspense>
+    </main>
+  );
+}
+
+async function RecipeDetail({ params }: { params: PageProps<"/recipes/[code]">["params"] }) {
+  const [{ code }, account] = await Promise.all([params, getAccount()]);
+
+  if (account.status !== "member") {
+    return (
+      <>
+        <PageHeader title="레시피" back="/recipes" />
+        <EmptyState
+          testId="recipes-guest"
+          face="recommend"
+          title="로그인하면 쓸 수 있어요"
+          description="냉장고 재료로 만들 수 있는 요리를 볼 수 있어요"
+          action={
+            <Link href="/login" className={button("primary", "md")}>
+              로그인
+            </Link>
+          }
+        />
+      </>
+    );
+  }
+
+  let recipe;
+  try {
+    recipe = await getRecipeDetail(account.householdId, code);
+  } catch {
+    return (
+      <>
+        <PageHeader title="레시피" back="/recipes" />
+        <LoadError href={`/recipes/${code}`} />
+      </>
+    );
+  }
+  if (!recipe) notFound();
+
+  const today = todayKst();
+  const total = recipe.have.length + recipe.missing.length;
+  const allHave = recipe.missing.length === 0;
+  const howTo = (kind: "primary" | "secondary") => (
+    <a
+      href={youtubeSearchUrl(recipe.name)}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={button(kind, "md", "w-full")}
+    >
+      만드는 법 보기<span className="sr-only">(새 창)</span>
+    </a>
+  );
+
+  return (
+    <>
+      <PageHeader title={recipe.name} back="/recipes" />
+      <PageBody className="gap-8">
+        <h2 data-testid="recipe-summary" className="text-heading-4 font-semibold text-font-gray-900">
+          {allHave ? "모든 재료가 있어요" : `재료 ${total}개 중 ${recipe.have.length}개가 집에 있어요`}
+        </h2>
+
+        {recipe.have.length > 0 && (
+          <section className="flex flex-col gap-2">
+            <SectionHeader title="있는 재료" count={recipe.have.length} />
+            <ul data-testid="recipe-have" className="flex flex-col">
+              {recipe.have.map(({ key, item }) => (
+                <li key={key} className="flex min-h-14 items-center gap-2 py-2">
+                  <span className="truncate text-body-1 font-medium text-font-gray-900">{item.name}</span>
+                  <span className={badge}>{item.storage}</span>
+                  <span className="flex-1" />
+                  <DDay expiresOn={item.expires_on} today={today} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {!allHave && (
+          <section className="flex flex-col gap-2">
+            <SectionHeader title="없는 재료" count={recipe.missing.length} />
+            <ul data-testid="recipe-missing" className="flex flex-col">
+              {recipe.missing.map(({ key, substitutes }) => (
+                <li key={key} className="flex min-h-14 flex-col justify-center gap-1">
+                  <span className="text-body-1 font-medium text-font-gray-900">{key}</span>
+                  {substitutes.length > 0 && (
+                    <span className="text-body-2 text-font-gray-700">대신 {object(substitutes.join("·"))} 써도 돼요</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {!allHave && howTo("secondary")}
+      </PageBody>
+
+      <BottomCta>{allHave ? howTo("primary") : <AddMissingButton count={recipe.missing.length} />}</BottomCta>
+    </>
+  );
+}

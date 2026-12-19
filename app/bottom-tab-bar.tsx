@@ -3,14 +3,13 @@ import { Suspense } from "react";
 import { getAccount } from "@/lib/account";
 import { countShoppingItems } from "@/lib/shopping";
 import { Icon } from "./components";
-import { SoonTab } from "./soon-tab";
 import { tabItem } from "./ui";
 
 // 하단 탭 (Figma Bottom tab bar 6:153). 높이 72 + 기기 아래 안전 영역.
 // 냉장고 · 요리 · (+ 남기기) · 살 것 · 우리 집.
-// 요리(S14·S16) 화면은 아직 없어서, 누르면 "곧 만들어요" 토스트만 띄운다 (2026-12-17 사용자).
+// 요리는 /recipes 링크 (S14, 2026-12-19). 예전에는 "곧 만들어요" 토스트였다.
 // 살 것은 /shopping 링크 (S13, 2026-12-19). 담긴 개수 배지는 0이면 숨긴다 (Figma Count badge).
-type Tab = "fridge" | "shopping" | "home";
+type Tab = "fridge" | "cook" | "shopping" | "home";
 
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700";
@@ -61,7 +60,7 @@ export function BottomTabBar({ active }: { active: Tab }) {
       className="sticky bottom-0 z-20 mt-auto flex h-[calc(var(--spacing-tab-bar)+env(safe-area-inset-bottom))] items-start border-t border-border-gray-100 bg-background-gray-0 pb-[env(safe-area-inset-bottom)]"
     >
       <TabLink href="/" label="냉장고" icon="kitchen" active={active === "fridge"} />
-      <SoonTab label="요리" icon="restaurant_menu" />
+      <TabLink href="/recipes" label="요리" icon="restaurant_menu" active={active === "cook"} />
       <div className="flex h-tab-bar flex-1 items-center justify-center">
         <Link
           href="/items/new"
