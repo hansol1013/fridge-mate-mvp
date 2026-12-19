@@ -31,7 +31,7 @@ const focusRing =
 
 // 냉장고(홈) 화면: "결정할 재료 N개" 띠 → 냉장고에 있어요 (decisions.md D12 2026-12-15, slices.md S2·S3)
 // 휴대폰 재료(로그인 전)와 서버 재료(로그인 후)가 같은 화면을 쓴다.
-// 모양: Figma S-05 (결정할 재료 띠 + 구분 칩 + 2열 재료 카드)
+// 모양: Figma S2 (결정할 재료 띠 + 구분 칩 + 2열 재료 카드)
 export function InventoryView({
   items,
   today,
@@ -43,7 +43,7 @@ export function InventoryView({
   server?: boolean;
 }) {
   const [filter, setFilter] = useState<StorageFilter>("전체");
-  // 재료 카드를 누르면 재료 시트(S-06)가 열린다 (S13: 고치기 화면으로 바로 가던 S12 임시 동작을 바꿈)
+  // 재료 카드를 누르면 재료 시트(S13)가 열린다 (S13: 고치기 화면으로 바로 가던 S12 임시 동작을 바꿈)
   const [openKey, setOpenKey] = useState<string | null>(null);
   // 방금 다 썼어요·버리기로 뺀 재료. 서버 목록이 새로 올 때까지 바로 숨긴다
   const [hidden, setHidden] = useState<Set<string>>(() => new Set());
@@ -103,7 +103,7 @@ export function InventoryView({
   }
   const total = fridge.length;
 
-  // ① 재료 없음 (Figma S-05 빈 화면: 캐릭터 기본)
+  // ① 재료 없음 (Figma S2 빈 화면: 캐릭터 기본)
   if (total === 0) {
     return (
       <>
@@ -222,11 +222,11 @@ function InventoryToast({ toast, onClose }: { toast: ToastState; onClose: () => 
   );
 }
 
-/** "쓰기"로 정한 재료 꼬리표 (Figma S-05 카드) */
+/** "쓰기"로 정한 재료 꼬리표 (Figma S2 카드) */
 const useTag =
   "inline-flex items-center rounded-4 bg-primary-50 px-[6px] py-[2px] text-caption-1 font-medium text-primary-800";
 
-/** 결정할 재료 띠 (Figma Review banner): 누르면 결정할 재료(S-17) */
+/** 결정할 재료 띠 (Figma Review banner): 누르면 결정할 재료(S3) */
 function DecideBanner({ count }: { count: number }) {
   return (
     <Link

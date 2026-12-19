@@ -1,6 +1,6 @@
-// 재료 고르기(S-09) 그리드에 나오는 재료 (slices.md S1, decisions.md D7 2026-12-15)
+// 재료 고르기(S1-1) 그리드에 나오는 재료 (slices.md S1, decisions.md D7 2026-12-15)
 // 재료 사전(docs/recipes.md "재료 사전")의 재료 + 우리 가구(또는 이 휴대폰)에서 전에 남긴 이름.
-// 구분은 그리드를 거르는 데만 쓴다. 남길 때 구분은 다음 화면(S-10)에서 정한다.
+// 구분은 그리드를 거르는 데만 쓴다. 남길 때 구분은 다음 화면(S1-2)에서 정한다.
 import type { Storage } from "./local-items";
 
 export type GridIngredient = { name: string; storage: Storage };

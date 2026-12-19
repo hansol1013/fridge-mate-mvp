@@ -7,7 +7,7 @@ import { helperText, pageMain } from "../ui";
 import { LocalDecide } from "./local-decide";
 import { ServerDecide } from "./server-decide";
 
-// S-17 결정할 재료 (홈의 "결정할 재료 N개" 띠에서 들어온다)
+// S3 결정할 재료 (홈의 "결정할 재료 N개" 띠에서 들어온다)
 export default function DecidePage() {
   return (
     <main className={pageMain}>

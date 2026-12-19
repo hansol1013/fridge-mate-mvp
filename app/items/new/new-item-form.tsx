@@ -14,9 +14,9 @@ import { BottomCta, Icon } from "@/app/components";
 import { button, chip, errorText, fieldLabel, input, notice } from "@/app/ui";
 
 // 재료 남기기 (slices.md S1, decisions.md D6·D7 2026-12-15)
-//  1단계 S-09 재료 고르기: 그리드·초성 검색으로 여러 개 고르기 → "N개 담기"
-//  2단계 S-10 구분·기한 정하기: 한 번에 정하고, 다른 재료만 행을 눌러 고치기 → "N개 남기기"
-// 저장하면 냉장고(S-05)로 돌아가 "N개 남겼어요 · 되돌리기" 토스트를 띄운다.
+//  1단계 S1-1 재료 고르기: 그리드·초성 검색으로 여러 개 고르기 → "N개 담기"
+//  2단계 S1-2 구분·기한 정하기: 한 번에 정하고, 다른 재료만 행을 눌러 고치기 → "N개 남기기"
+// 저장하면 냉장고(S2)로 돌아가 "N개 남겼어요 · 되돌리기" 토스트를 띄운다.
 
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700";
@@ -24,7 +24,7 @@ const focusRing =
 type Filter = "전체" | Storage;
 const FILTERS: Filter[] = ["전체", ...STORAGES];
 
-/** 유통기한 버튼 (S-10): +3일 · +7일 · 날짜 고르기 · 기한 없음 */
+/** 유통기한 버튼 (S1-2): +3일 · +7일 · 날짜 고르기 · 기한 없음 */
 const EXPIRY_PICKS = [
   { key: "3d", label: "+3일" },
   { key: "1w", label: "+7일" },
@@ -76,7 +76,7 @@ export function NewItemForm({
   );
 }
 
-// ---------- S-09 재료 고르기 ----------
+// ---------- S1-1 재료 고르기 ----------
 
 function PickStep({
   previous,
@@ -165,7 +165,7 @@ function PickStep({
         </div>
 
         {shown.length === 0 ? (
-          // 검색 결과 없음 (Figma S-09 결과 없음)
+          // 검색 결과 없음 (Figma S1-1 결과 없음)
           <div data-testid="pick-empty" className="flex flex-col items-center gap-3 pt-8 text-center">
             <p className="text-body-2 text-font-gray-700">
               {typed ? `'${typed}'은(는) 목록에 없어요` : "이 구분에 재료가 없어요"}
@@ -216,7 +216,7 @@ function PickStep({
   );
 }
 
-// ---------- S-10 구분·기한 정하기 ----------
+// ---------- S1-2 구분·기한 정하기 ----------
 
 function ExpiryButtons({
   value,
@@ -295,7 +295,7 @@ function SetStep({
 }) {
   const router = useRouter();
   const [today] = useState(() => todayKst());
-  // [가정] 처음에는 마지막 구분 + "+7일"이 골라져 있다 (Figma S-10 기본)
+  // [가정] 처음에는 마지막 구분 + "+7일"이 골라져 있다 (Figma S1-2 기본)
   const [bulkStorage, setBulkStorage] = useState<Storage>(initialStorage);
   const [bulkExpiry, setBulkExpiry] = useState<Expiry | null>({ kind: "quick", key: "1w" });
   const [editing, setEditing] = useState<string | null>(null);
@@ -342,7 +342,7 @@ function SetStep({
       return;
     }
 
-    // 저장 중 (Figma S-10 저장 중) → 실패하면 "저장하지 못했어요 · 다시 시도" (S-10 저장 오류)
+    // 저장 중 (Figma S1-2 저장 중) → 실패하면 "저장하지 못했어요 · 다시 시도" (S1-2 저장 오류)
     setPending(true);
     setFailed(false);
     let ids: string[] | null = null;
@@ -422,7 +422,7 @@ function SetStep({
                   </button>
                 </div>
                 {editing === r.name && (
-                  // 재료별 고치는 중 (Figma S-10 재료별 고치는 중)
+                  // 재료별 고치는 중 (Figma S1-2 재료별 고치는 중)
                   <div data-testid="row-editor" className="mb-3 flex flex-col gap-3 rounded-12 bg-background-gray-50 p-3">
                     <div className="flex flex-col gap-2">
                       <span className={fieldLabel}>{r.name} 구분</span>

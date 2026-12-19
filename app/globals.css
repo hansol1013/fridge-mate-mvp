@@ -175,7 +175,7 @@ body {
   }
 }
 
-/* S-01 환영: 이번에 이미 봤으면 숨김 (welcome-splash.tsx) */
+/* S5-1 환영: 이번에 이미 봤으면 숨김 (welcome-splash.tsx) */
 html[data-splash-seen] [data-splash] {
   display: none;
 }

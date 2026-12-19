@@ -4,7 +4,7 @@ import { getHouseholdItemNames } from "@/lib/server-items";
 import { LocalNewItemForm, NewItemForm } from "./new-item-form";
 import { helperText, pageMain } from "@/app/ui";
 
-// S-09 재료 고르기 → S-10 구분·기한 정하기 (헤더는 단계마다 폼이 그린다)
+// S1-1 재료 고르기 → S1-2 구분·기한 정하기 (헤더는 단계마다 폼이 그린다)
 export default function NewItemPage() {
   return (
     <main className={pageMain}>

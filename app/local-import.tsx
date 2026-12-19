@@ -56,7 +56,7 @@ export function LocalImport({ householdName }: { householdName: string }) {
 
   if (status.kind === "idle") return null;
 
-  // S-04 재료 옮기기 (Figma 50:2340 옮기는 중 · 40:1341 완료 · 50:2357 실패): 화면 전체
+  // S6 재료 옮기기 (Figma 50:2340 옮기는 중 · 40:1341 완료 · 50:2357 실패): 화면 전체
   if (status.kind === "saving") {
     return (
       <ImportScreen

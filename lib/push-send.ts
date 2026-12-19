@@ -9,7 +9,7 @@ import { vapidPrivateKey, vapidPublicKey } from "./vapid";
 
 export type Subscription = { endpoint: string; p256dh: string; auth: string };
 
-/** 알림 내용. 누르면 결정할 재료 화면(S-17)이 열린다 (public/sw.js 가 url 을 연다) */
+/** 알림 내용. 누르면 결정할 재료 화면(S3)이 열린다 (public/sw.js 가 url 을 연다) */
 export function decideMessage(count: number) {
   return { title: "냉장고 메이트", body: `결정할 재료가 ${count}개 있어요`, url: "/decide" };
 }

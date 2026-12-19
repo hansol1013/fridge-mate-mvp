@@ -100,15 +100,15 @@ export function EmptyState({
   );
 }
 
-/** 입구 화면 소개 (S-02 로그인 · S-03 첫 설정): 캐릭터 64 + 제목 + 설명, 캐릭터와 제목 사이 12 */
+/** 입구 화면 소개 (S5-2 로그인 · S5-3 첫 설정): 캐릭터 64 + 제목 + 설명, 캐릭터와 제목 사이 12 */
 export function IntroBlock({
   title,
   children,
   level = 2,
 }: {
-  title?: string; // 없으면 캐릭터 + 설명만 (제목이 헤더에 있는 S-03)
+  title?: string; // 없으면 캐릭터 + 설명만 (제목이 헤더에 있는 S5-3)
   children?: React.ReactNode;
-  level?: 1 | 2; // 헤더가 없는 화면(S-03)은 1
+  level?: 1 | 2; // 헤더가 없는 화면(S5-3)은 1
 }) {
   const Heading = level === 1 ? "h1" : "h2";
   return (

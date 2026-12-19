@@ -68,13 +68,13 @@ export function formatShort(date: string): string {
   return `${m}/${d}(${weekday})`;
 }
 
-/** "12.22" 형태 (S-10 고른 재료 행) */
+/** "12.22" 형태 (S1-2 고른 재료 행) */
 export function formatDot(date: string): string {
   const { m, d } = parse(date);
   return `${m}.${d}`;
 }
 
-/** "12월 7일" 형태 (S-17 "엄마가 12월 7일에 남김") */
+/** "12월 7일" 형태 (S3 "엄마가 12월 7일에 남김") */
 export function formatKoreanDay(date: string): string {
   const { m, d } = parse(date);
   return `${m}월 ${d}일`;

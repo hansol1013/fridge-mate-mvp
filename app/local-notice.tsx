@@ -6,9 +6,9 @@ import { Icon } from "./components";
 import { textLink } from "./ui";
 
 // 냉장고 화면 위 안내 (decisions.md D1, slices.md S5)
-//  - 로그인 전: Figma S-05 로그인 안 함의 안내 띠 "이 휴대폰에만 저장돼요 · 로그인"
+//  - 로그인 전: Figma S2 로그인 안 함의 안내 띠 "이 휴대폰에만 저장돼요 · 로그인"
 //  - 로그인 후: "지은님 · 로그아웃"
-//    [가정] 디자인은 로그아웃을 S-16 내 정보·계정에 두지만 S-16 은 아직 없어서(4단계) 여기 작게 둔다.
+//    [가정] 디자인은 로그아웃을 S21-2 내 정보·계정에 두지만 S21-2 은 아직 없어서(4단계) 여기 작게 둔다.
 // 로그인 상태는 쿠키에서 읽으므로 <Suspense> 안에서 나중에 채워진다.
 export function LocalNotice() {
   return (

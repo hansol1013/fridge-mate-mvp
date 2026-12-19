@@ -44,7 +44,7 @@ export async function getHouseholdItems(householdId: string): Promise<ViewItem[]
   }));
 }
 
-/** 재료 고르기(S-09) 그리드용: 우리 가구가 전에 남긴 재료 이름과 구분 (최근 순, 같은 이름은 한 번) */
+/** 재료 고르기(S1-1) 그리드용: 우리 가구가 전에 남긴 재료 이름과 구분 (최근 순, 같은 이름은 한 번) */
 export async function getHouseholdItemNames(householdId: string): Promise<{ name: string; storage: Storage }[]> {
   const supabase = await createClient();
   const { data } = await supabase

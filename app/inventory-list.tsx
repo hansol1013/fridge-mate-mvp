@@ -7,7 +7,7 @@ import { getItemsSnapshot, getServerItemsSnapshot, subscribeItems } from "@/lib/
 import { InventoryView } from "./inventory-view";
 
 // 로그인 전: 이 휴대폰(브라우저 저장소)의 재료 목록 (slices.md S1~S4)
-// 쓰기/버리기는 결정할 재료 화면(/decide, S-17)에서 정한다.
+// 쓰기/버리기는 결정할 재료 화면(/decide, S3)에서 정한다.
 export function InventoryList() {
   use(browser("재료는 이 브라우저의 localStorage에만 있다."));
 

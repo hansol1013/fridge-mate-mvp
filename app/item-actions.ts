@@ -21,7 +21,7 @@ function isStorage(value: unknown): value is Storage {
 }
 
 /**
- * 여러 재료를 한 번에 남긴다 (S-10 "N개 남기기", slices.md S1·S7).
+ * 여러 재료를 한 번에 남긴다 (S1-2 "N개 남기기", slices.md S1·S7).
  * 하나라도 틀리면 아무것도 저장하지 않는다. 성공하면 새 재료 id 목록, 실패하면 null
  */
 export async function createItems(input: {
@@ -124,7 +124,7 @@ export async function finishServerItem(itemId: string): Promise<boolean> {
 }
 
 /**
- * "다 썼어요" (재료 시트 S-06, slices.md S13, decisions.md D16).
+ * "다 썼어요" (재료 시트 S13, slices.md S13, decisions.md D16).
  * 다 쓴 시각 + 살 것 추가 + 기록을 DB 함수 하나로 한 번에 한다. 성공하면 true
  */
 export async function markUsedUpServerItem(itemId: string): Promise<boolean> {

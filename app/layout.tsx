@@ -23,7 +23,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <link rel="stylesheet" href={PRETENDARD_CSS} precedence="default" />
         <link rel="stylesheet" href={ICON_CSS} precedence="default" />
-        {/* S-01 환영: 이번에 이미 봤으면 그리기 전에 숨김 표시 (welcome-splash.tsx) */}
+        {/* S5-1 환영: 이번에 이미 봤으면 그리기 전에 숨김 표시 (welcome-splash.tsx) */}
         <script
           dangerouslySetInnerHTML={{
             __html:

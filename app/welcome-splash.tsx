@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { Mascot } from "./components";
 import { button, textLink } from "./ui";
 
-// S-01 환영 (Figma 40:1199)
+// S5-1 환영 (Figma 40:1199)
 // - 앱을 열 때마다 한 번 보여 준다. 앱 안에서 냉장고 탭으로 돌아올 때는 보이지 않는다.
 // - 로그인 안 함: [로그인 없이 시작] + "이미 쓰고 있나요? 로그인"
 //   ([로그인 없이 시작]은 늘 재료 고르기로 — slices.md S5, Figma 05 Flow 2026-12-19)

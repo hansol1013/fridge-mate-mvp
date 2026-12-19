@@ -52,7 +52,7 @@ export function Toast({
   );
 }
 
-/** 앞 화면이 남긴 토스트를 한 번 보여 준다 (S-10 저장 → S-05) */
+/** 앞 화면이 남긴 토스트를 한 번 보여 준다 (S1-2 저장 → S2) */
 export function FlashToast() {
   use(browser("토스트 내용은 이 탭의 sessionStorage 에 있다."));
   const [flash, setFlash] = useState<Flash | null>(() => peekFlash());

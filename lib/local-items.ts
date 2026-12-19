@@ -99,7 +99,7 @@ export function addItem(input: {
   return item;
 }
 
-/** 여러 재료를 한 번에 남긴다 (S-10 "N개 남기기"). 마지막 구분은 한 번에 정한 구분 */
+/** 여러 재료를 한 번에 남긴다 (S1-2 "N개 남기기"). 마지막 구분은 한 번에 정한 구분 */
 export function addItems(
   inputs: { name: string; storage: Storage; expires_on: string | null }[],
   lastStorage: Storage,

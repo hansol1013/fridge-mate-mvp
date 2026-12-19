@@ -10,7 +10,7 @@ Claude는 기능을 만들기 전에 이 폴더의 문서를 먼저 읽어요.
 | `03_domain-story.md` | 도메인 스토리 |
 | `04_prd.md` | PRD (만들 기능 정리) |
 | `05_design-prd.md` | 디자인용 PRD (기능 번호 F-01~와 슬라이스 대응) |
-| `06_screen-structure.md` | 화면 구조 (하단 탭, 화면 S-01~S-17, 사용자 흐름) |
+| `06_screen-structure.md` | 화면 구조 (하단 탭, 화면 화면 17개, 사용자 흐름) |
 | `07_design-rules.md` | 디자인 규칙 (색·글자·간격·컴포넌트·접근성) |
 | `08_design-tokens.json` | 디자인 값 (`app/globals.css`와 같은 값) |
 | `09_figma-log.md` | Figma 작업 기록 (파일: https://www.figma.com/design/2crjtmloqLspyMof1nmhdf) |

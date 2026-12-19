@@ -6,7 +6,7 @@ import { SectionHeader } from "../components";
 import { Toast } from "../toast";
 import { button } from "../ui";
 
-// 살 것 목록 (Figma S-13 Shopping row 7:182). 행마다 이름 · 담긴 이유 · 담은 사람.
+// 살 것 목록 (Figma S19 Shopping row 7:182). 행마다 이름 · 담긴 이유 · 담은 사람.
 // 체크칸 · "빼기" · 하단 "산 재료 N개 남기기"는 S19 기능이다. 지금은 모양만 두고, 누르면 "곧 만들어요" (2026-12-19 사용자)
 
 const SOURCE_LABEL: Record<ShoppingSource, string> = {

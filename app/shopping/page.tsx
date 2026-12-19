@@ -7,7 +7,7 @@ import { EmptyState, PageHeader } from "../components";
 import { button, helperText, pageMain } from "../ui";
 import { ShoppingList } from "./shopping-list";
 
-// S-13 살 것 (slices.md S13, decisions.md D16). 하단 탭 "살 것"에서 들어온다.
+// S19 살 것 (slices.md S13, decisions.md D16). 하단 탭 "살 것"에서 들어온다.
 // 상태: ① 비어 있음 ② 있음 ③ 로그인 안 함
 export default function ShoppingPage() {
   return (
@@ -45,7 +45,7 @@ async function ShoppingForAccount() {
 
   const items = await getShoppingItems(account.householdId);
 
-  // ① 비어 있음 (Figma S-13 빈)
+  // ① 비어 있음 (Figma S19 빈)
   if (items.length === 0) {
     return (
       <EmptyState

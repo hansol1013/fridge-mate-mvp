@@ -18,7 +18,7 @@ export function LoginForm({ linkError, next }: { linkError: boolean; next: strin
   return (
     <form action={action} noValidate className="flex flex-1 flex-col">
       <div className="flex flex-col gap-6 px-4 pt-4 pb-8">
-      {/* Figma S-02 로그인 · 기본: 캐릭터 + 제목 */}
+      {/* Figma S5-2 로그인 · 기본: 캐릭터 + 제목 */}
       <IntroBlock title="이메일로 로그인해요">메일로 로그인 링크를 보내 드려요. 비밀번호는 없어요.</IntroBlock>
       {next && <input type="hidden" name="next" value={next} />}
       {next && (
@@ -63,7 +63,7 @@ function SentStep({ email, next }: { email: string; next: string | null }) {
   return (
     <form data-testid="login-sent" action={action} noValidate className="flex flex-1 flex-col">
       <div className="flex flex-col gap-6 px-4 pt-4 pb-8">
-      {/* Figma S-02 로그인 · 보냄 */}
+      {/* Figma S5-2 로그인 · 보냄 */}
       <IntroBlock title="메일함을 확인하세요">
         {email}으로 보낸 메일에서 [로그인하기]를 누르면 바로 들어와요.
       </IntroBlock>

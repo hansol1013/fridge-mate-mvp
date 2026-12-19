@@ -150,7 +150,7 @@ export function EditItemForm({
       </form>
 
       {confirming && (
-        // ③ 확인 (Figma S-07 지우기 확인)
+        // ③ 확인 (Figma S12 지우기 확인)
         <ConfirmModal
           testId="delete-confirm"
           title="이 재료를 지울까요?"

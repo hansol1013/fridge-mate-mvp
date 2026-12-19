@@ -10,12 +10,12 @@ import { ItemSheet } from "../item-sheet";
 import { Toast } from "../toast";
 import { badge, button } from "../ui";
 
-// 결정할 재료 (Figma S-17, slices.md S3·S4, decisions.md D9·D11·D12 2026-12-15)
+// 결정할 재료 (Figma S3, slices.md S3·S4, decisions.md D9·D11·D12 2026-12-15)
 // 결정할 재료를 유통기한 빠른 순으로 한 목록에 보여 준다. 모든 행이 같은 모양이다.
 // 정하면 끝: 버튼 대신 결과 꼬리표 + 정한 사람. 다음에 열면 정한 행은 없다.
 // 기한 지난 재료도 [버리기][쓰기] 둘 다 고른다 (2026-12-15 사용자).
 
-// 재료 이름을 누르면 재료 시트(S-06)가 열린다 (slices.md S13, 디자인 06 SC-2). 시트에서 고른 것도 이 행의 결과가 된다.
+// 재료 이름을 누르면 재료 시트(S13)가 열린다 (slices.md S13, 디자인 06 SC-2). 시트에서 고른 것도 이 행의 결과가 된다.
 
 type Decision = "use" | "discard";
 /** 행의 결과: 쓰기 · 버리기 · 다 썼어요(시트에서, 기한 지난 재료) */
@@ -111,7 +111,7 @@ export function DecideView({
   return (
     <div className="flex flex-1 flex-col">
       {allDone ? (
-        // 다 정함 (Figma S-17 다 정함)
+        // 다 정함 (Figma S3 다 정함)
         <EmptyState
           testId="decide-done"
           face="fresh"

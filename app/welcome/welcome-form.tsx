@@ -14,7 +14,7 @@ export function WelcomeForm() {
 
   return (
     <form action={action} noValidate className="flex flex-1 flex-col">
-      {/* Figma S-03 첫 설정: 제목은 헤더(뒤로 없음), 그 아래 캐릭터 + 설명 */}
+      {/* Figma S5-3 첫 설정: 제목은 헤더(뒤로 없음), 그 아래 캐릭터 + 설명 */}
       <PageHeader title="반가워요" />
       <div className="flex flex-col gap-6 px-4 pt-2 pb-8">
       <IntroBlock>

@@ -47,13 +47,13 @@ export function isExpired(item: InventoryItem, today: string): boolean {
 }
 
 /**
- * 홈(S-05)과 결정할 재료(S-17)에 나누는 규칙 (decisions.md D12 2026-12-15).
+ * 홈(S2)과 결정할 재료(S3)에 나누는 규칙 (decisions.md D12 2026-12-15).
  * 끝낸 재료(버리기로 정한 재료 포함)는 어디에도 없다.
  */
 export function groupItems<T extends InventoryItem>(items: T[], today: string) {
   const active = items.filter((item) => item.done_at === null);
   return {
-    /** 결정할 재료 (띠의 개수, S-17 목록). 유통기한 빠른 순 */
+    /** 결정할 재료 (띠의 개수, S3 목록). 유통기한 빠른 순 */
     decide: sortByExpiry(active.filter((item) => needsDecision(item, today))),
     /** 냉장고에 있어요: 끝내지 않은 모든 재료 (결정할 재료·쓰기로 정한 재료 포함) */
     fridge: active,

@@ -8,8 +8,8 @@ import { subject } from "@/lib/korean";
 import { DDay } from "./components";
 import { badge, button } from "./ui";
 
-// 재료 시트 (Figma S-06 Bottom sheet 7:341, slices.md S13, decisions.md D11·D16)
-// 냉장고 카드(S-05)나 결정할 재료(S-17)의 재료 이름을 누르면 아래에서 올라온다.
+// 재료 시트 (Figma S13 Bottom sheet 7:341, slices.md S13, decisions.md D11·D16)
+// 냉장고 카드(S2)나 결정할 재료(S3)의 재료 이름을 누르면 아래에서 올라온다.
 // 상태 (재료가 어떤지에 따라 버튼이 바뀐다):
 //   - 결정 필요: [이번 주에 쓰기] [버리기]
 //   - 이번 주에 쓰기: [다 썼어요] + 고치기 · 되돌리기
@@ -17,7 +17,7 @@ import { badge, button } from "./ui";
 //   - 기한 지남: [다 썼어요] [버리기] — 쓰기로 정하기는 없음 (D11)
 //   - 처리 완료(예전 방식으로 버리기로만 정한 재료, 2026-12-19 사용자): "버리기로 정함" + [냉장고에서 빼기]
 //   - 로그인 전 (2026-12-19 사용자): 버튼 대신 "로그인하면 쓸 수 있어요" + [로그인]
-// 고치기(→ S-07)는 로그인 뒤 모든 상태 아래에 있다.
+// 고치기(→ S12)는 로그인 뒤 모든 상태 아래에 있다.
 
 export type SheetAction = "use" | "discard" | "used_up" | "undecide" | "finish";
 
@@ -167,6 +167,6 @@ export function ItemSheet({
   );
 }
 
-/** "이번 주에 쓰기" 꼬리표 (Figma S-06 use tag) */
+/** "이번 주에 쓰기" 꼬리표 (Figma S13 use tag) */
 const useTag =
   "inline-flex items-center rounded-8 bg-primary-50 px-2 py-1 text-caption-1 font-medium text-primary-800";

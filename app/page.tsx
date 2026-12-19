@@ -14,7 +14,7 @@ import { HomeScreenCard } from "./home-screen-card";
 import { helperText, pageMain } from "./ui";
 import { WelcomeSplash } from "./welcome-splash";
 
-// S-05 냉장고 (홈)
+// S2 냉장고 (홈)
 export default function Home() {
   return (
     <main className={pageMain}>
@@ -27,12 +27,12 @@ export default function Home() {
           <Inventory />
         </Suspense>
       </PageBody>
-      {/* S-10 저장 뒤 "N개 남겼어요 · 되돌리기" */}
+      {/* S1-2 저장 뒤 "N개 남겼어요 · 되돌리기" */}
       <Suspense fallback={null}>
         <FlashToast />
       </Suspense>
       <BottomTabBar active="fridge" />
-      {/* S-01 환영: 앱을 열 때마다 한 번 */}
+      {/* S5-1 환영: 앱을 열 때마다 한 번 */}
       <Suspense fallback={<WelcomeSplash loggedIn={false} pending />}>
         <Splash />
       </Suspense>
