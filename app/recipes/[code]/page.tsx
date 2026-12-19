@@ -13,8 +13,8 @@ import { AddMissingButton } from "./add-missing-button";
 // S14 레시피 상세 (slices.md S14, Figma 35:1188 기본 · 48:2064 모든 재료 있음).
 // 재료가 다 있으면 "모든 재료가 있어요" (2026-12-19 사용자: slices.md 문구. Figma는 "재료 N개가 모두 집에 있어요").
 // 있는 재료는 냉장고에 남긴 이름(예: 삼겹살)으로 보여 준다 (2026-12-19 사용자).
-// 레시피 상세에서는 다 썼어요·버렸어요를 하지 않는다. "곧 기한" 문구는 S16에서 넣는다 (2026-12-19 사용자)
-export default function RecipeDetailPage({ params }: PageProps<"/recipes/[code]">) {
+// 레시피 상세에서는 다 썼어요·버렸어요를 하지 않는다. 곧 기한인 재고를 쓰면 요약 아래에 한 줄 (S16)
+export default function RecipeDetailPage({ params, searchParams }: PageProps<"/recipes/[code]">) {
   return (
     <main className={pageMain}>
       <Suspense
@@ -25,19 +25,24 @@ export default function RecipeDetailPage({ params }: PageProps<"/recipes/[code]"
           </>
         }
       >
-        <RecipeDetail params={params} />
+        <RecipeDetail params={params} searchParams={searchParams} />
       </Suspense>
     </main>
   );
 }
 
-async function RecipeDetail({ params }: { params: PageProps<"/recipes/[code]">["params"] }) {
-  const [{ code }, account] = await Promise.all([params, getAccount()]);
+async function RecipeDetail({
+  params,
+  searchParams,
+}: Pick<PageProps<"/recipes/[code]">, "params" | "searchParams">) {
+  const [{ code }, query, account] = await Promise.all([params, searchParams, getAccount()]);
+  // 만들 수 있어요(/cook)에서 왔으면 그리로 돌아간다
+  const back = query.from === "cook" ? "/cook" : "/recipes";
 
   if (account.status !== "member") {
     return (
       <>
-        <PageHeader title="레시피" back="/recipes" />
+        <PageHeader title="레시피" back={back} />
         <EmptyState
           testId="recipes-guest"
           face="recommend"
@@ -59,7 +64,7 @@ async function RecipeDetail({ params }: { params: PageProps<"/recipes/[code]">["
   } catch {
     return (
       <>
-        <PageHeader title="레시피" back="/recipes" />
+        <PageHeader title="레시피" back={back} />
         <LoadError href={`/recipes/${code}`} />
       </>
     );
@@ -82,11 +87,18 @@ async function RecipeDetail({ params }: { params: PageProps<"/recipes/[code]">["
 
   return (
     <>
-      <PageHeader title={recipe.name} back="/recipes" />
+      <PageHeader title={recipe.name} back={back} />
       <PageBody className="gap-8">
-        <h2 data-testid="recipe-summary" className="text-heading-4 font-semibold text-font-gray-900">
-          {allHave ? "모든 재료가 있어요" : `재료 ${total}개 중 ${recipe.have.length}개가 집에 있어요`}
-        </h2>
+        <div className="flex flex-col gap-2">
+          <h2 data-testid="recipe-summary" className="text-heading-4 font-semibold text-font-gray-900">
+            {allHave ? "모든 재료가 있어요" : `재료 ${total}개 중 ${recipe.have.length}개가 집에 있어요`}
+          </h2>
+          {recipe.soon.length > 0 && (
+            <p data-testid="recipe-soon" className="text-body-2 text-font-gray-700">
+              곧 기한인 {object(recipe.soon.join("·"))} 쓸 수 있어요
+            </p>
+          )}
+        </div>
 
         {recipe.have.length > 0 && (
           <section className="flex flex-col gap-2">
@@ -123,7 +135,7 @@ async function RecipeDetail({ params }: { params: PageProps<"/recipes/[code]">["
         {!allHave && howTo("secondary")}
       </PageBody>
 
-      <BottomCta>{allHave ? howTo("primary") : <AddMissingButton count={recipe.missing.length} />}</BottomCta>
+      <BottomCta>{allHave ? howTo("primary") : <AddMissingButton code={recipe.code} names={recipe.missing.map((m) => m.key)} />}</BottomCta>
     </>
   );
 }
