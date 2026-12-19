@@ -43,15 +43,21 @@ function InfoBar({ children }: { children: React.ReactNode }) {
 async function AccountBar() {
   const account = await getAccount();
 
+  // 로그인 전: 띠 전체가 로그인 링크다 (slices.md S5, Figma 기록 09 — 2026-12-19)
   if (account.status === "guest") {
     return (
-      <InfoBar>
-        <span>이 휴대폰에만 저장돼요 ·</span>
-        <Link href="/login" className={`font-semibold ${textLink}`}>
-          로그인
-        </Link>
-        <span>하면 가족과 함께 써요</span>
-      </InfoBar>
+      <Link
+        href="/login"
+        data-testid="account-bar"
+        className="flex items-start gap-2 rounded-12 bg-primary-50 px-4 py-3 text-body-2 text-font-gray-900 active:bg-primary-100"
+      >
+        <Icon name="info" size={20} className="text-primary-800" />
+        <p className="flex flex-wrap items-center gap-x-1">
+          <span>이 휴대폰에만 저장돼요 ·</span>
+          <span className={`font-semibold ${textLink}`}>로그인</span>
+          <span>하면 가족과 함께 써요</span>
+        </p>
+      </Link>
     );
   }
 

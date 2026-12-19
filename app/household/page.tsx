@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { Suspense } from "react";
 import { formatShort, todayKst } from "@/lib/dates";
 import { getAccount } from "@/lib/account";
-import { countListViewDays, getLatestInvite, getMembers } from "@/lib/household";
+import { getLatestInvite, getMembers } from "@/lib/household";
 import { BottomTabBar } from "../bottom-tab-bar";
 import { EmptyState, PageBody, PageHeader, SectionHeader } from "../components";
 import { InviteBox } from "./invite-box";
@@ -59,12 +59,10 @@ async function Household() {
     );
   }
 
-  const monthStart = `${todayKst().slice(0, 7)}-01`; // 이번 달 1일 (한국 날짜)
-  const [members, invite, h, viewDays] = await Promise.all([
+  const [members, invite, h] = await Promise.all([
     getMembers(account.householdId),
     getLatestInvite(account.householdId),
     headers(),
-    countListViewDays(account.householdId, monthStart),
   ]);
 
   // 지금 접속한 주소로 링크를 만든다 (localhost 또는 배포 주소)
@@ -102,14 +100,6 @@ async function Household() {
       <section className="flex flex-col gap-1">
         <SectionHeader title="설정" />
         <NotifySetting publicKey={vapidPublicKey()} />
-      </section>
-
-      {/* S11 확인용: 이번 달 재고 목록을 연 날 (가구 단위, 하루 한 번) */}
-      <section className="flex flex-col gap-1">
-        <SectionHeader title="기록" />
-        <p data-testid="list-view-days" className="flex min-h-14 items-center text-body-1 text-font-gray-900">
-          이번 달 목록을 연 날: {viewDays}일
-        </p>
       </section>
     </div>
   );

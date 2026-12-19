@@ -3,14 +3,13 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { readItems } from "@/lib/local-items";
 import { Mascot } from "./components";
 import { button, textLink } from "./ui";
 
 // S-01 환영 (Figma 40:1199)
 // - 앱을 열 때마다 한 번 보여 준다. 앱 안에서 냉장고 탭으로 돌아올 때는 보이지 않는다.
 // - 로그인 안 함: [로그인 없이 시작] + "이미 쓰고 있나요? 로그인"
-//   (남긴 재료가 있으면 냉장고, 없으면 재료 고르기로)
+//   ([로그인 없이 시작]은 늘 재료 고르기로 — slices.md S5, Figma 05 Flow 2026-12-19)
 // - 로그인 함: 버튼 없이 1.5초 뒤(또는 화면을 누르면) 냉장고로
 //
 // 깜빡임 막기: layout.tsx 의 짧은 스크립트가 "이번에 이미 봤음"이면 <html data-splash-seen> 를 붙이고,
@@ -66,13 +65,10 @@ export function WelcomeSplash({ loggedIn, pending = false }: { loggedIn: boolean
     return () => clearTimeout(t);
   }, [open, loggedIn, close, pending]);
 
+  // 남긴 재료가 있어도 늘 재료 고르기로 간다 (slices.md S5, 2026-12-19 사용자)
   function start() {
-    if (readItems().length > 0) {
-      close();
-    } else {
-      markSeen();
-      router.push("/items/new");
-    }
+    markSeen();
+    router.push("/items/new");
   }
 
   if (!open) return null;

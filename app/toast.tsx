@@ -10,7 +10,7 @@ const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700";
 
 /**
- * 토스트 (Figma Toast): 결과 한 줄 + "되돌리기". 하단 탭 위에 5초 동안 뜬다.
+ * 토스트 (Figma Toast): 결과 한 줄 + "되돌리기". 하단 탭 위에 4초 동안 뜬다 (slices.md 공통 규칙, 디자인 07 Toast).
  * 되돌릴 수 없는 일만 확인 창을 띄우고, 나머지는 토스트로 알린다 (decisions.md D18).
  */
 export function Toast({
@@ -25,7 +25,7 @@ export function Toast({
   onClose: () => void;
 }) {
   useEffect(() => {
-    const timer = setTimeout(onClose, 5000);
+    const timer = setTimeout(onClose, 4000);
     return () => clearTimeout(timer);
   }, [onClose, text]);
 
