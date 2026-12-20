@@ -56,25 +56,31 @@ export default function IntroPage() {
     // 앱 화면(가운데 좁은 칸)과 달리 화면 전체를 쓴다. 랜딩 예외: 07_design-rules.md "랜딩 예외"
     <div className="fixed inset-0 z-40 overflow-x-hidden overflow-y-auto bg-background-gray-0 break-keep">
       <main className="flex w-full flex-col">
-        {/* 첫 화면 (참고: 사용자가 고른 그림, 2026-12-20): 화면을 채우는 남색(secondary-900) 한 색 바탕 ·
-            PC는 글 왼쪽 · 노트북+휴대폰+큰 캐릭터 오른쪽, 휴대폰은 위아래 · 아래에 내려 보라는 표시. 빛 번짐 장식은 캐릭터 뒤 한 곳만 (사용자 요청) */}
-        <section className="relative overflow-hidden bg-secondary-900">
-          <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 pt-14 md:min-h-[100svh] md:grid-cols-[1fr_1fr] md:gap-8 md:px-8 md:pt-0">
+        {/* 첫 화면 (참고: 사용자가 고른 그림, 2026-12-20): 흰 바탕에 연한 파랑 빛이 넓게 번지는 배경(Copilot Money 첫 화면) ·
+            PC는 글 왼쪽 · 휴대폰+큰 캐릭터 오른쪽, 휴대폰은 위아래 · 아래에 내려 보라는 표시 */}
+        <section className="relative overflow-hidden bg-background-gray-0">
+          {/* 배경 빛 (사용자 요청: 빛 번짐 금지의 예외). 그림이라 화면 읽기에서 뺀다 */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+            <div className="absolute -top-1/4 -left-1/4 h-[90%] w-[70%] rounded-full bg-radial from-primary-50 to-transparent to-70%" />
+            <div className="absolute top-1/4 -right-1/4 h-[100%] w-[75%] rounded-full bg-radial from-primary-100/80 to-transparent to-70%" />
+            <div className="absolute -bottom-1/3 left-1/6 h-[80%] w-[60%] rounded-full bg-radial from-primary-100/70 to-transparent to-70%" />
+          </div>
+          <div className="relative mx-auto grid w-full max-w-6xl items-center gap-10 px-4 pt-14 md:min-h-[100svh] md:grid-cols-[1fr_1fr] md:gap-8 md:px-8 md:pt-0">
             <div className="flex flex-col items-start gap-5 md:py-24">
-              <p className="text-tutie-2 font-semibold text-primary-200">함께 사는 가족을 위한 냉장고 메모</p>
-              <h1 className="text-heading-2 font-bold text-font-w-gray-0 md:text-heading-1 lg:text-hero">
+              <p className="text-tutie-2 font-semibold text-primary-800">함께 사는 가족을 위한 냉장고 메모</p>
+              <h1 className="text-heading-2 font-bold text-font-gray-900 md:text-heading-1 lg:text-hero">
                 냉장고 메이트
                 <br />
                 가족이 함께 보는 냉장고
               </h1>
-              <p className="max-w-md text-body-1 text-font-w-gray-200 md:max-w-none md:text-tutie-1 md:font-normal">
+              <p className="max-w-md text-body-1 text-font-gray-700 md:max-w-none md:text-tutie-1 md:font-normal">
                 장 본 재료를 유통기한과 함께 남겨 두면,<br className="hidden md:block" /> 냉장고를 열지 않아도 가족 모두 같은 목록에서 봐요.
               </p>
               <div className="mt-3 flex w-full flex-col items-start gap-2">
                 <Link href="/items/new" data-testid="intro-start" className={heroStartButton}>
                   시작하기
                 </Link>
-                <span className="text-body-2 text-font-w-gray-200">로그인 없이 바로 써 볼 수 있어요</span>
+                <span className="text-body-2 text-font-gray-700">로그인 없이 바로 써 볼 수 있어요</span>
               </div>
             </div>
 
@@ -87,7 +93,7 @@ export default function IntroPage() {
           {/* 아래로 내려 보라는 표시 (PC만, 참고 그림의 SCROLL + 마우스 모양) */}
           <div
             aria-hidden="true"
-            className="absolute bottom-8 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-font-w-gray-200 md:flex"
+            className="absolute bottom-8 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-font-gray-700 md:flex"
           >
             <span className="text-label-s font-semibold tracking-[0.3em]">SCROLL</span>
             <span className="flex h-9 w-6 justify-center rounded-full border-2 border-current pt-1.5">

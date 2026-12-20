@@ -82,9 +82,9 @@
 - 보완: 입력칸 이름(field label)을 항상 칸 위에 보이게 둔다(placeholder만으로 쓰지 않음) · 포커스 때 color.focus 테두리 + primary-100 2px 링 · 체크박스는 체크되면 primary 바탕 · 스위치는 옆에 켜짐/꺼짐 글자.
 
 **랜딩 예외 (사용자, 2026-12-20)** — 처음 오는 사람용 랜딩(`/intro`)에만 적용. 참고: Copilot Money (사용자가 고른 그림)
-- 첫 화면: 화면을 채우는 secondary-900(#1b315c) 한 색 바탕 (사용자가 고른 그림, 2026-12-20 — 700도 써 봤지만 사용자가 900으로 되돌림). PC는 글 왼쪽 · 폰과 큰 캐릭터(136) 오른쪽, 휴대폰은 위아래. 글자는 font-w-gray-0/200, 위 한 줄만 primary-200. 아래에 "SCROLL" 글자 + 마우스 모양 표시(PC만, 사용자가 고른 그림). 큰 캐릭터는 폰 오른쪽 아래에 겹쳐 선다(노트북 목업은 사용자 요청으로 뺌). 첫 화면 [시작하기]만 PC에서 h-14·tutie-3로 한 단계 크게, 휴대폰 폭에서는 폰 위쪽만 보이게 자른다. 빛 번짐 장식은 쓰지 않는다 (web-design-ban-list). 예외: 큰 캐릭터 뒤 primary-200 은은한 둥근 빛 하나 (사용자 요청)
+- 첫 화면: 화면을 채우는 흰 바탕(background-gray-0)에 연한 파랑 빛(primary-50·100, 둥근 방사형)이 넓게 번지는 배경 (사용자가 고른 그림 Copilot Money 첫 화면, 2026-12-20 — 남색 secondary-900 다음에 바꿈). PC는 글 왼쪽 · 폰과 큰 캐릭터(136) 오른쪽, 휴대폰은 위아래. 글자는 font-gray-900/700, 위 한 줄만 primary-800. 아래에 "SCROLL" 글자 + 마우스 모양 표시(PC만, 사용자가 고른 그림). 큰 캐릭터는 폰 오른쪽 아래에 겹쳐 선다(노트북 목업은 사용자 요청으로 뺌). 첫 화면 [시작하기]만 PC에서 h-14·tutie-3로 한 단계 크게, 휴대폰 폭에서는 폰 위쪽만 보이게 자른다. 빛 번짐은 web-design-ban-list 금지 항목이지만, 첫 화면 배경 빛과 큰 캐릭터 뒤 빛만 사용자 요청으로 예외
 - 기능 칸: 같은 크기의 둥근 큰 카드(rounded-24), 바탕은 gray-50 한 색. 글 왼쪽 · 폰 오른쪽(카드 아래 끝에 걸쳐 잘림)
-- primary는 랜딩에서 첫 화면 위 한 줄 글자(primary-200), [시작하기] 버튼, 목업 속 앱 화면에만 쓴다. 기능 칸 대상 라벨과 알약 글자는 primary를 쓰지 않는다.
+- primary는 랜딩에서 첫 화면 위 한 줄 글자(primary-800)·배경 빛(primary-50·100), [시작하기] 버튼, 목업 속 앱 화면에만 쓴다. 기능 칸 대상 라벨과 알약 글자는 primary를 쓰지 않는다.
 
 ## 3. 타이포
 - 폰트: Pretendard (SIL Open Font License, 무료) — 현행 `app/layout.tsx`에서 불러옴. 글꼴 목록(순서대로): Pretendard Variable · Pretendard · -apple-system · BlinkMacSystemFont · system-ui · Apple SD Gothic Neo · Noto Sans KR · sans-serif (현행 목록의 Pretendard GOV는 빼도 됨)
