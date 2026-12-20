@@ -178,8 +178,13 @@ export function InventoryView({
 
   return (
     <div className="flex flex-col gap-6">
-      {/* 고르는 동안은 띠를 숨긴다 (Figma S23 고르는 중) */}
-      {decide.length > 0 && !mode.on && <DecideBanner count={decide.length} />}
+      {/* 고르는 동안은 띠를 흐리게 하고 누를 수 없게 한다. 숨기면 카드가 위로 올라와 첫 누름이 빗나간다
+          (2026-12-20, 처음 본 사람 테스트. 예전: Figma S23 고르는 중은 숨김) */}
+      {decide.length > 0 && (
+        <div aria-hidden={mode.on || undefined} inert={mode.on || undefined} className={mode.on ? "opacity-40" : undefined}>
+          <DecideBanner count={decide.length} />
+        </div>
+      )}
 
       <section className="flex flex-col gap-3">
         <SectionHeader title="냉장고에 있어요" count={fridge.length} />
@@ -377,5 +382,6 @@ function DecideBanner({ count }: { count: number }) {
 function ItemIcon({ name, storage }: { name: string; storage: string }) {
   const icon = itemIcon(name, storage);
   if (!icon.src) return <>{icon.emoji}</>;
-  return <Image src={icon.src} alt="" width={40} height={40} className="h-10 w-10 object-contain" />;
+  // 첫 화면 카드 그림이 늦게 뜨지 않게 바로 불러온다 (2026-12-20, 처음 본 사람 테스트)
+  return <Image src={icon.src} alt="" width={40} height={40} loading="eager" className="h-10 w-10 object-contain" />;
 }

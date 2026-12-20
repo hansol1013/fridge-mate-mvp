@@ -33,17 +33,47 @@ export const DICTIONARY: GridIngredient[] = [
   { name: "카레가루", storage: "기타" },
   { name: "미역", storage: "기타" },
   { name: "당면", storage: "기타" },
+  // 2026-12-20 사용자: 처음 본 사람 테스트에서 우유가 없어 검색해야 했다 → 자주 사는 재료 12개 추가 (구분은 [가정])
+  { name: "우유", storage: "냉장" },
+  { name: "요거트", storage: "냉장" },
+  { name: "치즈", storage: "냉장" },
+  { name: "버터", storage: "냉장" },
+  { name: "햄", storage: "냉장" },
+  { name: "만두", storage: "냉동" },
+  { name: "새우", storage: "냉동" },
+  { name: "콩나물", storage: "신선" },
+  { name: "상추", storage: "신선" },
+  { name: "브로콜리", storage: "신선" },
+  { name: "토마토", storage: "신선" },
+  { name: "사과", storage: "신선" },
 ];
 
-/** 전에 남긴 이름을 먼저, 그다음 재료 사전. 같은 이름은 한 번만 */
+/**
+ * 재료 칸: 재료 사전을 늘 같은 순서로, 그 뒤에 전에 남긴 이름 중 사전에 없는 것. 같은 이름은 한 번만.
+ * 2026-12-20 사용자: 전에 남긴 재료가 맨 앞으로 와 칸 위치가 바뀌는 것을 막는다 (최근 남긴 재료는 recentIngredients 줄로 따로)
+ */
 export function gridIngredients(previous: GridIngredient[]): GridIngredient[] {
   const seen = new Set<string>();
   const out: GridIngredient[] = [];
-  for (const item of [...previous, ...DICTIONARY]) {
+  for (const item of [...DICTIONARY, ...previous]) {
     const name = item.name.trim();
     if (!name || seen.has(name)) continue;
     seen.add(name);
     out.push({ name, storage: item.storage });
+  }
+  return out;
+}
+
+/** "최근 남긴 재료" 줄: 전에 남긴 이름(최근 순) 앞에서 몇 개 */
+export function recentIngredients(previous: GridIngredient[], max = 8): GridIngredient[] {
+  const seen = new Set<string>();
+  const out: GridIngredient[] = [];
+  for (const item of previous) {
+    const name = item.name.trim();
+    if (!name || seen.has(name)) continue;
+    seen.add(name);
+    out.push({ name, storage: item.storage });
+    if (out.length >= max) break;
   }
   return out;
 }

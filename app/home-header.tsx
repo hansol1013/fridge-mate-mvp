@@ -8,8 +8,9 @@ const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700";
 
 // 냉장고 헤더 (Figma S23 입구 145:2623 · 고르는 중 145:2648)
-//  - 평소: "우리집 냉장고" + 오른쪽 [고르기] (재료가 있을 때만)
-//  - 고르는 중: "재료 고르기" + 오른쪽 [취소]
+//  - 평소: "우리집 냉장고" + 오른쪽 [여러 개 지우기] (재료가 있을 때만)
+//  - 고르는 중: "지울 재료 고르기" + 오른쪽 [취소]
+//  2026-12-20 사용자: "고르기"만으로는 지우는 기능인지 몰라서 이름을 바꿨다 (처음 본 사람 테스트)
 export function HomeHeader({ title }: { title: string }) {
   const mode = useSyncExternalStore(subscribeSelectMode, getSelectMode, getServerSelectMode);
 
@@ -20,9 +21,9 @@ export function HomeHeader({ title }: { title: string }) {
       onClick={() => setSelecting(!mode.on)}
       className={`-mr-2 flex h-11 items-center px-2 text-label-l font-semibold text-primary-800 ${focusRing}`}
     >
-      {mode.on ? "취소" : "고르기"}
+      {mode.on ? "취소" : "여러 개 지우기"}
     </button>
   ) : undefined;
 
-  return <PageHeader title={mode.on ? "재료 고르기" : title} right={right} />;
+  return <PageHeader title={mode.on ? "지울 재료 고르기" : title} right={right} />;
 }

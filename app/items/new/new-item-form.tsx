@@ -7,14 +7,14 @@ import { browser } from "react-dom";
 import { formatDot, todayKst } from "@/lib/dates";
 import { type Expiry, resolveExpiry } from "@/lib/expiry";
 import { setFlash } from "@/lib/flash";
-import { type GridIngredient, gridIngredients, matchesQuery } from "@/lib/ingredients";
+import { type GridIngredient, gridIngredients, matchesQuery, recentIngredients } from "@/lib/ingredients";
 import { STORAGES, type Storage, addItems, readItems, readLastStorage } from "@/lib/local-items";
 import { createItems } from "../../item-actions";
 import { BottomCta, Icon } from "@/app/components";
 import { button, chip, errorText, fieldLabel, input, notice } from "@/app/ui";
 
 // 재료 남기기 (slices.md S1, decisions.md D6·D7 2026-12-15)
-//  1단계 S1-1 재료 고르기: 그리드·초성 검색으로 여러 개 고르기 → "N개 담기"
+//  1단계 S1-1 재료 고르기: 그리드·초성 검색으로 여러 개 고르기 → "N개 고르고 다음" (2026-12-20: "N개 담기"에서 바꿈, 처음 본 사람 테스트)
 //  2단계 S1-2 구분·기한 정하기: 한 번에 정하고, 다른 재료만 행을 눌러 고치기 → "N개 남기기"
 // 저장하면 냉장고(S2)로 돌아가 "N개 남겼어요 · 되돌리기" 토스트를 띄운다.
 
@@ -92,15 +92,19 @@ function PickStep({
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("전체");
 
-  // 그리드: 직접 담은 이름(목록에 없던 것) + 전에 남긴 이름 + 재료 사전
+  // 그리드: 재료 사전(늘 같은 순서) + 전에 남긴 이름 중 사전에 없는 것 + 직접 고른 이름(목록에 없던 것)
+  // 2026-12-20 사용자: 칸 위치가 바뀌지 않게 새로 생긴 칸은 맨 뒤에 붙인다
   const grid = useMemo(() => {
     const base = gridIngredients(previous);
     const known = new Set(base.map((g) => g.name));
     const custom = picked
       .filter((p) => !known.has(p.name))
       .map((p) => ({ name: p.name, storage: p.storage ?? ("기타" as Storage) }));
-    return [...custom, ...base];
+    return [...base, ...custom];
   }, [previous, picked]);
+  // "최근 남긴 재료" 줄 (2026-12-20 사용자): 전체 보기·검색어 없음일 때만
+  const recent = useMemo(() => recentIngredients(previous), [previous]);
+  const showRecent = recent.length > 0 && filter === "전체" && query.trim() === "";
 
   const shown = grid.filter(
     (g) => (filter === "전체" || g.storage === filter) && matchesQuery(g.name, query),
@@ -150,6 +154,33 @@ function PickStep({
           />
         </label>
 
+        {showRecent && (
+          <section aria-labelledby="recent-title" data-testid="pick-recent" className="flex flex-col gap-2">
+            <h2 id="recent-title" className="text-label-m font-semibold text-font-gray-700">
+              최근 남긴 재료
+            </h2>
+            <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
+              {recent.map((g) => {
+                const on = isPicked(g.name);
+                return (
+                  <button
+                    key={g.name}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => toggle(g.name)}
+                    className={`${chip(on)} inline-flex shrink-0 items-center gap-1`}
+                  >
+                    {on && <Icon name="check" size={20} />}
+                    {g.name}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {/* 구분 버튼은 아래 재료 칸을 거르기만 한다. 구분은 다음 화면에서 정한다 (2026-12-20: 이름표로 드러냄) */}
+        <h2 className="-mb-2 text-label-m font-semibold text-font-gray-700">모든 재료</h2>
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
           {FILTERS.map((f) => (
             <button
@@ -172,7 +203,7 @@ function PickStep({
             </p>
             {typed && (
               <button type="button" onClick={addTyped} className={button("tonal", "md")}>
-                &apos;{typed}&apos; 그대로 담기
+                &apos;{typed}&apos; 그대로 고르기
               </button>
             )}
           </div>
@@ -209,7 +240,7 @@ function PickStep({
           onClick={onNext}
           className={button("primary", "md", "w-full")}
         >
-          {picked.length > 0 ? `${picked.length}개 담기` : "담기"}
+          {picked.length > 0 ? `${picked.length}개 고르고 다음` : "다음"}
         </button>
       </BottomCta>
     </div>
@@ -379,6 +410,10 @@ function SetStep({
       <div className="flex flex-col gap-6 px-4 pt-2 pb-8">
         <section className="flex flex-col gap-3">
           <h2 className="text-tutie-3 font-semibold text-font-gray-900">한 번에 정하기</h2>
+          {/* 2026-12-20: 아직 저장 전이라는 것을 알려 준다 (처음 본 사람 테스트 "담기·남기기 차이") [가정 문구] */}
+          <p className="-mt-1 text-body-2 text-font-gray-700">
+            구분과 유통기한을 정하고 아래 &apos;{picked.length}개 남기기&apos;를 누르면 냉장고에 들어가요
+          </p>
           <div className="flex flex-col gap-2">
             <span className="text-body-2 text-font-gray-700">구분</span>
             <StorageButtons value={bulkStorage} onChange={setBulkStorage} />
