@@ -6,7 +6,6 @@ export function RecipesGuest() {
   return (
     <LoginNeeded
       testId="recipes-guest"
-      face="recommend"
       description="냉장고 재료로 만들 수 있는 요리를 볼 수 있어요"
     />
   );

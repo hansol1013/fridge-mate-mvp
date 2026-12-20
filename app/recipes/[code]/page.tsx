@@ -53,7 +53,6 @@ async function RecipeDetail({
         <PageHeader title="레시피" back={back} />
         <LoginNeeded
           testId="recipes-guest"
-          face="recommend"
           description="냉장고 재료로 만들 수 있는 요리를 볼 수 있어요"
         />
       </>
