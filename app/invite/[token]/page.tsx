@@ -3,9 +3,9 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getAccount } from "@/lib/account";
 import { createClient } from "@/lib/supabase/server";
-import { BottomCta, EmptyState, PageHeader } from "../../components";
+import { BottomCta, EmptyState, PageHeader, Skeleton } from "../../components";
 import { JoinForm } from "./join-form";
-import { button, helperText, pageMain } from "@/app/ui";
+import { button, pageMain } from "@/app/ui";
 
 // 초대 링크를 연 화면 (slices.md S9)
 // ① 로그인 안 함 ② 들어갈까요? ③ 만료 ④ 없는 링크 ⑤ 이미 다른 가구 ⑥ 이미 이 가구 → /
@@ -13,7 +13,7 @@ export default function InvitePage({ params }: PageProps<"/invite/[token]">) {
   return (
     <main className={pageMain}>
       <PageHeader title="가구 초대" close="/" />
-      <Suspense fallback={<p className={`px-4 ${helperText}`}>불러오는 중…</p>}>
+      <Suspense fallback={<div className="px-4"><Skeleton kind="form" /></div>}>
         <Invite params={params} />
       </Suspense>
     </main>

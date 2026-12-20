@@ -3,11 +3,11 @@ import { Suspense } from "react";
 import { getAccount } from "@/lib/account";
 import { getCookableRecipes } from "@/lib/recipes";
 import { BottomTabBar } from "../bottom-tab-bar";
-import { EmptyState, PageHeader, SectionHeader } from "../components";
+import { EmptyState, NeedHousehold, PageHeader, SectionHeader, Skeleton } from "../components";
 import { CookTabs, RecipeRows } from "../recipes/cook-tabs";
 import { LoadError } from "../recipes/load-error";
 import { RecipesGuest } from "../recipes/recipes-guest";
-import { button, helperText, pageMain } from "../ui";
+import { button, pageMain } from "../ui";
 
 // S16 요리 · 만들 수 있어요 (slices.md S16, Figma 27:726 · 48:1998, decisions.md D17).
 // 재료가 다 있거나 1개만 없는 요리를 많이 갖춘 순으로. 곧 기한 재료를 쓰면 꼬리표.
@@ -18,7 +18,7 @@ export default function CookPage() {
       <PageHeader title="요리" />
       <div className="flex flex-1 flex-col gap-6 px-4 pt-2 pb-8">
         <CookTabs active="cook" />
-        <Suspense fallback={<p className={helperText}>불러오는 중…</p>}>
+        <Suspense fallback={<Skeleton kind="rows" />}>
           <CookableForAccount />
         </Suspense>
       </div>
@@ -29,6 +29,8 @@ export default function CookPage() {
 
 async function CookableForAccount() {
   const account = await getAccount();
+  // 로그인했지만 가구가 없음 (나갔거나 내보내짐): 로그인 안내 대신 가구 정하기 안내 (화면만, 2026-12-20)
+  if (account.status === "no-household") return <NeedHousehold />;
   if (account.status !== "member") return <RecipesGuest />;
 
   const recipes = await getCookableRecipes(account.householdId).catch(() => null);

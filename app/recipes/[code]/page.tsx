@@ -1,12 +1,11 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getAccount } from "@/lib/account";
 import { todayKst } from "@/lib/dates";
 import { object } from "@/lib/korean";
 import { getRecipeDetail, youtubeSearchUrl } from "@/lib/recipes";
-import { BottomCta, DDay, EmptyState, PageBody, PageHeader, SectionHeader } from "../../components";
-import { badge, button, helperText, pageMain } from "../../ui";
+import { BottomCta, DDay, LoginNeeded, NeedHousehold, PageBody, PageHeader, SectionHeader, Skeleton } from "../../components";
+import { badge, button, pageMain } from "../../ui";
 import { LoadError } from "../load-error";
 import { AddMissingButton } from "./add-missing-button";
 
@@ -21,7 +20,7 @@ export default function RecipeDetailPage({ params, searchParams }: PageProps<"/r
         fallback={
           <>
             <PageHeader title="" back="/recipes" />
-            <p className={`px-4 ${helperText}`}>불러오는 중…</p>
+            <div className="px-4"><Skeleton kind="rows" /></div>
           </>
         }
       >
@@ -39,20 +38,23 @@ async function RecipeDetail({
   // 만들 수 있어요(/cook)에서 왔으면 그리로 돌아간다
   const back = query.from === "cook" ? "/cook" : "/recipes";
 
+  if (account.status === "no-household") {
+    // 로그인했지만 가구가 없음: 가구 정하기 안내 (화면만, 2026-12-20)
+    return (
+      <>
+        <PageHeader title="레시피" back={back} />
+        <NeedHousehold />
+      </>
+    );
+  }
   if (account.status !== "member") {
     return (
       <>
         <PageHeader title="레시피" back={back} />
-        <EmptyState
+        <LoginNeeded
           testId="recipes-guest"
           face="recommend"
-          title="로그인하면 쓸 수 있어요"
           description="냉장고 재료로 만들 수 있는 요리를 볼 수 있어요"
-          action={
-            <Link href="/login" className={button("primary", "md")}>
-              로그인
-            </Link>
-          }
         />
       </>
     );

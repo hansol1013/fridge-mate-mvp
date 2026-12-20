@@ -9,7 +9,7 @@ export function LoadError({ href }: { href: string }) {
       title="레시피를 불러오지 못했어요"
       description="잠시 뒤 다시 시도해 주세요"
       action={
-        <a href={href} className={button("secondary", "md")}>
+        <a href={href} className={button("tonal", "md")}>
           다시 시도
         </a>
       }

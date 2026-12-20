@@ -4,7 +4,7 @@ import { todayKst } from "@/lib/dates";
 import { getAccount } from "@/lib/account";
 import { getHouseholdItems } from "@/lib/server-items";
 import { BottomTabBar } from "./bottom-tab-bar";
-import { PageBody, PageHeader } from "./components";
+import { PageBody, PageHeader, Skeleton } from "./components";
 import { InventoryList } from "./inventory-list";
 import { LocalImport } from "./local-import";
 import { LocalNotice } from "./local-notice";
@@ -13,7 +13,7 @@ import { ServerInventory } from "./server-inventory";
 import { FlashToast } from "./toast";
 import { HomeScreenCard } from "./home-screen-card";
 import { HomeHeader as HomeHeaderBar } from "./home-header";
-import { helperText, pageMain } from "./ui";
+import { pageMain } from "./ui";
 import { WelcomeSplash } from "./welcome-splash";
 
 // S2 냉장고 (홈)
@@ -25,7 +25,7 @@ export default function Home() {
       </Suspense>
       <PageBody>
         <LocalNotice />
-        <Suspense fallback={<p className={helperText}>불러오는 중…</p>}>
+        <Suspense fallback={<Skeleton kind="cards" />}>
           <Inventory />
         </Suspense>
       </PageBody>
@@ -63,7 +63,7 @@ async function Inventory() {
   if (account.status === "no-household") redirect("/welcome");
   if (account.status !== "member") {
     return (
-      <Suspense fallback={<p className={helperText}>불러오는 중…</p>}>
+      <Suspense fallback={<Skeleton kind="cards" />}>
         <InventoryList />
       </Suspense>
     );

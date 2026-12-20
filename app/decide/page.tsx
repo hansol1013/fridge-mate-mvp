@@ -2,8 +2,8 @@ import { Suspense } from "react";
 import { todayKst } from "@/lib/dates";
 import { getAccount } from "@/lib/account";
 import { getHouseholdItems } from "@/lib/server-items";
-import { PageHeader } from "../components";
-import { helperText, pageMain } from "../ui";
+import { NeedHousehold, PageHeader, Skeleton } from "../components";
+import { pageMain } from "../ui";
 import { LocalDecide } from "./local-decide";
 import { ServerDecide } from "./server-decide";
 
@@ -12,7 +12,7 @@ export default function DecidePage() {
   return (
     <main className={pageMain}>
       <PageHeader title="결정할 재료" back="/" />
-      <Suspense fallback={<p className={`px-4 ${helperText}`}>불러오는 중…</p>}>
+      <Suspense fallback={<div className="px-4"><Skeleton kind="rows" /></div>}>
         <DecideForAccount />
       </Suspense>
     </main>
@@ -21,9 +21,11 @@ export default function DecidePage() {
 
 async function DecideForAccount() {
   const account = await getAccount();
+  // 로그인했지만 가구가 없음 (나갔거나 내보내짐): 로그인 안내 대신 가구 정하기 안내 (화면만, 2026-12-20)
+  if (account.status === "no-household") return <NeedHousehold />;
   if (account.status !== "member") {
     return (
-      <Suspense fallback={<p className={`px-4 ${helperText}`}>불러오는 중…</p>}>
+      <Suspense fallback={<div className="px-4"><Skeleton kind="rows" /></div>}>
         <LocalDecide />
       </Suspense>
     );

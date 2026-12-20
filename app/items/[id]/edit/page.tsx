@@ -3,16 +3,16 @@ import { Suspense } from "react";
 import { getAccount } from "@/lib/account";
 import type { Storage } from "@/lib/local-items";
 import { createClient } from "@/lib/supabase/server";
-import { EmptyState, PageHeader } from "../../../components";
+import { EmptyState, PageHeader, Skeleton } from "../../../components";
 import { EditItemForm } from "./edit-item-form";
-import { button, helperText, pageMain } from "@/app/ui";
+import { button, pageMain } from "@/app/ui";
 
 // 재료 고치기·지우기 (slices.md S12). 로그인 뒤 가구 재료만.
 export default function EditItemPage({ params }: PageProps<"/items/[id]/edit">) {
   return (
     <main className={pageMain}>
       <PageHeader title="재료 고치기" back="/" />
-      <Suspense fallback={<p className={`px-4 ${helperText}`}>불러오는 중…</p>}>
+      <Suspense fallback={<div className="px-4"><Skeleton kind="form" /></div>}>
         <EditItem params={params} />
       </Suspense>
     </main>

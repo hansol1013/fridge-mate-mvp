@@ -2,13 +2,14 @@ import { Suspense } from "react";
 import { getAccount } from "@/lib/account";
 import { getHouseholdItemNames } from "@/lib/server-items";
 import { LocalNewItemForm, NewItemForm } from "./new-item-form";
-import { helperText, pageMain } from "@/app/ui";
+import { pageMain } from "@/app/ui";
+import { Skeleton } from "../../components";
 
 // S1-1 재료 고르기 → S1-2 구분·기한 정하기 (헤더는 단계마다 폼이 그린다)
 export default function NewItemPage() {
   return (
     <main className={pageMain}>
-      <Suspense fallback={<p className={`px-4 pt-6 ${helperText}`}>불러오는 중…</p>}>
+      <Suspense fallback={<div className="px-4 pt-6"><Skeleton kind="cards" /></div>}>
         <FormForAccount />
       </Suspense>
     </main>
@@ -23,7 +24,7 @@ async function FormForAccount() {
     return <NewItemForm mode="server" initialStorage={account.lastStorage} previous={previous} />;
   }
   return (
-    <Suspense fallback={<p className={`px-4 pt-6 ${helperText}`}>불러오는 중…</p>}>
+    <Suspense fallback={<div className="px-4 pt-6"><Skeleton kind="cards" /></div>}>
       <LocalNewItemForm />
     </Suspense>
   );

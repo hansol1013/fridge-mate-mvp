@@ -1,14 +1,14 @@
 import { Suspense } from "react";
 import { safeNextPath } from "@/lib/next-path";
-import { PageHeader } from "../components";
+import { PageHeader, Skeleton } from "../components";
 import { LoginForm } from "./login-form";
-import { helperText, pageMain } from "@/app/ui";
+import { pageMain } from "@/app/ui";
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <main className={pageMain}>
       <PageHeader title="로그인" back="/" />
-      <Suspense fallback={<p className={`px-4 ${helperText}`}>불러오는 중…</p>}>
+      <Suspense fallback={<div className="px-4"><Skeleton kind="form" /></div>}>
         <LinkErrorAware searchParams={searchParams} />
       </Suspense>
     </main>

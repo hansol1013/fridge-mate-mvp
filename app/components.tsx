@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { dDay } from "@/lib/dates";
+import { button } from "./ui";
 
 // Figma 디자인(02 Components)을 코드로 옮긴 공통 부품.
 // 값은 globals.css 토큰만 쓴다. 서버 화면·브라우저 화면 어디서나 쓸 수 있다.
@@ -188,5 +189,96 @@ export function ConfirmModal({
         <div className="flex flex-wrap gap-2">{children}</div>
       </div>
     </div>
+  );
+}
+
+/**
+ * 로딩 자리 (디자인 07 Skeleton, slices.md 공통 규칙 2026-12-19): "불러오는 중…" 글자 대신 쓴다.
+ * 바탕 surface-muted(gray-100), 라운드 8, 깜빡임 — 움직임 줄이기 설정이면 멈춘다.
+ *  - cards: 냉장고 재료 카드 2열 모양
+ *  - rows: 한 줄 목록 모양 (살 것·요리·우리 집 등)
+ *  - form: 제목 + 입력칸 모양 (로그인·첫 설정·고치기 등)
+ */
+export function Skeleton({ kind = "rows", count = 4 }: { kind?: "cards" | "rows" | "form"; count?: number }) {
+  const bar = "rounded-8 bg-background-gray-100 motion-safe:animate-pulse";
+  const items = Array.from({ length: count }, (_, i) => i);
+  return (
+    <div role="status" aria-label="불러오는 중" data-testid="skeleton" className="flex w-full flex-col gap-3">
+      {kind === "cards" && (
+        <>
+          <div className={`h-5 w-32 ${bar}`} />
+          <div className="grid grid-cols-2 gap-3">
+            {items.map((i) => (
+              <div key={i} className="flex flex-col gap-2 rounded-16 border border-border-gray-100 p-4">
+                <div className={`h-10 w-10 ${bar}`} />
+                <div className={`h-4 w-20 ${bar}`} />
+                <div className={`h-4 w-14 ${bar}`} />
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+      {kind === "rows" &&
+        items.map((i) => (
+          <div key={i} className="flex min-h-14 flex-col justify-center gap-2 py-2">
+            <div className={`h-4 w-2/5 ${bar}`} />
+            <div className={`h-3 w-3/5 ${bar}`} />
+          </div>
+        ))}
+      {kind === "form" && (
+        <>
+          <div className={`h-7 w-3/5 ${bar}`} />
+          <div className={`h-4 w-4/5 ${bar}`} />
+          {items.slice(0, Math.min(count, 3)).map((i) => (
+            <div key={i} className={`h-12 w-full ${bar}`} />
+          ))}
+        </>
+      )}
+      <span className="sr-only">불러오는 중</span>
+    </div>
+  );
+}
+
+/** 빈 화면 버튼 (디자인 07 Empty state: tonal md 1개) */
+function EmptyStateLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Link href={href} className={button("tonal", "md")}>
+      {children}
+    </Link>
+  );
+}
+
+/** 로그인 뒤에만 쓰는 화면의 로그인 안 함 상태 (모든 화면 같은 모양 · 버튼 tonal) */
+export function LoginNeeded({
+  testId,
+  face = "default",
+  title = "로그인하면 쓸 수 있어요",
+  description,
+}: {
+  testId?: string;
+  face?: MascotFace;
+  title?: string;
+  description: string;
+}) {
+  return (
+    <EmptyState
+      testId={testId}
+      face={face}
+      title={title}
+      description={description}
+      action={<EmptyStateLink href="/login">로그인</EmptyStateLink>}
+    />
+  );
+}
+
+/** 로그인했지만 가구가 없는 사람 (가구에서 나갔거나 내보내짐). 우리 집·알림 화면과 같은 문구 */
+export function NeedHousehold({ testId = "need-household" }: { testId?: string }) {
+  return (
+    <EmptyState
+      testId={testId}
+      face="default"
+      title="이름과 가구를 먼저 정해 주세요"
+      action={<EmptyStateLink href="/welcome">이름과 가구 정하기</EmptyStateLink>}
+    />
   );
 }

@@ -5,7 +5,8 @@ import { formatShort, todayKst } from "@/lib/dates";
 import { getAccount } from "@/lib/account";
 import { getLatestInvite, getMembers } from "@/lib/household";
 import { BottomTabBar } from "../bottom-tab-bar";
-import { EmptyState, Icon, PageBody, PageHeader, SectionHeader } from "../components";
+import { EmptyState, Icon, PageBody, PageHeader, LoginNeeded, SectionHeader, Skeleton } from "../components";
+import { LocalNotice } from "../local-notice";
 import { MemberList } from "./member-list";
 import { InviteBox } from "./invite-box";
 import { NotifySetting } from "./notify-setting";
@@ -19,7 +20,7 @@ export default function HouseholdPage() {
     <main className={pageMain}>
       <PageHeader title="우리 집" />
       <PageBody>
-        <Suspense fallback={<p className={helperText}>불러오는 중…</p>}>
+        <Suspense fallback={<Skeleton kind="rows" />}>
           <Household />
         </Suspense>
       </PageBody>
@@ -34,17 +35,14 @@ async function Household() {
   // ⑤ 로그인 안 함
   if (account.status === "guest") {
     return (
-      <EmptyState
-        testId="household-guest"
-        face="default"
-        title="로그인하면 함께 쓸 수 있어요"
-        description="가족을 초대하면 같은 냉장고를 같이 보고 함께 정해요"
-        action={
-          <Link href="/login" className={button("tonal", "md")}>
-            로그인
-          </Link>
-        }
-      />
+      <>
+        {/* 로그인 전 띠 "이 휴대폰에만 저장돼요" — 냉장고와 같은 띠 (slices.md 로그인 전과 후, 2026-12-20) */}
+        <LocalNotice />
+        <LoginNeeded
+          testId="household-guest"
+          description="가족을 초대하면 같은 냉장고를 같이 보고 함께 정해요"
+        />
+      </>
     );
   }
   if (account.status === "no-household") {
