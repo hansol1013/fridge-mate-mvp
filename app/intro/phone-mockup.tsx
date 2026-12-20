@@ -70,13 +70,13 @@ function usePlayer(steps: number[]) {
 function PhoneFrame({ fade, children }: { fade: boolean; children: React.ReactNode }) {
   return (
     <div
-      className={`relative mx-auto w-fit rounded-t-[48px] bg-gray-900 px-3 pt-3 shadow-level-2 ${
+      className={`relative mx-auto w-fit rounded-t-[48px] bg-gray-900 px-2 pt-2 shadow-level-2 ${
         fade ? "mask-b-from-84% mask-b-to-100%" : ""
       }`}
     >
       {/* 다이내믹 아일랜드 */}
-      <div className="absolute top-5 left-1/2 z-20 h-[26px] w-[96px] -translate-x-1/2 rounded-full bg-gray-900" />
-      <div className="relative overflow-hidden rounded-t-[36px] bg-background-gray-0">{children}</div>
+      <div className="absolute top-4 left-1/2 z-20 h-[26px] w-[96px] -translate-x-1/2 rounded-full bg-gray-900" />
+      <div className="relative overflow-hidden rounded-t-[40px] bg-background-gray-0">{children}</div>
     </div>
   );
 }
@@ -442,11 +442,12 @@ export function DoneMockup() {
 /* ---------- 첫 화면: 큰 휴대폰 + 큰 캐릭터 (움직이지 않음). 노트북 목업은 사용자 요청으로 뺌 (2026-12-20) ---------- */
 
 /** 아래까지 다 보이는 휴대폰 (우리집 냉장고: 재료 카드가 화면을 채운다) */
+/** 폰 테두리는 폭의 2.5% 이하로 얇게 (taste-skill 목업 기준, 2026-12-20) */
 function FullPhone() {
   return (
-    <div className="relative rounded-[44px] bg-gray-900 p-2.5 shadow-level-2">
-      <div className="absolute top-5 left-1/2 z-20 h-5 w-[72px] -translate-x-1/2 rounded-full bg-gray-900" />
-      <div className="overflow-hidden rounded-[34px] bg-background-gray-0">
+    <div className="relative rounded-[44px] bg-gray-900 p-1.5 shadow-level-2">
+      <div className="absolute top-4 left-1/2 z-20 h-5 w-[72px] -translate-x-1/2 rounded-full bg-gray-900" />
+      <div className="overflow-hidden rounded-[38px] bg-background-gray-0">
         <div className="relative flex flex-col" style={{ width: 375, height: 740, zoom: 0.6 }}>
           <div className="flex h-14 shrink-0 items-center px-8 text-label-l font-semibold text-font-gray-900">9:41</div>
           <Header title="우리집 냉장고" />
