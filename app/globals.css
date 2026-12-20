@@ -109,6 +109,10 @@
   --shadow-level-4: 4px 6px 40px 0 rgba(23, 23, 26, 0.08);
 
   /* 글자 스타일 (크기 / 행간). 굵기는 font-semibold(600)·font-medium(500)·font-normal(400) */
+  /* (보충, 2026-12-20 사용자) 랜딩 첫 화면 큰 제목에만 */
+  --text-hero: 56px;
+  --text-hero--line-height: 1.3;
+  --text-hero--letter-spacing: -0.02em;
   --text-heading-1: 44px;
   --text-heading-1--line-height: 1.46;
   --text-heading-2: 36px;
@@ -137,6 +141,16 @@
   --text-caption-1--line-height: 1.4;
   --text-caption-2: 11px;
   --text-caption-2--line-height: 1.4;
+
+  /* 랜딩(/intro) 첫 화면 떠 있는 카드 (2026-12-20) */
+  --animate-float: float 5s ease-in-out infinite;
+  /* 랜딩 첫 화면 SCROLL 마우스 휠: 아래로 내려가며 흐려진다 */
+  --animate-wheel: wheel 1.8s ease-in-out infinite;
+  @keyframes wheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(10px); opacity: 0; } 100% { transform: translateY(0); opacity: 0; } }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
 }
 
 body {
