@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { afterLoginPath } from "@/lib/after-login";
 import { safeNextPath } from "@/lib/next-path";
+import { isSocialProvider, loginErrorPath } from "@/lib/social-login";
 import { createClient } from "@/lib/supabase/server";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -47,6 +48,29 @@ export async function sendLoginLink(_prev: LoginState, formData: FormData): Prom
     };
   }
   return { status: "sent", email, next };
+}
+
+// 카카오·구글 로그인 화면으로 보낸다 (decisions.md D2). 마치면 /auth/callback 으로 돌아온다.
+export async function startSocialLogin(formData: FormData): Promise<void> {
+  const provider = formData.get("provider");
+  const next = safeNextPath(formData.get("next"));
+  if (!isSocialProvider(provider)) redirect(loginErrorPath("social", next));
+
+  const origin = (await headers()).get("origin");
+  const callback = new URL("/auth/callback", origin ?? "http://localhost:3000");
+  callback.searchParams.set("via", provider);
+  if (next) callback.searchParams.set("next", next);
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider,
+    options: { redirectTo: callback.toString() },
+  });
+  if (error || !data.url) {
+    console.error("startSocialLogin failed", { provider, code: error?.code, status: error?.status });
+    redirect(loginErrorPath("social", next));
+  }
+  redirect(data.url);
 }
 
 export type CodeState = { error?: string };

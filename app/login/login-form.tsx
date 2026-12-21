@@ -4,8 +4,27 @@ import { useActionState } from "react";
 import { type CodeState, type LoginState, sendLoginLink, verifyLoginCode } from "../auth-actions";
 import { BottomCta, IntroBlock } from "@/app/components";
 import { button, errorText, fieldLabel, input, notice } from "@/app/ui";
+import type { LoginError, SocialProvider } from "@/lib/social-login";
+import { SocialLogin } from "./social-login";
 
-export function LoginForm({ linkError, next }: { linkError: boolean; next: string | null }) {
+const ERROR_TEXT: Record<LoginError, string> = {
+  link: "링크가 만료되었거나 잘못됐어요. 이메일을 다시 넣어 새 링크를 받아 주세요.",
+  cancel: "로그인을 취소했어요. 다시 하거나 이메일로 로그인해 주세요.",
+  email: "이메일 정보를 받지 못했어요. 이메일 제공에 동의하거나 아래에서 이메일로 로그인해 주세요.",
+  social: "로그인하지 못했어요. 다시 하거나 이메일로 로그인해 주세요.",
+};
+
+export function LoginForm({
+  error,
+  next,
+  providers,
+  googleExternalUrl,
+}: {
+  error: LoginError | null;
+  next: string | null;
+  providers: SocialProvider[]; // Supabase 에서 켜 둔 것만. 비어 있으면 이메일만 보인다
+  googleExternalUrl: string | null;
+}) {
   const [state, action, pending] = useActionState<LoginState, FormData>(sendLoginLink, {
     status: "idle",
   });
@@ -15,23 +34,42 @@ export function LoginForm({ linkError, next }: { linkError: boolean; next: strin
     return <SentStep email={state.email} next={state.next} />;
   }
 
+  const social = providers.length > 0;
   return (
-    <form action={action} noValidate className="flex flex-1 flex-col">
-      <div className="flex flex-col gap-6 px-4 pt-4 pb-8">
+    <div className="flex flex-1 flex-col">
+      <div className="flex flex-col gap-6 px-4 pt-4">
       {/* Figma S5-2 로그인 · 기본: 캐릭터 + 제목 */}
-      <IntroBlock title="이메일로 로그인해요">메일로 로그인 링크를 보내 드려요. 비밀번호는 없어요.</IntroBlock>
-      {next && <input type="hidden" name="next" value={next} />}
+      {social ? (
+        <IntroBlock title="로그인해요">비밀번호 없이 바로 로그인할 수 있어요.</IntroBlock>
+      ) : (
+        <IntroBlock title="이메일로 로그인해요">메일로 로그인 링크를 보내 드려요. 비밀번호는 없어요.</IntroBlock>
+      )}
       {next && (
         <p className={notice("info")}>
           로그인하면 초대받은 가구로 돌아가요.
         </p>
       )}
-      {/* ④ 링크가 만료되었거나 잘못됨 */}
-      {linkError && state.status === "idle" && (
-        <p data-testid="link-error" className={notice("error")}>
-          링크가 만료되었거나 잘못됐어요. 이메일을 다시 넣어 새 링크를 받아 주세요.
+      {/* ④ 링크가 만료되었거나 잘못됨 · ⑤ 카카오·구글에서 취소·실패 */}
+      {error && state.status === "idle" && (
+        <p data-testid={error === "link" ? "link-error" : "social-error"} className={notice("error")}>
+          {ERROR_TEXT[error]}
         </p>
       )}
+      {social && (
+        <>
+          <SocialLogin providers={providers} next={next} googleExternalUrl={googleExternalUrl} />
+          <div className="flex items-center gap-3 text-body-2 text-font-gray-700">
+            <span className="h-px flex-1 bg-border-gray-200" />
+            또는 이메일로
+            <span className="h-px flex-1 bg-border-gray-200" />
+          </div>
+        </>
+      )}
+      </div>
+      {/* 이메일은 따로 된 폼: 입력칸에서 Enter 를 눌러도 카카오 버튼이 눌리지 않게 */}
+      <form action={action} noValidate className="flex flex-1 flex-col">
+      {next && <input type="hidden" name="next" value={next} />}
+      <div className="flex flex-col px-4 pt-6 pb-8">
       <label className="flex flex-col gap-1">
         <span className={fieldLabel}>이메일</span>
         <input
@@ -54,7 +92,8 @@ export function LoginForm({ linkError, next }: { linkError: boolean; next: strin
           {pending ? "보내는 중…" : "로그인 링크 받기"}
         </button>
       </BottomCta>
-    </form>
+      </form>
+    </div>
   );
 }
 

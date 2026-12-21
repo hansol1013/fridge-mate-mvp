@@ -284,3 +284,9 @@
 - S2 기본을 복제. 입구: 헤더 오른쪽 Text link "고르기"(검색 아이콘 옆). 고르는 중: 헤더 "재료 고르기" + Text link "취소", Review banner 숨김, 하단 탭 대신 Bottom CTA(Button danger "2개 지우기"), 고른 카드 테두리 color/primary 2
 - 지우기 확인: overlay + Confirm modal "재료 2개를 지울까요?" / "고른 재료를 냉장고에서 지워요. 지우면 되돌릴 수 없어요." [가정]
 - Review banner 15:204 색 변경(사용자: 눈에 덜 띄게): 바탕 color/surface-subtle(눌림 surface-muted), 제목 color/text/primary, 설명 color/text/secondary, 아이콘 color/icon/default
+
+## 2026-12-22 · S5-2 로그인에 카카오·구글 버튼 (사용자)
+
+- S5-2 기본 40:1228: 제목 "로그인해요", 설명 "비밀번호 없이 바로 로그인할 수 있어요."로 바꾸고 [카카오 로그인] · [Google로 로그인] · "또는 이메일로" 구분선을 이메일 칸 위에 넣음
+- 버튼 색은 각 회사 규칙이라 변수에 묶지 않음 (07 디자인 규칙 "카카오·구글 로그인 버튼")
+- 시안을 그리지 않은 상태: 취소·실패 안내, 카카오톡 안에서 열렸을 때의 구글 안내 (코드에는 있음)
