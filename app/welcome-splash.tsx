@@ -4,12 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { Mascot } from "./components";
+import { MayIntro, hasSeenMayIntro } from "./may-intro";
 import { button, textLink } from "./ui";
 
 // S5-1 환영 (Figma 40:1199)
 // - 앱을 열 때마다 한 번 보여 준다. 앱 안에서 냉장고 탭으로 돌아올 때는 보이지 않는다.
 // - 로그인 안 함: [로그인 없이 시작] + "이미 쓰고 있나요? 로그인"
 //   ([로그인 없이 시작]은 늘 재료 고르기로 — slices.md S5, Figma 05 Flow 2026-12-19)
+//   처음 누른 사람은 그 사이에 메이 소개를 한 번 본다 (may-intro.tsx, 2026-12-22)
 // - 로그인 함: 버튼 없이 1.5초 뒤(또는 화면을 누르면) 냉장고로
 //
 // 깜빡임 막기: layout.tsx 의 짧은 스크립트가 "이번에 이미 봤음"이면 <html data-splash-seen> 를 붙이고,
@@ -49,6 +51,7 @@ export function WelcomeSplash({ loggedIn, pending = false }: { loggedIn: boolean
   const router = useRouter();
   const seenBefore = useSyncExternalStore(noSubscribe, readSeen, () => false);
   const [closed, setClosed] = useState(false);
+  const [intro, setIntro] = useState(false);
   const open = !seenBefore && !closed;
 
   const close = useCallback(() => {
@@ -66,12 +69,27 @@ export function WelcomeSplash({ loggedIn, pending = false }: { loggedIn: boolean
   }, [open, loggedIn, close, pending]);
 
   // 남긴 재료가 있어도 늘 재료 고르기로 간다 (slices.md S5, 2026-12-19 사용자)
-  function start() {
+  function goPick() {
     markSeen();
     router.push("/items/new");
   }
 
+  function start() {
+    if (hasSeenMayIntro()) goPick();
+    else setIntro(true);
+  }
+
   if (!open) return null;
+
+  if (intro) {
+    return (
+      <div data-splash className="fixed inset-0 z-40 flex justify-center bg-background-gray-0 md:bg-background-gray-100">
+        <div className="flex w-full max-w-md flex-col bg-background-gray-0 md:shadow-level-2">
+          <MayIntro onDone={goPick} />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
