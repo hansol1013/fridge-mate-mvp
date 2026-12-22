@@ -84,7 +84,7 @@ export function AccountView({
           {/* 마지막 한 명은 나갈 수 없다 (D19, Figma S21-2 혼자 50:2301) */}
           {alone && (
             <p data-testid="last-member" className="text-caption-1 text-font-gray-700">
-              마지막 구성원은 나갈 수 없어요. 그만 쓰려면 회원 탈퇴를 해 주세요
+              마지막 구성원은 나갈 수 없어요. 다른 가구로 옮기려면 받은 초대 링크를 열고, 그만 쓰려면 회원 탈퇴를 해 주세요
             </p>
           )}
           <button type="submit" formAction={signOut} formNoValidate className={row}>

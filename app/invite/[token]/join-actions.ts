@@ -33,3 +33,25 @@ export async function joinHousehold(token: string, _prev: JoinState, formData: F
   refresh();
   redirect("/");
 }
+
+// 혼자 쓰던 가구에서 초대받은 가구로 옮기기 (DB 함수 move_to_household 로 한 번에). 실패하면 이유를 돌려준다
+export async function moveHousehold(token: string, keepItems: boolean): Promise<string> {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  if (!data?.claims?.sub) redirect(`/login?next=/invite/${encodeURIComponent(token)}`);
+
+  const { error } = await supabase.rpc("move_to_household", {
+    p_token: token,
+    p_keep_items: keepItems === true,
+  });
+  if (error) {
+    console.error("moveHousehold failed", { code: error.code, message: error.message });
+    if (error.message.includes("invalid_invite")) return "링크가 만료됐거나 없는 링크예요.";
+    if (error.message.includes("not_alone")) {
+      return "함께 쓰는 사람이 있어 옮길 수 없어요. 내 정보·계정에서 먼저 가구에서 나가 주세요.";
+    }
+    return "옮기지 못했어요. 잠시 뒤 다시 해 주세요.";
+  }
+  refresh();
+  redirect("/");
+}
