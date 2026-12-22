@@ -15,7 +15,8 @@ import { button, textLink } from "./ui";
 // - 로그인 함: 버튼 없이 1.5초 뒤(또는 화면을 누르면) 냉장고로
 //
 // 깜빡임 막기: layout.tsx 의 짧은 스크립트가 "이번에 이미 봤음"이면 <html data-splash-seen> 를 붙이고,
-// globals.css 가 그때 이 화면을 숨긴다.
+// globals.css 가 그때 이 화면을 숨긴다. 메이 소개부터 볼 사람이면 <html data-may-first> 를 붙이고,
+// 기다리는 동안(data-splash-wait) 로고 대신 불 꺼진 화면을 보여 준다 (로고가 번쩍 보였다가 소개로 바뀌지 않게).
 
 const SEEN_KEY = "fridge-mate:splash-seen";
 const AUTO_CLOSE_MS = 1500;
@@ -91,7 +92,10 @@ export function WelcomeSplash({ loggedIn, pending = false }: { loggedIn: boolean
       className="fixed inset-0 z-40 flex justify-center bg-background-gray-0 md:bg-background-gray-100"
       onClick={loggedIn && !pending ? close : undefined}
     >
-      <div className="flex w-full max-w-md flex-col bg-background-gray-0 md:shadow-level-2">
+      <div
+        data-splash-wait={pending || (!loggedIn && introSeen === null) ? "" : undefined}
+        className="flex w-full max-w-md flex-col bg-background-gray-0 md:shadow-level-2"
+      >
         <div className="flex flex-1 flex-col items-center justify-center gap-6 px-4 pt-2 pb-8">
           <h1>
             <Logo />

@@ -44,6 +44,7 @@ async function Household() {
           description="가족을 초대하면 같은 냉장고를 같이 보고 함께 정해요"
         />
         <ReplayMayIntro />
+        <PrivacyLink />
       </>
     );
   }
@@ -111,7 +112,18 @@ async function Household() {
           <Icon name="chevron_right" className="text-icon-gray-600" />
         </Link>
         <ReplayMayIntro />
+        <PrivacyLink />
       </section>
     </div>
+  );
+}
+
+// 개인정보 처리방침 (S21-3). 로그인 전과 후 모두 보인다 (2026-12-22 사용자)
+function PrivacyLink() {
+  return (
+    <Link href="/privacy" data-testid="privacy-link" className={`${listRow} text-body-1 text-font-gray-900`}>
+      개인정보 처리방침
+      <Icon name="chevron_right" className="text-icon-gray-600" />
+    </Link>
   );
 }

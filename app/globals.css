@@ -204,3 +204,17 @@ body {
 html[data-splash-seen] [data-splash] {
   display: none;
 }
+
+/* 메이 소개부터 볼 사람: 로그인 확인을 기다리는 동안 로고 대신 소개의 첫 화면(불 꺼진 색)을 둔다.
+   움직임 줄이기면 소개가 켜진 화면부터라 흰 화면으로 둔다 */
+html[data-may-first] [data-splash-wait] {
+  background-color: var(--color-gray-900);
+}
+html[data-may-first] [data-splash-wait] > * {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-may-first] [data-splash-wait] {
+    background-color: var(--color-background-gray-0);
+  }
+}

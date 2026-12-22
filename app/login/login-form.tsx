@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { type CodeState, type LoginState, sendLoginLink, verifyLoginCode } from "../auth-actions";
 import { BottomCta, PageIntro } from "@/app/components";
-import { button, errorText, fieldLabel, input, notice } from "@/app/ui";
+import { button, errorText, fieldLabel, helperText, input, notice, textLink } from "@/app/ui";
 import type { LoginError, SocialProvider } from "@/lib/social-login";
 import { SocialLogin } from "./social-login";
 
@@ -86,6 +87,13 @@ export function LoginForm({
           <span className={errorText}>{state.message}</span>
         )}
       </label>
+      {/* 어린이 가입 안 받기 + 처리방침 (2026-12-22 사용자) */}
+      <p className={`pt-4 ${helperText}`}>
+        만 14세 이상만 가입할 수 있어요.{" "}
+        <Link href="/privacy" data-testid="privacy-link" className={textLink}>
+          개인정보 처리방침
+        </Link>
+      </p>
       </div>
       <BottomCta>
         <button type="submit" disabled={pending} className={button("primary", "md", "w-full")}>

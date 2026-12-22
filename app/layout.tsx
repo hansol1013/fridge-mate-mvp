@@ -23,11 +23,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <link rel="stylesheet" href={PRETENDARD_CSS} precedence="default" />
         <link rel="stylesheet" href={ICON_CSS} precedence="default" />
-        {/* S5-1 환영: 이번에 이미 봤으면 그리기 전에 숨김 표시 (welcome-splash.tsx) */}
+        {/* S5-1 환영: 그리기 전에 두 가지를 표시한다 (welcome-splash.tsx)
+            splash-seen: 이번에 이미 봤으면 숨김
+            may-first: 메이 소개부터 볼 사람(소개를 안 봤고 로그인 쿠키도 없음)이면 로고 대신 불 꺼진 화면으로 기다림 */}
         <script
           dangerouslySetInnerHTML={{
             __html:
-              'try{if(sessionStorage.getItem("fridge-mate:splash-seen"))document.documentElement.dataset.splashSeen="1"}catch(e){}',
+              'try{var d=document.documentElement.dataset;if(sessionStorage.getItem("fridge-mate:splash-seen"))d.splashSeen="1";if(localStorage.getItem("fridge-mate:may-intro-seen")!=="1"&&!/(^|; )sb-[^=]*-auth-token([.]\\d+)?=/.test(document.cookie))d.mayFirst="1"}catch(e){}',
           }}
         />
       </head>
