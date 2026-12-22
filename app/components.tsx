@@ -32,11 +32,11 @@ export function Icon({
   );
 }
 
-/** 캐릭터 표정 (Figma Logo/Mascot 58:70) */
+/** 캐릭터 메이의 표정 (Figma Logo/Mascot 58:70) */
 export type MascotFace = "default" | "fresh" | "recommend" | "soon";
 
 export function Mascot({ face = "default", size = 96 }: { face?: MascotFace; size?: 64 | 96 | 120 | 136 }) {
-  return <Image src={`/mascot/${face}.svg`} alt="" width={size} height={size} unoptimized priority />;
+  return <Image src={`/may/${face}.webp`} alt="" width={size} height={size} unoptimized priority />;
 }
 
 /** 헤더 64. 큰 제목형(뒤로 없음) / 뒤로형 / 닫기형 */

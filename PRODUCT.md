@@ -48,7 +48,7 @@ web
 ## Brand Commitments
 
 - 이름: **냉장고 메이트** (FRIDGE MATE).
-- 캐릭터: 파란 냉장고 모양 캐릭터, 표정 4종(기본·신선해요·추천해요·유통기한 임박). 파일 `public/mascot/`, 규칙 docs/07_design-rules.md "로고".
+- 캐릭터: 메이(냉장고 불빛 요정, 3D). 재료를 안고 있고 표정 4종(기본·신선해요·추천해요·유통기한 임박). 파일 `public/may/`, 규칙 docs/07_design-rules.md "로고".
 - 말투: 해요체 ("남겼어요", "곧 기한이 끝나는 재료가 3개 있어요"). 명령보다 제안. "~해 주세요"는 오류 해결 때만.
 - 시각 규칙의 원본은 docs/07_design-rules.md와 docs/08_design-tokens.json이다.
 
@@ -57,7 +57,7 @@ web
 - 실제 조사: 설문 13명(docs/02_interview.md), 인터뷰 1가구(docs/03_domain-story.md), 시장조사(docs/01_market.md).
 - **홍보 화면(랜딩 등)에는 설문 숫자·인터뷰 사례를 근거로 쓰지 않는다** (사용자, 2026-12-20).
 - 실제 사용자 후기, 사용자 수, 수상, 언론 보도는 **없다.** 지어내지 않는다.
-- 재료 아이콘 이미지 `public/ingredients/`, 캐릭터 `public/mascot/`, 앱 아이콘 `public/icon-192.png`·`icon-512.png`.
+- 재료 아이콘 이미지 `public/ingredients/`, 캐릭터 `public/may/`, 앱 아이콘 `public/icon-192.png`·`icon-512.png`.
 
 ## Product Principles
 

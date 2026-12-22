@@ -14,7 +14,7 @@ export default async function Image() {
   const [bold, regular, mascot] = await Promise.all([
     fetch(`${FONT_BASE}/Pretendard-Bold.otf`).then((r) => r.arrayBuffer()),
     fetch(`${FONT_BASE}/Pretendard-Regular.otf`).then((r) => r.arrayBuffer()),
-    readFile(join(process.cwd(), "public/mascot/default.svg"), "base64"),
+    readFile(join(process.cwd(), "public/may/default.png"), "base64"),
   ]);
 
   return new ImageResponse(
@@ -25,14 +25,14 @@ export default async function Image() {
           height: "100%",
           display: "flex",
           alignItems: "center",
-          gap: 64,
-          padding: "0 96px",
+          gap: 40,
+          padding: "0 72px",
           background: "#f7f7fb", // background-gray-50 · 글자 font-gray-900 #17171a · font-gray-700 #47474a
           fontFamily: "Pretendard",
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`data:image/svg+xml;base64,${mascot}`} width={240} height={240} alt="" />
+        <img src={`data:image/png;base64,${mascot}`} width={320} height={320} alt="" />
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           <div style={{ fontSize: 32, color: "#47474a", fontWeight: 400 }}>함께 사는 가족을 위한 냉장고 메모</div>
           <div style={{ fontSize: 88, color: "#17171a", fontWeight: 700 }}>냉장고 메이트</div>

@@ -116,6 +116,7 @@
   - 코드 이름 대응: radius-4 → xs, radius-8 → sm, radius-12 → md, radius-16 → lg, radius-20 → xl, radius-24 → 2xl
 - 투명도 **(보충)**: opacity.disabled 0.4 — 비활성 버튼·타일 (현행 ui.ts의 disabled:opacity-40과 같음)
 - 움직임 **(보충)**: duration.fast 120ms(누름·칩 선택) · duration.base 200ms(행 사라짐·탭 전환) · duration.sheet 280ms(바텀시트·남기기 화면 올라옴) · toast 4000ms. 움직임 줄이기 설정이면 바로 바뀌게
+- S5-1 메이 소개 움직임 (2026-12-22 사용자, 시간 값은 [가정]): 빛이 커지며 메이가 나타남 2000ms · 장면 넘김 300ms(옆에서 밀려 들어옴) · 재료 카드 흐름 24초에 한 바퀴. 움직임 줄이기 설정이면 빛 효과와 카드 흐름 없음
 - 그림자 (디자인 시스템 shadow-level-1~4, 흐림 8 · 24 · 32 · 40)
 
 | 단계 | 값 | 쓰는 곳 |
@@ -146,6 +147,7 @@ PRD: 휴대폰 360~430px, iPhone Safari · Android Chrome. Figma 프레임 390px
 - 아이콘만 있는 버튼은 접근 이름(aria-label)을 단다. 뜻이 중요한 곳은 아이콘 옆에 글자를 함께 쓴다(하단 탭).
 
 ### 로고 (2026-12-15 추가, 사용자: 캐릭터형 시안)
+- **캐릭터를 메이로 바꿈 (2026-12-22 사용자):** 냉장고 불빛 요정, 3D 그림(`public/may/`). 네 표정은 몸 모양이 같고 표정과 안은 재료만 다르다: 기본 = 당근 · 신선해요 = 청경채 · 추천해요 = 달걀 · 유통기한 임박 = 우유. 아래 쓰는 곳·크기·간격은 그대로이고, 예전 벡터 캐릭터의 안쪽 색 설명은 더 쓰지 않는다
 - 출처: 사용자 로고 시안 캔버스 "냉장고 메이트 로고" › 캐릭터형 시안. Figma 04 Graphic의 컴포넌트 Logo/Mascot 57:4 (캐릭터 120×120 벡터) · Logo/Vertical 57:22 (캐릭터 136 + 글자 "냉장고 메이트" Jua 48 + "FRIDGE MATE" Fredoka SemiBold 12, 간격 space/1)
 - 로고는 그림 자산이라 안쪽 색(primary-700 #2c72ff · gray-900 #17171a · 흰색 · 노랑 #ffc631, 옆 홈 마스크용 검정 #000000은 화면에 보이지 않음)과 글꼴(Jua·Fredoka)은 로고에서만 쓴다. 화면 글자·색은 계속 위 토큰만
 - 글자색: 냉장고 메이트 color/text/primary · FRIDGE MATE color/text/secondary
