@@ -5,7 +5,12 @@
 export type Flash = {
   text: string;
   /** 되돌리기: 방금 남긴 재료 (로그인 전은 local_id, 로그인 뒤는 서버 id) */
-  undo?: { kind: "local" | "server"; ids: string[] };
+  undo?:
+    | { kind: "local" | "server"; ids: string[] }
+    /** 산 재료 남기기 (S19): 새 재료를 지우고 살 것을 다시 연다 */
+    | { kind: "bought"; ids: string[]; shoppingIds: string[] }
+    /** 검색에서 살 것에 담기 (S18) */
+    | { kind: "search"; id: string };
 };
 
 const KEY = "fridge-mate:flash";

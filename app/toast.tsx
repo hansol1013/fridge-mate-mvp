@@ -1,10 +1,10 @@
 "use client";
 
-import { use, useCallback, useEffect, useState } from "react";
-import { browser } from "react-dom";
+import { useCallback, useEffect, useState } from "react";
 import { type Flash, clearFlash, peekFlash } from "@/lib/flash";
 import { removeItems } from "@/lib/local-items";
 import { undoCreateItems } from "./item-actions";
+import { undoBuyShoppingItems, undoSearchShopping } from "./shopping/shopping-actions";
 
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700";
@@ -18,11 +18,14 @@ export function Toast({
   actionLabel = "되돌리기",
   onAction,
   onClose,
+  aboveCta = false,
 }: {
   text: string;
   actionLabel?: string;
   onAction?: () => void;
   onClose: () => void;
+  /** 하단 탭 위에 고정 버튼(72)이 또 있는 화면(S19)에서는 버튼을 가리지 않게 그 위에 띄운다 */
+  aboveCta?: boolean;
 }) {
   useEffect(() => {
     const timer = setTimeout(onClose, 4000);
@@ -33,7 +36,11 @@ export function Toast({
     <div
       role="status"
       data-testid="toast"
-      className="fixed inset-x-0 bottom-[calc(var(--spacing-tab-bar)+env(safe-area-inset-bottom)+12px)] z-30 mx-auto flex w-[calc(100%-32px)] max-w-[398px] items-center justify-between gap-3 rounded-8 bg-gray-900 px-4 py-3 text-body-2 text-font-w-gray-0 shadow-level-2"
+      className={`fixed inset-x-0 ${
+        aboveCta
+          ? "bottom-[calc(var(--spacing-tab-bar)+72px+env(safe-area-inset-bottom)+12px)]"
+          : "bottom-[calc(var(--spacing-tab-bar)+env(safe-area-inset-bottom)+12px)]"
+      } z-30 mx-auto flex w-[calc(100%-32px)] max-w-[398px] items-center justify-between gap-3 rounded-8 bg-gray-900 px-4 py-3 text-body-2 text-font-w-gray-0 shadow-level-2`}
     >
       <span>{text}</span>
       {onAction && (
@@ -64,25 +71,35 @@ export function useToast<T extends object>() {
   return [toast, setToast] as const;
 }
 
-/** 앞 화면이 남긴 토스트를 한 번 보여 준다 (S1-2 저장 → S2) */
-export function FlashToast() {
-  use(browser("토스트 내용은 이 탭의 sessionStorage 에 있다."));
-  const [flash, setFlash] = useState<Flash | null>(() => peekFlash());
+/**
+ * 앞 화면이 남긴 토스트를 한 번 보여 준다 (S1-2 저장 → S2·S19, S18 담기 → S19).
+ * 전에 연 화면은 숨겨 두었다가 다시 보여 주므로(cacheComponents), 처음 그릴 때가 아니라 보일 때마다 실행되는 effect 에서 읽는다.
+ */
+export function FlashToast({ aboveCta }: { aboveCta?: boolean }) {
+  const [flash, setFlash] = useToast<Flash>();
 
   useEffect(() => {
+    const next = peekFlash();
+    if (!next) return;
     clearFlash();
-  }, []);
+    setFlash(next);
+  }, [setFlash]);
+  const close = useCallback(() => setFlash(null), [setFlash]);
 
   if (!flash) return null;
   const undo = flash.undo;
   return (
     <Toast
+      key={flash.id}
       text={flash.text}
-      onClose={() => setFlash(null)}
+      aboveCta={aboveCta}
+      onClose={close}
       onAction={
         undo
           ? () => {
-              if (undo.kind === "local") removeItems(undo.ids);
+              if (undo.kind === "bought") void undoBuyShoppingItems(undo.ids, undo.shoppingIds);
+              else if (undo.kind === "search") void undoSearchShopping(undo.id);
+              else if (undo.kind === "local") removeItems(undo.ids);
               else void undoCreateItems(undo.ids);
             }
           : undefined

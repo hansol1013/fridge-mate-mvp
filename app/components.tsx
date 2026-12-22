@@ -75,6 +75,19 @@ export function PageHeader({
   );
 }
 
+/** 헤더 오른쪽 검색 아이콘 (S2·S19 → S18). 살 것에서 가면 담은 뒤 살 것으로 돌아온다 */
+export function SearchLink({ from }: { from?: "shopping" }) {
+  return (
+    <Link
+      href={from ? `/search?from=${from}` : "/search"}
+      aria-label="검색"
+      className={`-mr-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-8 text-icon-gray-900 ${focusRing}`}
+    >
+      <Icon name="search" />
+    </Link>
+  );
+}
+
 /** 빈 화면 (Figma Empty state 72:442). face 가 없으면 그림 없음 변형 */
 export function EmptyState({
   face,

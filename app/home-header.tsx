@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { getSelectMode, getServerSelectMode, setSelecting, subscribeSelectMode } from "@/lib/select-mode";
-import { PageHeader } from "./components";
+import { PageHeader, SearchLink } from "./components";
 
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700";
@@ -14,16 +14,24 @@ const focusRing =
 export function HomeHeader({ title }: { title: string }) {
   const mode = useSyncExternalStore(subscribeSelectMode, getSelectMode, getServerSelectMode);
 
-  const right = mode.available ? (
+  const toggle = mode.available ? (
     <button
       type="button"
       data-testid="select-toggle"
       onClick={() => setSelecting(!mode.on)}
-      className={`-mr-2 flex h-11 items-center px-2 text-label-l font-semibold text-primary-800 ${focusRing}`}
+      className={`${mode.on ? "-mr-2" : ""} flex h-11 shrink-0 items-center px-2 text-label-l font-semibold text-primary-800 ${focusRing}`}
     >
       {mode.on ? "취소" : "여러 개 지우기"}
     </button>
   ) : undefined;
+
+  // 검색 아이콘(S18)은 고르는 중에는 숨긴다
+  const right = (
+    <>
+      {toggle}
+      {!mode.on && <SearchLink />}
+    </>
+  );
 
   return <PageHeader title={mode.on ? "지울 재료 고르기" : title} right={right} />;
 }

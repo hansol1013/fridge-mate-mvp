@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { use, useMemo, useState } from "react";
+import { use, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { browser } from "react-dom";
 import { formatDot, todayKst } from "@/lib/dates";
 import { type Expiry, resolveExpiry } from "@/lib/expiry";
@@ -10,6 +10,7 @@ import { setFlash } from "@/lib/flash";
 import { type GridIngredient, gridIngredients, matchesQuery, recentIngredients } from "@/lib/ingredients";
 import { STORAGES, type Storage, addItems, readItems, readLastStorage } from "@/lib/local-items";
 import { createItems } from "../../item-actions";
+import { buyShoppingItems } from "../../shopping/shopping-actions";
 import { BottomCta, Icon } from "@/app/components";
 import { button, chip, errorText, fieldLabel, input, notice } from "@/app/ui";
 
@@ -30,7 +31,9 @@ const EXPIRY_PICKS = [
   { key: "1w", label: "+7일" },
 ] as const;
 
-type Picked = { name: string; storage?: Storage; expiry?: Expiry };
+// id: 살 것에서 온 재료(S19)의 살 것 id. 같은 이름이 둘일 수 있어 이름 대신 쓴다
+type Picked = { name: string; storage?: Storage; expiry?: Expiry; id?: string };
+const keyOf = (p: Picked) => p.id ?? p.name;
 
 // 로그인 전: 이 휴대폰에 저장한다. 전에 남긴 이름과 마지막 구분은 브라우저 저장소에서 읽는다.
 export function LocalNewItemForm() {
@@ -54,6 +57,10 @@ export function NewItemForm({
 }) {
   const [step, setStep] = useState<"pick" | "set">("pick");
   const [picked, setPicked] = useState<Picked[]>([]);
+  const reset = useCallback(() => {
+    setStep("pick");
+    setPicked([]);
+  }, []);
 
   if (step === "set" && picked.length > 0) {
     return (
@@ -63,6 +70,7 @@ export function NewItemForm({
         setPicked={setPicked}
         initialStorage={initialStorage}
         onBack={() => setStep("pick")}
+        onSaved={reset}
       />
     );
   }
@@ -72,6 +80,29 @@ export function NewItemForm({
       picked={picked}
       setPicked={setPicked}
       onNext={() => setStep("set")}
+    />
+  );
+}
+
+// 살 것에서 산 재료를 고르고 온 경우 (S19): 이름·구분이 채워진 S1-2 부터. 저장하면 살 것으로 돌아간다
+export function BoughtForm({ items }: { items: { id: string; name: string; storage: Storage }[] }) {
+  const router = useRouter();
+  const [picked, setPicked] = useState<Picked[]>(items);
+  // 저장한 뒤 되돌려서 같은 재료로 다시 오면 처음 상태로 연다
+  const [round, setRound] = useState(0);
+  const reset = useCallback(() => {
+    setPicked(items);
+    setRound((n) => n + 1);
+  }, [items]);
+  return (
+    <SetStep
+      key={round}
+      mode="bought"
+      picked={picked}
+      setPicked={setPicked}
+      initialStorage={null}
+      onBack={() => router.push("/shopping")}
+      onSaved={reset}
     />
   );
 }
@@ -297,7 +328,7 @@ function ExpiryButtons({
   );
 }
 
-function StorageButtons({ value, onChange }: { value: Storage; onChange: (next: Storage) => void }) {
+function StorageButtons({ value, onChange }: { value: Storage | null; onChange: (next: Storage) => void }) {
   return (
     <div className="flex flex-wrap gap-2">
       {STORAGES.map((s) => (
@@ -317,33 +348,58 @@ function SetStep({
   setPicked,
   initialStorage,
   onBack,
+  onSaved,
 }: {
-  mode: "local" | "server";
+  mode: "local" | "server" | "bought";
   picked: Picked[];
   setPicked: (next: Picked[]) => void;
-  initialStorage: Storage;
+  // null: 재료마다 구분이 이미 있다 (살 것에서 옴)
+  initialStorage: Storage | null;
   onBack: () => void;
+  /** 저장하고 이 화면을 떠난 뒤 부른다: 고른 것과 "저장 중"을 비운다 */
+  onSaved: () => void;
 }) {
   const router = useRouter();
   const [today] = useState(() => todayKst());
   // [가정] 처음에는 마지막 구분 + "+7일"이 골라져 있다 (Figma S1-2 기본)
-  const [bulkStorage, setBulkStorage] = useState<Storage>(initialStorage);
+  const [bulkStorage, setBulkStorage] = useState<Storage | null>(initialStorage);
   const [bulkExpiry, setBulkExpiry] = useState<Expiry | null>({ kind: "quick", key: "1w" });
   const [editing, setEditing] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
+  // 가족이 먼저 사거나 뺀 재료가 섞여 있어 저장하지 않았다 (S19)
+  const [gone, setGone] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // 떠난 화면은 지워지지 않고 숨어 있다가 다시 나온다(cacheComponents). 저장한 뒤 비우지 않으면
+  // 다음에 [+]를 눌렀을 때 앞의 재료가 "저장 중…"으로 멈춰 보인다. 숨을 때 effect 정리가 실행된다.
+  const saved = useRef(false);
+  useEffect(
+    () => () => {
+      if (!saved.current) return;
+      saved.current = false;
+      onSaved();
+    },
+    [onSaved],
+  );
+
   const rows = picked.map((p) => ({
+    key: keyOf(p),
     name: p.name,
-    storage: p.storage ?? bulkStorage,
+    storage: p.storage ?? bulkStorage ?? "기타",
     expiry: p.expiry ?? bulkExpiry,
   }));
 
-  const update = (name: string, change: Partial<Picked>) =>
-    setPicked(picked.map((p) => (p.name === name ? { ...p, ...change } : p)));
-  const remove = (name: string) => {
-    const next = picked.filter((p) => p.name !== name);
+  // 살 것에서 온 재료는 구분이 채워져 있으니, 한 번에 정하면 모두 그 구분으로 바꾼다
+  function pickBulkStorage(next: Storage) {
+    setBulkStorage(next);
+    if (mode === "bought") setPicked(picked.map((p) => ({ ...p, storage: next })));
+  }
+
+  const update = (key: string, change: Partial<Picked>) =>
+    setPicked(picked.map((p) => (keyOf(p) === key ? { ...p, ...change } : p)));
+  const remove = (key: string) => {
+    const next = picked.filter((p) => keyOf(p) !== key);
     setPicked(next);
     if (next.length === 0) onBack();
   };
@@ -360,15 +416,16 @@ function SetStep({
       return;
     }
     setError(null);
-    const ready = rows as { name: string; storage: Storage; expiry: Expiry }[];
+    const ready = rows as { key: string; name: string; storage: Storage; expiry: Expiry }[];
     const text = `${ready.length}개 남겼어요`;
 
     if (mode === "local") {
       const added = addItems(
         ready.map((r) => ({ name: r.name, storage: r.storage, expires_on: resolveExpiry(r.expiry, today) })),
-        bulkStorage,
+        bulkStorage ?? "냉장",
       );
       setFlash({ text, undo: { kind: "local", ids: added.map((a) => a.local_id) } });
+      saved.current = true;
       router.push("/");
       return;
     }
@@ -376,9 +433,28 @@ function SetStep({
     // 저장 중 (Figma S1-2 저장 중) → 실패하면 "저장하지 못했어요 · 다시 시도" (S1-2 저장 오류)
     setPending(true);
     setFailed(false);
+
+    if (mode === "bought") {
+      const shoppingIds = ready.map((r) => r.key);
+      const result = await buyShoppingItems(
+        ready.map((r) => ({ id: r.key, storage: r.storage, expiry: r.expiry })),
+      ).catch(() => ({ status: "failed" as const }));
+      if (result.status !== "saved") {
+        setPending(false);
+        if (result.status === "gone") setGone(true);
+        else setFailed(true);
+        return;
+      }
+      setFlash({ text, undo: { kind: "bought", ids: result.ids, shoppingIds } });
+      saved.current = true;
+      router.push("/shopping");
+      router.refresh();
+      return;
+    }
+
     let ids: string[] | null = null;
     try {
-      ids = await createItems({ items: ready, lastStorage: bulkStorage });
+      ids = await createItems({ items: ready.map(({ name, storage, expiry }) => ({ name, storage, expiry })), lastStorage: bulkStorage });
     } catch {
       // 네트워크 오류도 실패로 보여 준다
     }
@@ -388,6 +464,7 @@ function SetStep({
       return;
     }
     setFlash({ text, undo: { kind: "server", ids } });
+    saved.current = true;
     router.push("/");
   }
 
@@ -416,7 +493,7 @@ function SetStep({
           </p>
           <div className="flex flex-col gap-2">
             <span className="text-body-2 text-font-gray-700">구분</span>
-            <StorageButtons value={bulkStorage} onChange={setBulkStorage} />
+            <StorageButtons value={bulkStorage} onChange={pickBulkStorage} />
           </div>
           <div className="flex flex-col gap-2">
             <span className="text-body-2 text-font-gray-700">유통기한</span>
@@ -431,12 +508,12 @@ function SetStep({
           </h2>
           <ul data-testid="picked-list" className="flex flex-col">
             {rows.map((r) => (
-              <li key={r.name} className="flex flex-col">
+              <li key={r.key} className="flex flex-col">
                 <div className="flex min-h-14 items-center gap-2">
                   <button
                     type="button"
-                    aria-expanded={editing === r.name}
-                    onClick={() => setEditing(editing === r.name ? null : r.name)}
+                    aria-expanded={editing === r.key}
+                    onClick={() => setEditing(editing === r.key ? null : r.key)}
                     className={`flex min-w-0 flex-1 items-center gap-2 py-3 text-left ${focusRing}`}
                   >
                     <span className="truncate text-body-1 font-medium text-font-gray-900">{r.name}</span>
@@ -450,22 +527,22 @@ function SetStep({
                   <button
                     type="button"
                     aria-label={`${r.name} 빼기`}
-                    onClick={() => remove(r.name)}
+                    onClick={() => remove(r.key)}
                     className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-8 text-icon-gray-900 ${focusRing}`}
                   >
                     <Icon name="close" />
                   </button>
                 </div>
-                {editing === r.name && (
+                {editing === r.key && (
                   // 재료별 고치는 중 (Figma S1-2 재료별 고치는 중)
                   <div data-testid="row-editor" className="mb-3 flex flex-col gap-3 rounded-12 bg-background-gray-50 p-3">
                     <div className="flex flex-col gap-2">
                       <span className={fieldLabel}>{r.name} 구분</span>
-                      <StorageButtons value={r.storage} onChange={(s) => update(r.name, { storage: s })} />
+                      <StorageButtons value={r.storage} onChange={(s) => update(r.key, { storage: s })} />
                     </div>
                     <div className="flex flex-col gap-2">
                       <span className={fieldLabel}>{r.name} 유통기한</span>
-                      <ExpiryButtons value={r.expiry} onChange={(e) => update(r.name, { expiry: e })} />
+                      <ExpiryButtons value={r.expiry} onChange={(e) => update(r.key, { expiry: e })} />
                     </div>
                     <button type="button" onClick={() => setEditing(null)} className={button("secondary", "sm", "self-end")}>
                       다 고쳤어요
@@ -478,6 +555,21 @@ function SetStep({
         </section>
 
         {error && <p className={errorText}>{error}</p>}
+        {gone && (
+          <p data-testid="save-gone" className={notice("error", "justify-between")}>
+            <span>가족이 먼저 처리한 재료가 있어 남기지 않았어요</span>
+            <button
+              type="button"
+              onClick={() => {
+                router.push("/shopping");
+                router.refresh();
+              }}
+              className={button("secondary", "sm", "shrink-0")}
+            >
+              살 것 보기
+            </button>
+          </p>
+        )}
         {failed && (
           <p data-testid="save-failed" className={notice("error", "justify-between")}>
             <span>저장하지 못했어요</span>
@@ -489,7 +581,7 @@ function SetStep({
       </div>
 
       <BottomCta>
-        <button type="button" disabled={pending} onClick={() => void save()} className={button("primary", "md", "w-full")}>
+        <button type="button" disabled={pending || gone} onClick={() => void save()} className={button("primary", "md", "w-full")}>
           {pending ? "저장 중…" : `${picked.length}개 남기기`}
         </button>
       </BottomCta>

@@ -1,24 +1,40 @@
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import { getAccount } from "@/lib/account";
 import { getHouseholdItemNames } from "@/lib/server-items";
-import { LocalNewItemForm, NewItemForm } from "./new-item-form";
+import { getShoppingItems } from "@/lib/shopping";
+import { BoughtForm, LocalNewItemForm, NewItemForm } from "./new-item-form";
 import { pageMain } from "@/app/ui";
 import { Skeleton } from "../../components";
 
 // S1-1 재료 고르기 → S1-2 구분·기한 정하기 (헤더는 단계마다 폼이 그린다)
-export default function NewItemPage() {
+// ?bought=<살 것 id>,<살 것 id>: 살 것(S19)에서 산 재료를 고르고 온 경우 바로 S1-2
+type Params = Promise<{ [key: string]: string | string[] | undefined }>;
+
+export default function NewItemPage({ searchParams }: { searchParams: Params }) {
   return (
     <main className={pageMain}>
       <Suspense fallback={<div className="px-4 pt-6"><Skeleton kind="cards" /></div>}>
-        <FormForAccount />
+        <FormForAccount searchParams={searchParams} />
       </Suspense>
     </main>
   );
 }
 
 // 로그인 뒤(가구 있음): 서버에 저장 (S7) / 그 외: 이 휴대폰에 저장 (S1)
-async function FormForAccount() {
+async function FormForAccount({ searchParams }: { searchParams: Params }) {
+  const { bought } = await searchParams;
   const account = await getAccount();
+  if (typeof bought === "string") {
+    const ids = bought.split(",");
+    const items =
+      account.status === "member"
+        ? (await getShoppingItems(account.householdId)).filter((item) => ids.includes(item.id))
+        : [];
+    // 이미 사거나 뺀 것뿐이면 살 것으로 돌려보낸다
+    if (items.length === 0) redirect("/shopping");
+    return <BoughtForm items={items.map(({ id, name, storage }) => ({ id, name, storage }))} />;
+  }
   if (account.status === "member") {
     const previous = await getHouseholdItemNames(account.householdId);
     return <NewItemForm mode="server" initialStorage={account.lastStorage} previous={previous} />;

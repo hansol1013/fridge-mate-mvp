@@ -90,6 +90,9 @@ export function toChosung(text: string): string {
   return out;
 }
 
+/** 아직 글자가 되지 않은 자음·모음만 쳤는지 ("ㄷㅂ") */
+export const isJamoOnly = (text: string) => /^[ㄱ-ㅎㅏ-ㅣ\s]+$/.test(text);
+
 /** 검색어가 이름에 들어 있거나, 초성으로 맞으면 true ("ㄷㅂ" → 두부) */
 export function matchesQuery(name: string, query: string): boolean {
   const q = query.replace(/\s/g, "");

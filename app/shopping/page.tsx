@@ -2,21 +2,26 @@ import { Suspense } from "react";
 import { getAccount } from "@/lib/account";
 import { getShoppingItems } from "@/lib/shopping";
 import { BottomTabBar } from "../bottom-tab-bar";
-import { EmptyState, LoginNeeded, NeedHousehold, PageHeader, Skeleton } from "../components";
+import { LoginNeeded, NeedHousehold, PageHeader, SearchLink, Skeleton } from "../components";
+import { FlashToast } from "../toast";
 import { pageMain } from "../ui";
 import { ShoppingList } from "./shopping-list";
 
-// S19 살 것 (slices.md S13, decisions.md D16). 하단 탭 "살 것"에서 들어온다.
+// S19 살 것 (slices.md S13·S19, decisions.md D16). 하단 탭 "살 것"에서 들어온다.
 // 상태: ① 비어 있음 ② 있음 ③ 로그인 안 함
 export default function ShoppingPage() {
   return (
     <main className={pageMain}>
-      <PageHeader title="살 것" />
+      <PageHeader title="살 것" right={<SearchLink from="shopping" />} />
       <div className="flex flex-1 flex-col px-4 pt-2">
         <Suspense fallback={<Skeleton kind="rows" />}>
           <ShoppingForAccount />
         </Suspense>
       </div>
+      {/* 산 재료를 남긴 뒤(S1-2)와 검색에서 담은 뒤(S18)의 토스트 */}
+      <Suspense fallback={null}>
+        <FlashToast aboveCta />
+      </Suspense>
       <BottomTabBar active="shopping" />
     </main>
   );
@@ -35,19 +40,6 @@ async function ShoppingForAccount() {
   }
 
   const items = await getShoppingItems(account.householdId);
-
-  // ① 비어 있음 (Figma S19 빈)
-  if (items.length === 0) {
-    return (
-      <EmptyState
-        testId="shopping-empty"
-        face="default"
-        title="살 것이 없어요"
-        description="다 쓴 재료나 검색한 재료가 여기에 담겨요"
-      />
-    );
-  }
-
-  // ② 있음
+  // ① 비어 있음 ② 있음: 마지막 하나를 빼도 "되돌리기" 토스트가 남게 둘 다 목록이 그린다
   return <ShoppingList items={items} />;
 }
