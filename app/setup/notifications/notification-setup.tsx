@@ -2,12 +2,15 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { type PushState, isIOS, isStandalone, readPushState, subscribePush, toSaved } from "@/lib/push";
+import { BottomCta, InfoBox, Mascot, PageBody, PageIntro, Skeleton, StepList } from "@/app/components";
+import { ToggleRow } from "@/app/toggle-row";
 import { button, errorText, helperText } from "@/app/ui";
 import { deletePushSubscription, savePushSubscription, sendTestPush } from "./actions";
 
 const noSubscribe = () => () => {};
 
-// 알림 받기 설정 (slices.md S10 `/setup/notifications`). 기능 확인용 단순한 화면.
+// 알림 받기 설정 (slices.md S10 `/setup/notifications`)
+// Figma S10 켜기 전 226:2727 · 아이폰 안내 226:2777 · 켜짐 226:2823 · 막힘 226:2868 (2026-12-22 사용자 승인)
 // 상태: ① 아이폰 홈 화면 추가 안내 ② 허용 전 ③ 허용됨 ④ 거절됨 ⑤ 지원 안 함 (⑥ 로그인 안 함은 page.tsx)
 export function NotificationSetup({ publicKey }: { publicKey: string | null }) {
   const [state, setState] = useState<PushState>("checking");
@@ -92,78 +95,115 @@ export function NotificationSetup({ publicKey }: { publicKey: string | null }) {
     setPending(false);
   }
 
+  const [title, description] = INTRO[state];
+
   return (
-    <section data-testid="notify-setup" data-state={state} className="flex flex-col gap-4 pt-2">
-      <p className="text-body-1 text-font-gray-900">
-        금요일 밤 8시에 &quot;곧 기한이 끝나는 재료가 N개 있어요&quot; 알림을 한 번 보내드려요.
-      </p>
+    <div data-testid="notify-setup" data-state={state} className="flex flex-1 flex-col">
+      <PageBody className="gap-8">
+        {state === "checking" ? (
+          <Skeleton kind="rows" />
+        ) : (
+          <PageIntro title={title}>{description}</PageIntro>
+        )}
 
-      {state === "checking" && <p className={helperText}>확인 중…</p>}
+        {(state === "default" || state === "granted") && <NotificationPreview />}
 
-      {state === "ios-guide" && (
-        <div className="flex flex-col gap-2">
-          <p className="text-body-1 font-semibold text-font-gray-900">아이폰은 홈 화면에 추가해야 알림을 받아요</p>
-          <ol className="list-decimal pl-5 text-body-2 text-font-gray-700">
-            <li>Safari 아래쪽 공유 버튼(네모에 위 화살표)을 눌러요.</li>
-            <li>&quot;홈 화면에 추가&quot;를 누르고, 오른쪽 위 &quot;추가&quot;를 눌러요.</li>
-            <li>홈 화면에 생긴 &quot;냉장고 메이트&quot;를 눌러 열어요.</li>
-            <li>열린 앱에서 다시 이 화면(알림 받기)으로 와서 &quot;알림 받기&quot;를 눌러요.</li>
-          </ol>
-          <p className={helperText}>iOS 16.4 이상에서 받을 수 있어요.</p>
-        </div>
-      )}
+        {state === "granted" && (
+          <div className="flex flex-col gap-2">
+            <ToggleRow
+              id="notify-setup-label"
+              label="금요일 밤에 알려 주기"
+              on
+              disabled={pending}
+              onToggle={() => void turnOff()}
+            />
+            {testResult && <p role="status" data-testid="test-result" className={helperText}>{testResult}</p>}
+          </div>
+        )}
 
-      {showAndroidGuide && (
-        <div data-testid="home-screen-guide" className="flex flex-col gap-2">
-          <p className="text-body-1 font-semibold text-font-gray-900">홈 화면에 추가하기</p>
-          <ol className="list-decimal pl-5 text-body-2 text-font-gray-700">
-            <li>크롬 오른쪽 위 점 세 개(⋮) 메뉴를 눌러요.</li>
-            <li>&quot;홈 화면에 추가&quot;(또는 &quot;앱 설치&quot;)를 누르고 &quot;추가&quot;를 눌러요.</li>
-            <li>홈 화면에 생긴 &quot;냉장고 메이트&quot;로 열면 앱처럼 바로 열려요.</li>
-          </ol>
-        </div>
-      )}
+        {state === "ios-guide" && (
+          <>
+            <StepList
+              steps={[
+                "Safari 아래쪽 공유 버튼을 눌러요",
+                '"홈 화면에 추가"를 누르고 "추가"를 눌러요',
+                "홈 화면에 생긴 냉장고 메이트를 열어요",
+                '이 화면으로 다시 와서 "알림 받기"를 눌러요',
+              ]}
+            />
+            <p className={helperText}>iOS 16.4 이상에서 받을 수 있어요</p>
+          </>
+        )}
+
+        {state === "denied" && (
+          <>
+            <Guide title="안드로이드 크롬" steps={["주소창 왼쪽 아이콘을 눌러요", "권한에서 알림을 허용으로 바꿔요"]} />
+            <Guide title="아이폰" steps={["설정에서 알림을 열어요", "냉장고 메이트를 누르고 알림 허용을 켜요"]} />
+            <p className={helperText}>바꾼 뒤 이 화면을 새로 열어 주세요</p>
+          </>
+        )}
+
+        {showAndroidGuide && state !== "checking" && (
+          <div data-testid="home-screen-guide">
+            <Guide
+              title="홈 화면에 추가하면 앱처럼 열려요"
+              steps={["크롬 오른쪽 위 점 세 개(⋮)를 눌러요", '"홈 화면에 추가"를 누르고 "추가"를 눌러요']}
+            />
+          </div>
+        )}
+
+        {error && <p role="alert" className={errorText}>{error}</p>}
+      </PageBody>
 
       {state === "default" && (
-        <button type="button" disabled={pending} onClick={() => void turnOn()} className={button("primary", "md", "w-full")}>
-          {pending ? "켜는 중…" : "알림 받기"}
-        </button>
+        <BottomCta>
+          <button type="button" disabled={pending} onClick={() => void turnOn()} className={button("primary", "md", "w-full")}>
+            {pending ? "켜는 중…" : "알림 받기"}
+          </button>
+        </BottomCta>
       )}
-
       {state === "granted" && (
-        <div className="flex flex-col gap-3">
-          <p data-testid="notify-granted" className="text-body-1 font-semibold text-primary-800">
-            알림을 받을 수 있어요
-          </p>
-          <button type="button" disabled={pending} onClick={() => void sendTest()} className={button("primary", "md", "w-full")}>
-            지금 시험 알림 보내기
+        <BottomCta>
+          <button type="button" disabled={pending} onClick={() => void sendTest()} className={button("secondary", "md", "w-full")}>
+            시험 알림 보내기
           </button>
-          {testResult && <p data-testid="test-result" className={helperText}>{testResult}</p>}
-          <button type="button" disabled={pending} onClick={() => void turnOff()} className={button("secondary", "sm", "self-start")}>
-            알림 끄기
-          </button>
+        </BottomCta>
+      )}
+    </div>
+  );
+}
+
+const WHEN = "곧 기한이 끝나는 재료가 있을 때만 보내요.";
+const INTRO: Record<PushState, [title: string, description: string]> = {
+  checking: ["", ""],
+  default: ["금요일 밤에 알려드릴까요?", WHEN],
+  granted: ["알림을 받고 있어요", WHEN],
+  "ios-guide": ["홈 화면에 먼저 추가해 주세요", "아이폰은 홈 화면에 추가해야 알림을 받을 수 있어요."],
+  denied: ["알림이 막혀 있어요", "휴대폰 설정에서 허용하면 다시 받을 수 있어요."],
+  unsupported: ["이 브라우저는 알림을 지원하지 않아요", "크롬이나 Safari에서 열어 주세요."],
+  "no-key": ["알림을 아직 켤 수 없어요", "알림 키가 설정되지 않았어요 (NEXT_PUBLIC_VAPID_PUBLIC_KEY)."],
+};
+
+function NotificationPreview() {
+  return (
+    <InfoBox testId="notify-preview">
+      <p className="text-label-s font-medium text-font-gray-700">금요일 밤 8시에 이렇게 와요</p>
+      <div className="flex items-center gap-3 rounded-8 bg-background-gray-0 p-3">
+        <Mascot size={40} />
+        <div className="min-w-0">
+          <p className="text-label-m font-semibold text-font-gray-900">냉장고 메이트</p>
+          <p className="text-body-2 text-font-gray-900">곧 기한이 끝나는 재료가 3개 있어요</p>
         </div>
-      )}
+      </div>
+    </InfoBox>
+  );
+}
 
-      {state === "denied" && (
-        <div className="flex flex-col gap-2">
-          <p className="text-body-1 font-semibold text-font-gray-900">알림을 거절했어요</p>
-          <p className={helperText}>다시 받으려면 설정에서 켜 주세요.</p>
-          <ul className="list-disc pl-5 text-body-2 text-font-gray-700">
-            <li>안드로이드 크롬: 주소창 왼쪽 아이콘 → 권한(사이트 설정) → 알림 → 허용</li>
-            <li>아이폰(홈 화면 앱): 설정 → 알림 → 냉장고 메이트 → 알림 허용</li>
-          </ul>
-          <p className={helperText}>바꾼 뒤 이 화면을 새로 열어 주세요.</p>
-        </div>
-      )}
-
-      {state === "unsupported" && (
-        <p className="text-body-1 text-font-gray-900">이 브라우저는 알림을 지원하지 않아요. 크롬이나 Safari에서 열어 주세요.</p>
-      )}
-
-      {state === "no-key" && <p className={errorText}>알림 키가 아직 설정되지 않았어요 (NEXT_PUBLIC_VAPID_PUBLIC_KEY).</p>}
-
-      {error && <p className={errorText}>{error}</p>}
-    </section>
+function Guide({ title, steps }: { title: string; steps: string[] }) {
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="text-label-l font-semibold text-font-gray-900">{title}</p>
+      <StepList steps={steps} />
+    </div>
   );
 }

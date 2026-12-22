@@ -8,7 +8,7 @@ import { badge, button, errorText } from "@/app/ui";
 import { removeMember } from "./manage-actions";
 
 // 구성원 목록 + 내보내기 (slices.md S21, Figma S21-1 기본 27:1056)
-// 확인 창은 Figma에 없어 "가구에서 나갈까요?"(S21-2) 모양을 따른다. 문구 [가정] (2026-12-19 사용자: 남긴 재료도 지운다)
+// 확인 창: Figma S21-1 내보내기 확인 226:2948 (2026-12-19 사용자: 남긴 재료도 지운다)
 export function MemberList({
   members,
   meId,
@@ -63,7 +63,7 @@ export function MemberList({
         <ConfirmModal
           testId="remove-confirm"
           title={`${object(target.name)} 내보낼까요?`}
-          description={`내보내면 ${target.name}님은 ${householdName} 냉장고를 더 볼 수 없어요. ${target.name}님이 남긴 재료도 가족 냉장고에서 사라져요.`}
+          description={`${target.name}님은 ${householdName} 냉장고를 더 볼 수 없고, 남긴 재료도 함께 사라져요.`}
         >
           <button type="button" onClick={close} disabled={pending} className={button("secondary", "md", "flex-1")}>
             취소

@@ -35,7 +35,7 @@ export function Icon({
 /** 캐릭터 메이의 표정 (Figma Logo/Mascot 58:70) */
 export type MascotFace = "default" | "fresh" | "recommend" | "soon";
 
-export function Mascot({ face = "default", size = 96 }: { face?: MascotFace; size?: 64 | 96 | 120 | 136 }) {
+export function Mascot({ face = "default", size = 96 }: { face?: MascotFace; size?: 40 | 64 | 96 | 120 | 136 }) {
   return <Image src={`/may/${face}.webp`} alt="" width={size} height={size} unoptimized priority />;
 }
 
@@ -133,6 +133,44 @@ export function IntroBlock({
         {children && <p className="text-body-2 text-font-gray-700">{children}</p>}
       </div>
     </div>
+  );
+}
+
+/** 큰 제목 + 설명 (Figma S9 옮길까요?·S10 알림 받기). 캐릭터 없음 */
+export function PageIntro({ title, children }: { title: string; children?: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <h2 className="text-heading-4 font-semibold text-font-gray-900">{title}</h2>
+      {children && <p className="text-body-1 text-font-gray-700">{children}</p>}
+    </div>
+  );
+}
+
+/** 연한 회색 상자: 미리 보기·남은 것 요약 (Figma surface-subtle, 라운드 12, 안쪽 16) */
+export function InfoBox({ children, testId }: { children: React.ReactNode; testId?: string }) {
+  return (
+    <div data-testid={testId} className="flex flex-col gap-2 rounded-12 bg-background-gray-50 p-4">
+      {children}
+    </div>
+  );
+}
+
+/** 번호가 붙은 순서 안내 (Figma S10 steps) */
+export function StepList({ steps }: { steps: string[] }) {
+  return (
+    <ol className="flex flex-col gap-4">
+      {steps.map((step, i) => (
+        <li key={step} className="flex items-start gap-3">
+          <span
+            aria-hidden
+            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-20 bg-primary-50 text-label-s font-medium text-primary-800"
+          >
+            {i + 1}
+          </span>
+          <span className="min-w-0 flex-1 text-body-1 text-font-gray-900">{step}</span>
+        </li>
+      ))}
+    </ol>
   );
 }
 

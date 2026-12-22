@@ -15,6 +15,7 @@ Claude는 기능을 만들기 전에 이 폴더의 문서를 먼저 읽어요.
 | `08_design-tokens.json` | 디자인 값 (`app/globals.css`와 같은 값) |
 | `09_figma-log.md` | Figma 작업 기록 (파일: https://www.figma.com/design/2crjtmloqLspyMof1nmhdf) |
 | `10_references.md` | 레퍼런스 조사 (디자인 방향을 고른 근거, 캡처는 디자인 하네스에 보관) |
+| `11_default-expiry.md` | 재료별 보통 기한 표 (S22, 확인 기다리는 중) |
 | `decisions.md` | 구현 전 결정사항 (화면·DB·권한 설계 기준) |
 | `recipes.md` | 추천 요리용 레시피 30개와 재료 사전 |
 | `slices.md` | 버티컬 슬라이스 목록 (만들 순서와 완료 조건) |

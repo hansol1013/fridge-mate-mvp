@@ -30,13 +30,21 @@ export default function RecipeDetailPage({ params, searchParams }: PageProps<"/r
   );
 }
 
+/** 검색으로 돌아갈 주소: 찾던 말과, 살 것에서 검색을 열었는지(via=shopping)를 그대로 */
+function searchHref(q: string | string[] | undefined, via: string | string[] | undefined) {
+  const params = new URLSearchParams();
+  if (typeof q === "string" && q) params.set("q", q.slice(0, 50));
+  if (via === "shopping") params.set("from", "shopping");
+  return params.size ? `/search?${params}` : "/search";
+}
+
 async function RecipeDetail({
   params,
   searchParams,
 }: Pick<PageProps<"/recipes/[code]">, "params" | "searchParams">) {
   const [{ code }, query, account] = await Promise.all([params, searchParams, getAccount()]);
-  // 만들 수 있어요(/cook)에서 왔으면 그리로 돌아간다
-  const back = query.from === "cook" ? "/cook" : "/recipes";
+  // 만들 수 있어요(/cook)나 검색(/search, S20)에서 왔으면 그리로 돌아간다
+  const back = query.from === "cook" ? "/cook" : query.from === "search" ? searchHref(query.q, query.via) : "/recipes";
 
   if (account.status === "no-household") {
     // 로그인했지만 가구가 없음: 가구 정하기 안내 (화면만, 2026-12-20)

@@ -27,14 +27,14 @@ export function CookTabs({ active }: { active: "cook" | "recipes" }) {
 }
 
 // 레시피 행 (Figma Recipe row 7:183): 요리 이름 · 재료 n/m · "곧 기한 재료" 꼬리표
-/** from="cook"이면 상세의 뒤로 가기가 /cook 으로 돌아간다 */
-export function RecipeRows({ rows, from }: { rows: RecipeListRow[]; from?: "cook" }) {
+/** query: 상세 주소 뒤에 붙는 값. 상세의 뒤로 가기가 온 곳(from=cook · from=search)으로 돌아간다 */
+export function RecipeRows({ rows, query }: { rows: RecipeListRow[]; query?: string }) {
   return (
     <ul data-testid="recipe-list" className="flex flex-col">
       {rows.map((r) => (
         <li key={r.code}>
           <Link
-            href={from ? `/recipes/${r.code}?from=${from}` : `/recipes/${r.code}`}
+            href={query ? `/recipes/${r.code}?${query}` : `/recipes/${r.code}`}
             className={`flex min-h-14 items-center gap-3 rounded-8 py-3 active:bg-background-gray-50 ${focusRing}`}
           >
             <span className="flex min-w-0 flex-1 flex-col gap-1">

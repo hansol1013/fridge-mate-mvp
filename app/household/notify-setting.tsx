@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { type PushState, readPushState, subscribePush, toSaved } from "@/lib/push";
 import { deletePushSubscription, savePushSubscription } from "@/app/setup/notifications/actions";
+import { ToggleRow } from "@/app/toggle-row";
 import { NOTICE_SYMBOL, errorText, helperText, notice, noticeMark, textLink } from "@/app/ui";
 
 // 우리 집(S21-1) "설정 > 금요일 밤에 알려 주기" 스위치 (slices.md S10·S15, Figma 50:2117).
@@ -60,31 +61,14 @@ export function NotifySetting({ publicKey }: { publicKey: string | null }) {
 
   return (
     <div data-testid="notify-setting" data-state={state} className="flex flex-col gap-2">
-      <div className="flex min-h-14 items-center justify-between gap-3">
-        <span id="notify-label" className="text-body-1 text-font-gray-900">
-          금요일 밤에 알려 주기
-        </span>
-        <span className="flex items-center gap-2">
-          <span className={helperText}>{state === "checking" ? "" : on ? "켜짐" : "꺼짐"}</span>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={on}
-            aria-labelledby="notify-label"
-            disabled={!canToggle || pending}
-            onClick={() => void toggle()}
-            className={`relative h-7 w-12 rounded-20 transition-colors disabled:opacity-50 ${
-              on ? "bg-primary-800" : "bg-gray-300"
-            }`}
-          >
-            <span
-              className={`absolute top-0.5 h-6 w-6 rounded-20 bg-background-gray-0 shadow transition-all ${
-                on ? "left-[22px]" : "left-0.5"
-              }`}
-            />
-          </button>
-        </span>
-      </div>
+      <ToggleRow
+        id="notify-label"
+        label="금요일 밤에 알려 주기"
+        on={on}
+        checking={state === "checking"}
+        disabled={!canToggle || pending}
+        onToggle={() => void toggle()}
+      />
 
       {state === "denied" && (
         <p className={notice("warning")}>

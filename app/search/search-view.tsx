@@ -12,7 +12,9 @@ import {
   getServerRecentSearch,
   subscribeRecentSearch,
 } from "@/lib/recent-search";
+import type { RecipeListRow } from "@/lib/recipes";
 import { DDay, EmptyState, Icon, SectionHeader } from "../components";
+import { RecipeRows } from "../recipes/cook-tabs";
 import { addSearchToShopping, undoSearchShopping } from "../shopping/shopping-actions";
 import { Toast, useToast } from "../toast";
 import { badge, button, chip } from "../ui";
@@ -20,19 +22,22 @@ import { badge, button, chip } from "../ui";
 // 검색 (Figma S18 입력 전 48:1797 · 결과 있음 26:305 · 결과 없음 26:362)
 //  - 집에 있어요: 우리 가구 냉장고 재료 (유통기한 빠른 순)
 //  - 집에 없어요: 재료 사전과 전에 남긴 이름 중 지금 집에 없는 것 → "살 것에 담기"
-//  - 둘 다 없으면 입력한 이름을 그대로 살 것에 담을 수 있다
+//  - 요리(S20): 이름이 맞는 레시피 → 레시피 상세(있는 재료·없는 재료·대신 쓸 재료)
+//  - 모두 없으면 입력한 이름을 그대로 살 것에 담을 수 있다
 
 type ToastState = { text: string; actionLabel?: string; onAction?: () => void };
 
 export function SearchView({
   items,
   previous,
+  recipes,
   today,
   initialQuery,
   fromShopping,
 }: {
   items: ViewItem[];
   previous: GridIngredient[];
+  recipes: RecipeListRow[];
   today: string;
   initialQuery: string;
   fromShopping: boolean;
@@ -46,20 +51,31 @@ export function SearchView({
   const closeToast = useCallback(() => setToast(null), [setToast]);
 
   // 열 때마다 칸에 바로 커서, 떠나면 검색어를 비운다. 떠난 화면은 숨어 있다가 다시 나오므로(cacheComponents)
-  // 비우지 않으면 다음에 열 때 최근 검색 대신 앞의 검색어가 남아 있다.
+  // 비우지 않으면 다음에 열 때 최근 검색 대신 앞의 검색어가 남아 있다. 요리를 보고 뒤로 오면 주소의 검색어로 다시 보여 준다.
   useEffect(() => {
-    inputRef.current?.focus();
-    return () => setQuery(initialQuery);
-  }, [initialQuery]);
+    const q = new URLSearchParams(window.location.search).get("q") ?? "";
+    // 찾던 결과를 다시 보는 중이면 자판이 결과를 가리지 않게 커서를 두지 않는다
+    const timer = q ? setTimeout(() => setQuery(q)) : undefined;
+    if (!q) inputRef.current?.focus();
+    return () => {
+      clearTimeout(timer);
+      setQuery("");
+    };
+  }, []);
 
   const typed = query.trim();
   const home = typed ? sortByExpiry(items.filter((item) => matchesQuery(item.name, typed))) : [];
   const homeNames = new Set(items.map((item) => item.name.trim()));
-  const missing = typed
+  const dishes = typed ? recipes.filter((r) => matchesQuery(r.name, typed)) : [];
+  const found = typed
     ? gridIngredients(previous).filter((g) => !homeNames.has(g.name) && matchesQuery(g.name, typed))
     : [];
+  // 요리만 찾았고 요리 이름을 다 쓴 게 아니면(예: "참치" → 참치김치찌개) 쓴 이름을 재료로 살 것에 담을 수 있게 한다
+  const asIngredient =
+    dishes.length > 0 && !home.length && !found.length && !isJamoOnly(typed) && dishes.every((r) => r.name !== typed);
+  const missing: { name: string }[] = asIngredient ? [{ name: typed }] : found;
   // 찾은 것이 없거나, 입력한 이름 하나만 집에 없는 경우 → 결과 없음 화면
-  const none = home.length === 0 && missing.every((g) => g.name === typed);
+  const none = home.length === 0 && dishes.length === 0 && missing.every((g) => g.name === typed);
 
   // 검색을 마쳤을 때(엔터·칸에서 나옴·지우기·담기)만 최근 검색어로 남긴다. 글자를 치는 중간은 남기지 않는다
   function finish(text = typed) {
@@ -69,6 +85,8 @@ export function SearchView({
     if (fromShopping) params.set("from", "shopping");
     window.history.replaceState(null, "", params.size ? `/search?${params}` : "/search");
   }
+
+  const recipeQuery = new URLSearchParams({ from: "search", q: typed, ...(fromShopping && { via: "shopping" }) }).toString();
 
   function add(name: string) {
     finish();
@@ -110,8 +128,8 @@ export function SearchView({
           ref={inputRef}
           type="text"
           enterKeyHint="search"
-          aria-label="재료 이름으로 찾기"
-          placeholder="재료 이름으로 찾기"
+          aria-label="재료나 요리 이름으로 찾기"
+          placeholder="재료나 요리 이름으로 찾기"
           maxLength={50}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -214,6 +232,12 @@ export function SearchView({
                   </li>
                 ))}
               </ul>
+            </section>
+          )}
+          {dishes.length > 0 && (
+            <section data-testid="search-recipes" className="flex flex-col gap-2">
+              <SectionHeader title="요리" count={dishes.length} />
+              <RecipeRows rows={dishes} query={recipeQuery} />
             </section>
           )}
         </>

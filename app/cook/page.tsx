@@ -57,7 +57,7 @@ async function CookableForAccount() {
   return (
     <section className="flex flex-col gap-2">
       <SectionHeader title="만들 수 있어요" count={recipes.length} />
-      <RecipeRows rows={recipes} from="cook" />
+      <RecipeRows rows={recipes} query="from=cook" />
     </section>
   );
 }
