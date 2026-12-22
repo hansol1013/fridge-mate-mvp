@@ -26,7 +26,7 @@ async function Setup() {
   // ⑥ 로그인 안 함
   if (account.status === "guest") {
     return (
-      <LoginNeeded testId="notify-guest" description="로그인하면 금요일 밤에 결정할 재료를 알려드려요" />
+      <LoginNeeded testId="notify-guest" description="로그인하면 금요일 밤에 곧 기한이 끝나는 재료를 알려드려요" />
     );
   }
   if (account.status === "no-household") {

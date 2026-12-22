@@ -29,7 +29,7 @@ export async function GET(request: Request) {
     return Response.json({ ok: false, error: "키가 설정되지 않았어요", missing }, { status: 500 });
   }
 
-  // 1) 가구별 결정할 재료 수. 0개인 가구는 목록에 없다 → 보내지 않는다
+  // 1) 가구별 곧 기한이 끝나는 재료 수. 0개인 가구는 목록에 없다 → 보내지 않는다
   const counts = await countDecideByHousehold(supabase);
   const householdIds = [...counts.keys()];
   if (householdIds.length === 0) return Response.json({ ok: true, households: 0, sent: 0, removed: 0 });

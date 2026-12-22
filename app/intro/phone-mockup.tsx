@@ -185,14 +185,12 @@ function Card({
   name,
   storage,
   dday,
-  tag,
   pop,
   tap,
 }: {
   name: string;
   storage: string;
   dday: string;
-  tag?: string;
   pop?: boolean;
   tap?: boolean;
 }) {
@@ -205,7 +203,6 @@ function Card({
       <span className="flex items-center gap-1.5">
         <span className={badge}>{storage}</span>
         <span className="text-body-2 font-semibold text-font-gray-900">{dday}</span>
-        {tag && <span className={`${badge} bg-primary-50 text-primary-800`}>{tag}</span>}
       </span>
       {tap !== undefined && <Tap on={tap} />}
     </div>
@@ -220,7 +217,7 @@ function DecideBand({ pressed }: { pressed?: boolean }) {
       }`}
     >
       <Icon name="notifications" size={20} className="text-icon-gray-600" />
-      <span className="text-label-l font-semibold text-font-gray-900">결정할 재료 1개</span>
+      <span className="text-label-l font-semibold text-font-gray-900">곧 기한이 끝나요 1개</span>
       <span className="ml-auto text-body-2 text-font-gray-700">7일 안 남았어요</span>
       <Icon name="chevron_right" size={20} className="text-icon-gray-600" />
       <Tap on={!!pressed} />
@@ -332,9 +329,9 @@ export function AddMockup() {
   );
 }
 
-/* ---------- 기능 2: 결정할 재료 정하기 (냉장고 띠 → 결정할 재료 → 쓰기 → 토스트) ---------- */
+/* ---------- 기능 2: 기한이 다가온 재료 치우기 (냉장고 띠 → 곧 기한이 끝나요 → 다 썼어요 → 토스트) ---------- */
 
-// 0 냉장고 · 1 띠 누름 · 2 결정할 재료 · 3 쓰기 누름 · 4 정함 + 토스트
+// 0 냉장고 · 1 띠 누름 · 2 곧 기한이 끝나요 · 3 다 썼어요 누름 · 4 결과 + 토스트
 const STEPS_DECIDE = [0, 900, 1200, 2200, 2500];
 
 export function DecideMockup() {
@@ -357,8 +354,8 @@ export function DecideMockup() {
           </Scene>
 
           <Scene show={s >= 2}>
-            <Header title="결정할 재료" back />
-            <p className="px-4 pt-2 text-body-2 text-font-gray-700">유통기한이 7일 안 남은 재료예요. 쓸지 버릴지 정해요</p>
+            <Header title="곧 기한이 끝나요" back />
+            <p className="px-4 pt-2 text-body-2 text-font-gray-700">유통기한이 7일 안 남은 재료예요</p>
             <div className="flex min-h-14 items-center justify-between gap-3 px-4 py-3">
               <span className="flex min-w-0 flex-col gap-1">
                 <span className="flex items-center gap-2">
@@ -369,19 +366,19 @@ export function DecideMockup() {
               </span>
               {s >= 4 ? (
                 <span className="inline-flex h-9 shrink-0 items-center rounded-8 bg-primary-50 px-3 text-label-m font-semibold text-primary-800">
-                  쓰기로 정함
+                  다 썼어요
                 </span>
               ) : (
                 <span className="flex shrink-0 gap-2">
-                  <span className={button("secondary", "sm")}>버리기</span>
+                  <span className={button("secondary", "sm")}>버렸어요</span>
                   <span className={button("tonal", "sm", `relative ${s === 3 ? "bg-primary-100" : ""}`)}>
-                    쓰기
+                    다 썼어요
                     <Tap on={s === 3} />
                   </span>
                 </span>
               )}
             </div>
-            <MockToast show={s >= 4} text="두부 쓰기로 정했어요" />
+            <MockToast show={s >= 4} text="살 것에 담았어요" />
           </Scene>
         </>
       )}
@@ -404,7 +401,7 @@ export function DoneMockup() {
             냉장고에 있어요 <span className="text-font-gray-500">{s >= 4 ? 3 : 4}</span>
           </div>
           <div className="grid grid-cols-2 gap-3 px-4">
-            <Card name="두부" storage="냉장" dday="D-2" tag="쓰기" pop={s < 4} tap={s === 1} />
+            <Card name="두부" storage="냉장" dday="D-2" pop={s < 4} tap={s === 1} />
             <Card name="우유" storage="냉장" dday="D-9" />
             <Card name="만두" storage="냉동" dday="D-40" />
             <Card name="대파" storage="신선" dday="D-12" />
@@ -456,7 +453,7 @@ function FullPhone() {
             냉장고에 있어요 <span className="text-font-gray-500">6</span>
           </div>
           <div className="grid grid-cols-2 gap-3 px-4">
-            <Card name="두부" storage="냉장" dday="D-2" tag="쓰기" />
+            <Card name="두부" storage="냉장" dday="D-2" />
             <Card name="우유" storage="냉장" dday="D-9" />
             <Card name="대파" storage="신선" dday="D-12" />
             <Card name="계란" storage="냉장" dday="D-14" />

@@ -60,7 +60,7 @@ export function NotificationSetup({ publicKey }: { publicKey: string | null }) {
     setPending(false);
   }
 
-  // 시험 알림 (S15): 내 기기로, 우리 가구의 결정할 재료 수로 보낸다
+  // 시험 알림 (S15): 내 기기로, 우리 가구의 곧 기한이 끝나는 재료 수로 보낸다
   async function sendTest() {
     setPending(true);
     setError(null);
@@ -68,9 +68,9 @@ export function NotificationSetup({ publicKey }: { publicKey: string | null }) {
     try {
       const result = await sendTestPush();
       if (!result.ok) setError(result.error);
-      else if (result.count === 0) setTestResult("결정할 재료가 없어서 보내지 않았어요");
+      else if (result.count === 0) setTestResult("곧 기한이 끝나는 재료가 없어서 보내지 않았어요");
       else if (result.sent === 0) setError(`보내지 못했어요. 알림을 껐다가 다시 켜 주세요. (${result.status})`);
-      else setTestResult(`"결정할 재료가 ${result.count}개 있어요" 알림을 보냈어요`);
+      else setTestResult(`"곧 기한이 끝나는 재료가 ${result.count}개 있어요" 알림을 보냈어요`);
     } catch {
       setError("보내지 못했어요. 다시 시도해 주세요.");
     }
@@ -95,7 +95,7 @@ export function NotificationSetup({ publicKey }: { publicKey: string | null }) {
   return (
     <section data-testid="notify-setup" data-state={state} className="flex flex-col gap-4 pt-2">
       <p className="text-body-1 text-font-gray-900">
-        금요일 밤 8시에 &quot;결정할 재료가 N개 있어요&quot; 알림을 한 번 보내드려요.
+        금요일 밤 8시에 &quot;곧 기한이 끝나는 재료가 N개 있어요&quot; 알림을 한 번 보내드려요.
       </p>
 
       {state === "checking" && <p className={helperText}>확인 중…</p>}

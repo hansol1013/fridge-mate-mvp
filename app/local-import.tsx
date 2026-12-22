@@ -2,7 +2,7 @@
 
 import { use, useCallback, useEffect, useRef, useState } from "react";
 import { browser } from "react-dom";
-import { clearItems, readItems } from "@/lib/local-items";
+import { clearItems, readItemsToImport } from "@/lib/local-items";
 import { BottomCta, EmptyState, type MascotFace } from "./components";
 import { button } from "./ui";
 import { importLocalItems } from "./import-actions";
@@ -19,14 +19,14 @@ export function LocalImport({ householdName }: { householdName: string }) {
   use(browser("옮길 재료는 이 브라우저의 localStorage에 있다."));
 
   const [status, setStatus] = useState<Status>(() => {
-    const count = readItems().length;
+    const count = readItemsToImport().length;
     return count > 0 ? { kind: "saving", count } : { kind: "idle" };
   });
   const started = useRef(false);
 
   // 서버에 보내고, 끝난 뒤에만 상태를 바꾼다
   const save = useCallback(async () => {
-    const items = readItems();
+    const items = readItemsToImport();
     if (items.length === 0) return;
     let result: Awaited<ReturnType<typeof importLocalItems>> = { ok: false };
     try {
@@ -50,7 +50,7 @@ export function LocalImport({ householdName }: { householdName: string }) {
   }, [save]);
 
   function retry() {
-    setStatus({ kind: "saving", count: readItems().length });
+    setStatus({ kind: "saving", count: readItemsToImport().length });
     void save();
   }
 

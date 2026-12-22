@@ -185,9 +185,9 @@ PRD: 휴대폰 360~430px, iPhone Safari · Android Chrome. Figma 프레임 390px
 | Search field | 높이 48, 라운드 md, surface-muted 바탕, search 아이콘 + 지우기 버튼 | 기본·focus·입력됨·disabled | S18, S1-1 | 초성으로도 찾음. 열리면 바로 입력 |
 | Date field | Input과 같은 모양, 기기 기본 날짜 고르기 | 기본·focus·error | S12, S1-2 | 칩 "날짜"를 누르면 열림 |
 | Ingredient tile (재료 타일) | 4열, 높이 72, 라운드 md, border · 이름 label-m 가운데 | 기본·선택(primary-tonal 바탕 + primary 2px 테두리 + check 아이콘)·pressed·focus | S1-1 | 그림·사진 없이 이름만 (레퍼런스 일러스트 쓰지 않음) |
-| Ingredient card (재료 카드) — 2026-12-15 추가 | 2열(가로 (358-8)/2=175), surface, border-subtle 1px, 라운드 lg, 안쪽 16, 세로 간격 8 · 재료 그림 48×48 · 이름 label-l · 꼬리표 + 남은 날 | 기본·pressed(surface-muted)·focus·기한 지남(남은 날 error)·이번 주에 쓰기(꼬리표 primary-tonal, caption-1) | S2 | 카드 전체가 누르는 곳(→ S13). 그림은 재료별 일러스트 — 디자인 하네스 `work/fridge-mate/visual-assets/ingredients/STYLE.md`의 재료 일러스트 20종(Figma 04 Graphic). 세트에 없는 재료는 보관 구분 아이콘 `[가정]`
-| Review banner (결정할 재료 띠) — 2026-12-15 추가 | 최소 56, primary-tonal 바탕, 라운드 md, 안쪽 16×12 · 왼쪽 아이콘(icon/active) · "결정할 재료 N개" label-l on-primary-tonal · 오른쪽 "유통기한 7일 안 남았어요" body-2 + chevron | 기본·pressed(primary-tonal-pressed)·focus | S2 | 결정할 재료가 없으면 숨김. 누르면 S3 |
-| Action row (결정 행) — 2026-12-15 추가·수정 | 최소 56 · 첫 줄 이름 body-1 500 + 꼬리표 + 남은 날 · 둘째 줄 body-2 text/secondary(남긴 사람·날짜 / 정한 사람) · 오른쪽 sm 버튼 2개(간격 8) 또는 결과 꼬리표 | 정하기 전([버리기 secondary][쓰기 tonal]) · 쓰기로 정함(꼬리표 primary-tonal) · 버리기로 정함(꼬리표 surface-muted) · 처리 중 | S3 | 모든 행의 버튼 자리 같음. 정하면 버튼 없음 |
+| Ingredient card (재료 카드) — 2026-12-15 추가 | 2열(가로 (358-8)/2=175), surface, border-subtle 1px, 라운드 lg, 안쪽 16, 세로 간격 8 · 재료 그림 48×48 · 이름 label-l · 꼬리표 + 남은 날 | 기본·pressed(surface-muted)·focus·기한 지남(남은 날 error) | S2 | 카드 전체가 누르는 곳(→ S13). 그림은 재료별 일러스트 — 디자인 하네스 `work/fridge-mate/visual-assets/ingredients/STYLE.md`의 재료 일러스트 20종(Figma 04 Graphic). 세트에 없는 재료는 보관 구분 아이콘 `[가정]`
+| Review banner (곧 기한이 끝나요 띠) — 2026-12-22 수정 | 최소 56(두 줄이면 67), surface-subtle 바탕, 라운드 md, 안쪽 16×12 · 왼쪽 아이콘(icon/default) · "곧 기한이 끝나요 N개" label-l text/primary, 그 아래 "유통기한 7일 안 남았어요" body-2 text/secondary · 오른쪽 chevron | 기본·pressed(surface-muted)·focus | S2 | 그런 재료가 없으면 숨김. 누르면 S3 |
+| Action row (치우기 행) — 2026-12-15 추가·수정 | 최소 56 · 첫 줄 이름 body-1 500 + 꼬리표 + 남은 날 · 둘째 줄 body-2 text/secondary(남긴 사람·날짜 / 치운 사람) · 오른쪽 sm 버튼 2개(간격 8) 또는 결과 꼬리표 | 치우기 전([버렸어요 secondary][다 썼어요 tonal]) · 다 썼어요(primary-tonal) · 버렸어요(surface-muted) · 처리 중 | S3 | 모든 행의 버튼 자리 같음. 치우면 버튼 없음 |
 | Edit row (고른 재료 행) | 최소 56, 이름 · 꼬리표 · 남은 날 · 빼기 아이콘 버튼 | 기본·pressed·focus·고치는 중 | S1-2 | 행을 누르면 그 재료만 고치는 시트 |
 | Checkbox | 24, 라운드 xs, border-strong · 체크되면 primary 바탕 + 흰 check | 기본·체크·pressed·disabled·focus | S19 | 행 전체가 누르는 곳 |
 | Shopping row (살 것 행) | 체크박스 · 이름 body-1 · 담긴 이유 body-2 secondary · "빼기" 글자 버튼(Button secondary sm) | 기본·체크·pressed·focus | S19 | 밀어서 빼기는 없다. 빼기는 이 버튼 하나 (2026-12-16 사용자) |
@@ -203,9 +203,9 @@ PRD: 휴대폰 360~430px, iPhone Safari · Android Chrome. Figma 프레임 390px
 컴포넌트 수: 33
 
 ## 8. 문구 톤
-- 존댓말 수준: 해요체 ("남겼어요", "결정할 재료가 3개 있어요"). 현행 저장소 문구와 같은 톤. 명령보다 제안 ("~해 주세요"는 오류 해결 때만).
+- 존댓말 수준: 해요체 ("남겼어요", "곧 기한이 끝나는 재료가 3개 있어요"). 현행 저장소 문구와 같은 톤. 명령보다 제안 ("~해 주세요"는 오류 해결 때만).
 - 제목: 지금 할 일을 한 문장으로 ("무엇을 남길까요?", "3개를 남겨요").
-- 버튼 문구: 동사 또는 "~하기"로 끝내고, 개수가 있으면 넣는다 ("3개 남기기", "이번 주에 쓰기", "버리기", "꺼냈어요"처럼 완료를 알리는 버튼은 현행 그대로 과거형). "확인"·"예" 같은 뜻 없는 문구는 쓰지 않는다.
+- 버튼 문구: 동사 또는 "~하기"로 끝내고, 개수가 있으면 넣는다 ("3개 남기기", "다 썼어요", "버렸어요"처럼 완료를 알리는 버튼은 현행 그대로 과거형). "확인"·"예" 같은 뜻 없는 문구는 쓰지 않는다.
 - 결과 문구(토스트): 과거형 + 되돌리기 ("두부를 버렸어요 · 되돌리기").
 - 오류 문구: 무엇이 안 됐는지 + 어떻게 하면 되는지, 탓하지 않는다 ("저장하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.").
 - 숫자는 아라비아 숫자, 날짜는 "12월 20일(토)", 남은 날은 "D-3"·"오늘까지"·"기한 지남".

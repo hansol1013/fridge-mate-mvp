@@ -37,7 +37,7 @@ export async function deletePushSubscription(endpoint: unknown): Promise<boolean
 }
 
 /**
- * 시험 알림 (slices.md S15): 지금 로그인한 사람의 기기에만, 우리 가구의 결정할 재료 수로 보낸다.
+ * 시험 알림 (slices.md S15): 지금 로그인한 사람의 기기에만, 우리 가구의 곧 기한이 끝나는 재료 수로 보낸다.
  * 0개면 보내지 않는다 (금요일 밤 알림과 같은 규칙). 다른 사람의 기기로는 보낼 수 없다.
  */
 export async function sendTestPush(): Promise<

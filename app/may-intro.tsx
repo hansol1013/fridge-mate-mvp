@@ -176,8 +176,10 @@ export function MayIntro({ onDone, replay = false }: { onDone: () => void; repla
             {scene.face === "soon" && (
               <div className="flex min-h-14 w-full items-center gap-2 rounded-12 bg-background-gray-50 px-4 py-3">
                 <Icon name="notifications" size={20} className="text-icon-gray-600" />
-                <span className="text-label-l font-semibold text-font-gray-900">결정할 재료 2개</span>
-                <span className="ml-auto text-body-2 text-font-gray-700">유통기한 7일 안 남았어요</span>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="text-label-l font-semibold text-font-gray-900">곧 기한이 끝나요 2개</span>
+                  <span className="text-body-2 text-font-gray-700">유통기한 7일 안 남았어요</span>
+                </span>
               </div>
             )}
             {scene.face === "recommend" && (
