@@ -1,8 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { type PushState, isIOS, isStandalone, readPushState, subscribePush, toSaved } from "@/lib/push";
-import { BottomCta, InfoBox, Mascot, PageBody, PageIntro, Skeleton, StepList } from "@/app/components";
+import { BottomCta, InfoBox, PageBody, PageIntro, Skeleton, StepList } from "@/app/components";
 import { ToggleRow } from "@/app/toggle-row";
 import { button, errorText, helperText } from "@/app/ui";
 import { deletePushSubscription, savePushSubscription, sendTestPush } from "./actions";
@@ -189,7 +190,8 @@ function NotificationPreview() {
     <InfoBox testId="notify-preview">
       <p className="text-label-s font-medium text-font-gray-700">금요일 밤 8시에 이렇게 와요</p>
       <div className="flex items-center gap-3 rounded-8 bg-background-gray-0 p-3">
-        <Mascot size={40} />
+        {/* 알림에 실제로 나오는 앱 아이콘 */}
+        <Image src="/icon-192.png" alt="" width={40} height={40} unoptimized className="rounded-8" />
         <div className="min-w-0">
           <p className="text-label-m font-semibold text-font-gray-900">냉장고 메이트</p>
           <p className="text-body-2 text-font-gray-900">곧 기한이 끝나는 재료가 3개 있어요</p>

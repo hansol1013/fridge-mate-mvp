@@ -48,7 +48,8 @@ web
 ## Brand Commitments
 
 - 이름: **냉장고 메이트** (FRIDGE MATE).
-- 캐릭터: 메이(냉장고 불빛 요정, 3D). 재료를 안고 있고 표정 4종(기본·신선해요·추천해요·유통기한 임박). 파일 `public/may/`, 규칙 docs/07_design-rules.md "로고".
+- 캐릭터: 메이(냉장고 불빛 요정, 3D). 재료를 안고 있고 표정 4종(기본·신선해요·추천해요·유통기한 임박). 파일 `public/may/`, 규칙 docs/07_design-rules.md "캐릭터 메이".
+- 로고: 앱 화면은 한글 "냉장고 메이트", 영문 "Fridge Mate"도 있음 (심볼은 냉장고 손잡이와 문틈이 이어진 F, 2026-12-22). 코드 `app/logo.tsx`(한글), 규칙 docs/07_design-rules.md "로고 Fridge Mate". 메이는 로고가 아니라 안내 캐릭터다.
 - 말투: 해요체 ("남겼어요", "곧 기한이 끝나는 재료가 3개 있어요"). 명령보다 제안. "~해 주세요"는 오류 해결 때만.
 - 시각 규칙의 원본은 docs/07_design-rules.md와 docs/08_design-tokens.json이다.
 

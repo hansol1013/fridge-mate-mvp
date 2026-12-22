@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { type CodeState, type LoginState, sendLoginLink, verifyLoginCode } from "../auth-actions";
-import { BottomCta, IntroBlock } from "@/app/components";
+import { BottomCta, PageIntro } from "@/app/components";
 import { button, errorText, fieldLabel, input, notice } from "@/app/ui";
 import type { LoginError, SocialProvider } from "@/lib/social-login";
 import { SocialLogin } from "./social-login";
@@ -38,11 +38,11 @@ export function LoginForm({
   return (
     <div className="flex flex-1 flex-col">
       <div className="flex flex-col gap-6 px-4 pt-4">
-      {/* Figma S5-2 로그인 · 기본: 캐릭터 + 제목 */}
+      {/* Figma S5-2 로그인 · 기본: 제목 + 설명 (로고·캐릭터 없음) */}
       {social ? (
-        <IntroBlock title="로그인해요">비밀번호 없이 바로 로그인할 수 있어요.</IntroBlock>
+        <PageIntro title="로그인하고 가족과 함께해요">비밀번호 없이 바로 로그인할 수 있어요.</PageIntro>
       ) : (
-        <IntroBlock title="이메일로 로그인해요">메일로 로그인 링크를 보내 드려요. 비밀번호는 없어요.</IntroBlock>
+        <PageIntro title="로그인하고 가족과 함께해요">메일로 로그인 링크를 보내 드려요. 비밀번호는 없어요.</PageIntro>
       )}
       {next && (
         <p className={notice("info")}>
@@ -103,9 +103,9 @@ function SentStep({ email, next }: { email: string; next: string | null }) {
     <form data-testid="login-sent" action={action} noValidate className="flex flex-1 flex-col">
       <div className="flex flex-col gap-6 px-4 pt-4 pb-8">
       {/* Figma S5-2 로그인 · 보냄 */}
-      <IntroBlock title="메일함을 확인하세요">
+      <PageIntro title="메일함을 확인하세요">
         {email}으로 보낸 메일에서 [로그인하기]를 누르면 바로 들어와요.
-      </IntroBlock>
+      </PageIntro>
         <input type="hidden" name="email" value={email} />
         {next && <input type="hidden" name="next" value={next} />}
         <p className="text-body-2 text-font-gray-700">이 화면에서 로그인하려면 메일의 숫자 코드를 넣어 주세요</p>

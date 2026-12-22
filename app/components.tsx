@@ -114,7 +114,7 @@ export function EmptyState({
   );
 }
 
-/** 입구 화면 소개 (S5-2 로그인 · S5-3 첫 설정): 캐릭터 64 + 제목 + 설명, 캐릭터와 제목 사이 12 */
+/** 입구 화면 소개 (S5-3 첫 설정 · S9 초대 받기): 캐릭터 64 + 제목 + 설명, 캐릭터와 제목 사이 12 */
 export function IntroBlock({
   title,
   children,
@@ -136,7 +136,7 @@ export function IntroBlock({
   );
 }
 
-/** 큰 제목 + 설명 (Figma S9 옮길까요?·S10 알림 받기). 캐릭터 없음 */
+/** 큰 제목 + 설명 (Figma S5-2 로그인·S9 옮길까요?·S10 알림 받기). 캐릭터 없음 */
 export function PageIntro({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-2">

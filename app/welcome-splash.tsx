@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { Mascot } from "./components";
+import { Logo } from "./logo";
 import { MayIntro, hasSeenMayIntro } from "./may-intro";
 import { button, textLink } from "./ui";
 
@@ -19,11 +19,6 @@ import { button, textLink } from "./ui";
 
 const SEEN_KEY = "fridge-mate:splash-seen";
 const AUTO_CLOSE_MS = 1500;
-
-// 로고 글꼴(Jua · Fredoka)은 로고에서만 쓴다 (디자인 결정 2026-12-15). 로고 글자만 받는다.
-const LOGO_FONT_CSS =
-  "https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Jua&display=block&text=" +
-  encodeURIComponent("냉장고 메이트FRIDGE MATE");
 
 const noSubscribe = () => () => {};
 
@@ -98,19 +93,11 @@ export function WelcomeSplash({ loggedIn, pending = false }: { loggedIn: boolean
       className="fixed inset-0 z-40 flex justify-center bg-background-gray-0 md:bg-background-gray-100"
       onClick={loggedIn && !pending ? close : undefined}
     >
-      <link rel="stylesheet" href={LOGO_FONT_CSS} precedence="default" />
       <div className="flex w-full max-w-md flex-col bg-background-gray-0 md:shadow-level-2">
-        <div className="flex flex-1 flex-col items-center justify-center gap-8 px-4">
-          {/* Logo/Vertical (Figma 57:43): 캐릭터 136 + 냉장고 메이트 + FRIDGE MATE */}
-          <div className="flex flex-col items-center gap-1">
-            <Mascot size={136} />
-            <h1 className="font-[Jua] text-[48px] leading-[1.1] whitespace-nowrap text-font-gray-900">
-              냉장고 메이트
-            </h1>
-            <p className="font-[Fredoka] text-[12px] font-semibold tracking-[0.72px] text-font-gray-700">
-              FRIDGE MATE
-            </p>
-          </div>
+        <div className="flex flex-1 flex-col items-center justify-center gap-6 px-4 pt-2 pb-8">
+          <h1>
+            <Logo />
+          </h1>
           <p className="text-center text-body-1 text-font-gray-700">
             가족과 냉장고를 함께 쓰며
             <br />

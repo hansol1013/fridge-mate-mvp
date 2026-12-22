@@ -17,7 +17,7 @@ self.addEventListener("push", (event) => {
     self.registration.showNotification(title, {
       body: data.body || "",
       icon: "/icon-192.png",
-      badge: "/icon-192.png",
+      badge: "/badge-96.png", // 안드로이드 위쪽 줄에 뜨는 한 색 그림
       data: { url: data.url || "/" },
     }),
   );
