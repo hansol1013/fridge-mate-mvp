@@ -6,16 +6,19 @@ import { Icon } from "./components";
 import { badge, button, ingredientCard } from "./ui";
 
 // S5-1 메이 소개 "불이 켜지면" (Figma 198:2612 · 2622 · 2643 · 2685 · 2715, 2026-12-22 사용자)
-// - [로그인 없이 시작]을 처음 누른 사람에게 한 번만. 끝까지 보거나 건너뛰면 다시 나오지 않는다
+// - 로그인 안 한 사람이 앱을 처음 열면 환영 화면보다 먼저 한 번만. 끝까지 보거나 건너뛰면 환영 화면으로 가고 다시 나오지 않는다
 //   (우리 집 > 메이 소개 다시 보기로는 언제든 볼 수 있다: household/replay-may-intro.tsx)
 // - 불 꺼진 화면 → 1초 뒤(또는 누르면) 등불 빛이 커지면서 메이가 서서히 나타난다. 움직임 줄이기면 켜진 화면부터
-// - 버튼 또는 좌우로 밀기로 넘긴다. 메이는 늘 같은 자리·크기이고 표정과 재료만 바뀐다
+// - 버튼 또는 좌우로 밀기로 넘긴다. 메이는 늘 같은 자리·크기(140)이고 표정과 재료만 바뀐다
+// - 장면이 뜨면 카드 → 제목 → 설명이 위에서부터 하나씩 떠오른다. 움직임 줄이기면 바로 보인다
 // - 카드·띠는 설명용 그림이라 눌리지 않는다
 
 const SEEN_KEY = "fridge-mate:may-intro-seen";
 const LIGHT_ON_MS = 1000;
 const GLOW_MS = 2000; // 빛이 커지고 어둠이 다 걷히는 시간. 아래 delay + duration 의 끝과 같게
 const SWIPE_PX = 48;
+const RISE_STEP_MS = 150; // 하나씩 떠오르는 간격
+const RISE_AFTER_LIGHT_MS = 1500; // 첫 장면은 밝은 빛이 걷힐 즈음부터 떠오른다
 
 export function hasSeenMayIntro() {
   try {
@@ -40,24 +43,28 @@ const SCENES = [
     title: "안녕하세요, 메이예요",
     body: ["냉장고 문이 열리면", "불을 켜는 작은 요정이에요."],
     next: "반가워요",
+    textFrom: 0, // 제목이 몇 번째로 떠오르는지 (앞의 카드 다음)
   },
   {
     face: "fresh",
     title: "넣어 둔 재료를 기억해요",
     body: ["냉장고에 뭐가 있는지", "언제든 볼 수 있어요."],
     next: "다음",
+    textFrom: 4,
   },
   {
     face: "soon",
     title: "잊기 전에 알려드려요",
     body: ["기한이 7일 안으로 다가오면", "홈에 모아 둘게요."],
     next: "다음",
+    textFrom: 3,
   },
   {
     face: "recommend",
     title: "있는 재료로 요리를 찾아요",
     body: ["첫 재료를 넣으면", "바로 시작할 수 있어요."],
-    next: "첫 재료 넣기",
+    next: "시작하기",
+    textFrom: 3,
   },
 ] as const;
 
@@ -73,11 +80,13 @@ const FLOWING_ITEMS = [
 
 // replay: 우리 집에서 다시 볼 때. 건너뛰기와 마지막 버튼이 "닫기"가 된다
 export function MayIntro({ onDone, replay = false }: { onDone: () => void; replay?: boolean }) {
-  const [{ index, back }, setScene] = useState({ index: 0, back: false });
-  // 버튼을 누른 뒤에만 그려지므로 window 를 바로 볼 수 있다
+  const [index, setIndex] = useState(0);
+  // 브라우저에서만 그려지므로(welcome-splash.tsx) window 를 바로 볼 수 있다
   const [lit, setLit] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   // 어둠이 다 걷힐 때까지 true. 그동안은 버튼·밀기를 받지 않는다 (불을 켜려고 누른 것이 "반가워요"로 이어지지 않게)
   const [dark, setDark] = useState(!lit);
+  // 떠오르기 시작할 때까지 기다리는 시간. 불을 켜는 첫 장면만 길고, 한 번이라도 넘기면 0
+  const [riseWait, setRiseWait] = useState(lit ? 0 : RISE_AFTER_LIGHT_MS);
   const root = useRef<HTMLDivElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const scene = SCENES[index];
@@ -105,7 +114,17 @@ export function MayIntro({ onDone, replay = false }: { onDone: () => void; repla
   function move(step: 1 | -1) {
     const to = index + step;
     // 마지막 장면에서는 밀어도 나가지 않는다 (버튼으로만)
-    if (to >= 0 && to < SCENES.length) setScene({ index: to, back: step < 0 });
+    if (to < 0 || to >= SCENES.length) return;
+    setIndex(to);
+    setRiseWait(0);
+  }
+
+  // order 번째로 떠오른다. 불이 꺼져 있는 동안은 멈춰 있다
+  function rise(order: number): React.CSSProperties {
+    return {
+      animationDelay: `${riseWait + order * RISE_STEP_MS}ms`,
+      animationPlayState: lit ? "running" : "paused",
+    };
   }
 
   function onTouchEnd(e: React.TouchEvent) {
@@ -161,7 +180,7 @@ export function MayIntro({ onDone, replay = false }: { onDone: () => void; repla
 
       <div inert={dark} className="flex min-h-0 flex-1 flex-col">
         <div
-          className={`flex min-h-0 flex-1 flex-col items-center px-4 pt-12 [@media(max-height:700px)]:pt-4 ${
+          className={`flex min-h-0 flex-1 flex-col items-center px-4 pt-20 [@media(min-height:601px)_and_(max-height:740px)]:pt-8 [@media(max-height:600px)]:pt-2 ${
             dark ? "" : "overflow-x-hidden overflow-y-auto [scrollbar-width:none]"
           }`}
         >
@@ -169,28 +188,49 @@ export function MayIntro({ onDone, replay = false }: { onDone: () => void; repla
           <div
             key={index}
             aria-live="polite"
-            style={{ "--slide-from": back ? "-32px" : "32px" } as React.CSSProperties}
-            className="flex w-full shrink-0 animate-slide-in flex-col items-center gap-6 pt-4 [@media(max-height:700px)]:gap-3 [@media(max-height:700px)]:pt-3"
+            className={`flex w-full shrink-0 flex-col items-center gap-8 [@media(max-height:740px)]:gap-5 [@media(max-height:740px)]:pt-4 ${
+              scene.face === "default" ? "pt-8" : "pt-6"
+            }`}
           >
-            {scene.face === "fresh" && <FlowingItems />}
+            {scene.face === "fresh" && <FlowingItems rise={rise} />}
             {scene.face === "soon" && (
-              <div className="flex min-h-14 w-full items-center gap-2 rounded-12 bg-background-gray-50 px-4 py-3">
-                <Icon name="notifications" size={20} className="text-icon-gray-600" />
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="text-label-l font-semibold text-font-gray-900">곧 기한이 끝나요 2개</span>
-                  <span className="text-body-2 text-font-gray-700">유통기한 7일 안 남았어요</span>
-                </span>
+              <div className="flex w-full flex-col gap-2">
+                {[2, 3].map((count, i) => (
+                  <div
+                    key={count}
+                    style={rise(i + 1)}
+                    className="flex min-h-[73px] animate-rise items-center gap-3 rounded-12 bg-background-gray-50 px-4 py-3"
+                  >
+                    <Icon name="notifications" className="text-icon-gray-600" />
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="text-label-l font-semibold text-font-gray-900">곧 기한이 끝나요 {count}개</span>
+                      <span className="text-body-2 text-font-gray-700">유통기한 7일 안 남았어요</span>
+                    </span>
+                    <Icon name="chevron_right" size={20} className="text-icon-gray-600" />
+                  </div>
+                ))}
               </div>
             )}
             {scene.face === "recommend" && (
-              <div className="flex w-full flex-col gap-1 rounded-16 border border-border-gray-200 bg-background-gray-0 px-4 py-3">
-                <span className="text-label-l font-semibold text-font-gray-900">계란찜</span>
-                <span className="text-body-2 text-font-gray-700">재료 2/2</span>
+              <div className="flex w-full flex-col gap-2">
+                {["계란찜", "두부조림"].map((name, i) => (
+                  <div
+                    key={name}
+                    style={rise(i + 1)}
+                    className="flex animate-rise items-center gap-3 rounded-16 border border-border-gray-200 bg-background-gray-0 px-4 py-3"
+                  >
+                    <span className="flex min-w-0 flex-1 flex-col gap-1">
+                      <span className="text-label-l font-semibold text-font-gray-900">{name}</span>
+                      <span className="text-body-2 text-font-gray-700">재료 2/2</span>
+                    </span>
+                    <Icon name="chevron_right" size={20} className="text-icon-gray-600" />
+                  </div>
+                ))}
               </div>
             )}
-            <div className="flex flex-col gap-2 text-center">
-              <h1 className="text-tutie-1 font-semibold text-font-gray-900">{scene.title}</h1>
-              <p className="text-body-1 text-font-gray-700">
+            <div className="flex flex-col gap-3 text-center [@media(max-height:740px)]:gap-2">
+              <h1 style={rise(scene.textFrom)} className="animate-rise text-tutie-1 font-semibold text-font-gray-900">{scene.title}</h1>
+              <p style={rise(scene.textFrom + 1)} className="animate-rise text-body-1 text-font-gray-700">
                 {scene.body[0]}
                 <br />
                 {scene.body[1]}
@@ -223,7 +263,7 @@ function May({ index, lit, dark }: { index: number; lit: boolean; dark: boolean 
     <div
       aria-hidden
       data-testid="may"
-      className={`relative aspect-square h-[min(220px,26dvh)] shrink-0 [@media(max-height:700px)]:h-[24dvh] ${dark ? "z-[11]" : ""}`}
+      className={`relative aspect-square h-[140px] shrink-0 [@media(max-height:600px)]:h-[100px] ${dark ? "z-[11]" : ""}`}
     >
       {/* 등불(그림의 71.8%, 16.2%)에서 커지는 빛. 어둠보다 위, 메이보다 뒤 */}
       {dark && (
@@ -266,8 +306,8 @@ function May({ index, lit, dark }: { index: number; lit: boolean; dark: boolean 
       </div>
       {/* 꼬리표는 모자 왼쪽 빈 자리에 둔다 (메이를 밀거나 모자를 가리지 않게) */}
       <span
-        className={`absolute top-0 right-[54%] z-[2] rounded-full bg-gray-900 px-4 py-2 text-label-m font-semibold whitespace-nowrap text-font-w-gray-0 transition-opacity duration-300 ${
-          SCENES[index].face === "soon" ? "" : "opacity-0"
+        className={`absolute top-0 right-[54%] z-[2] rounded-full bg-gray-900 px-4 py-2 text-label-m font-semibold whitespace-nowrap text-font-w-gray-0 ${
+          SCENES[index].face === "soon" ? "animate-rise" : "opacity-0 transition-opacity duration-300"
         }`}
       >
         우유 · 내일까지
@@ -279,7 +319,7 @@ function May({ index, lit, dark }: { index: number; lit: boolean; dark: boolean 
             lit ? "opacity-0" : ""
           }`}
         >
-          <span className="absolute -inset-[14px] rounded-full bg-[radial-gradient(closest-side,#fff7b8,#ffe06b)]" />
+          <span className="absolute -inset-[10px] rounded-full bg-[radial-gradient(closest-side,#fff7b8,#ffe06b)]" />
         </span>
       )}
     </div>
@@ -287,12 +327,13 @@ function May({ index, lit, dark }: { index: number; lit: boolean; dark: boolean 
 }
 
 // 재료 카드가 왼쪽으로 끊김 없이 흘러간다 (같은 묶음 두 개를 이어 반만큼 옮긴다). 움직임 줄이기면 멈춰 있다
-function FlowingItems() {
+// 처음 보이는 네 장은 왼쪽부터 하나씩 떠오른다 (아래 pb-4 는 떠오르는 동안 카드 밑이 잘리지 않게)
+function FlowingItems({ rise }: { rise: (order: number) => React.CSSProperties }) {
   return (
-    <div aria-hidden data-testid="flowing-items" className="-mx-4 w-[calc(100%+2rem)] overflow-hidden">
+    <div aria-hidden data-testid="flowing-items" className="-mx-4 -mb-4 w-[calc(100%+2rem)] overflow-hidden pb-4">
       <div className="flex w-max motion-safe:animate-flow-left">
         {[...FLOWING_ITEMS, ...FLOWING_ITEMS].map((item, i) => (
-          <div key={i} className="shrink-0 pr-2">
+          <div key={i} style={i < 4 ? rise(i) : undefined} className={`shrink-0 pr-2 ${i < 4 ? "animate-rise" : ""}`}>
             <div className={`${ingredientCard} w-36`}>
               <Image
                 src={`/ingredients/${item.icon}.png`}

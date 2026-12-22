@@ -156,11 +156,11 @@
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-8px); }
   }
-  /* S5-1 메이 소개 (2026-12-22): 재료 카드가 왼쪽으로 흐름 · 장면이 옆에서 밀려 들어옴 */
+  /* S5-1 메이 소개 (2026-12-22): 재료 카드가 왼쪽으로 흐름 · 장면의 부품이 하나씩 떠오름 */
   --animate-flow-left: flow-left 24s linear infinite;
   @keyframes flow-left { to { transform: translateX(-50%); } }
-  --animate-slide-in: slide-in 300ms ease-out;
-  @keyframes slide-in { from { opacity: 0; transform: translateX(var(--slide-from, 32px)); } }
+  --animate-rise: rise 500ms ease-out both;
+  @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
 }
 
 body {
@@ -195,6 +195,7 @@ body {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
   }
 }
