@@ -40,5 +40,5 @@ export async function undoClearItem(key: string, action: ClearAction, server: bo
 /** 토스트 문구. 살 것은 로그인 뒤에만 있다 */
 export function clearedText(item: ViewItem, action: ClearAction, server: boolean): string {
   if (action === "discard") return `${object(item.name)} 버렸어요`;
-  return server ? "살 것에 담았어요" : "다 썼어요. 로그인하면 살 것에 모아 줘요";
+  return server ? "살 것에 담았어요" : "다 썼어요. 로그인한 뒤부터 살 것에 담겨요";
 }
