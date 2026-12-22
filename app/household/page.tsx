@@ -10,6 +10,7 @@ import { LocalNotice } from "../local-notice";
 import { MemberList } from "./member-list";
 import { InviteBox } from "./invite-box";
 import { NotifySetting } from "./notify-setting";
+import { ReplayMayIntro } from "./replay-may-intro";
 import { vapidPublicKey } from "@/lib/vapid";
 import { button, helperText, listRow, pageMain, textLink } from "@/app/ui";
 
@@ -42,6 +43,7 @@ async function Household() {
           testId="household-guest"
           description="가족을 초대하면 같은 냉장고를 같이 보고 함께 정해요"
         />
+        <ReplayMayIntro />
       </>
     );
   }
@@ -108,6 +110,7 @@ async function Household() {
           내 정보·계정
           <Icon name="chevron_right" className="text-icon-gray-600" />
         </Link>
+        <ReplayMayIntro />
       </section>
     </div>
   );

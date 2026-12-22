@@ -7,12 +7,14 @@ import { badge, button, ingredientCard } from "./ui";
 
 // S5-1 메이 소개 "불이 켜지면" (Figma 198:2612 · 2622 · 2643 · 2685 · 2715, 2026-12-22 사용자)
 // - [로그인 없이 시작]을 처음 누른 사람에게 한 번만. 끝까지 보거나 건너뛰면 다시 나오지 않는다
-// - 불 꺼진 화면 → 1초 뒤(또는 누르면) 불이 켜지며 메이가 나타난다. 움직임 줄이기면 켜진 화면부터
-// - 버튼 또는 좌우로 밀기로 넘긴다. 카드·띠는 설명용 그림이라 눌리지 않는다
+//   (우리 집 > 메이 소개 다시 보기로는 언제든 볼 수 있다: household/replay-may-intro.tsx)
+// - 불 꺼진 화면 → 1초 뒤(또는 누르면) 냉장고 문이 열리듯 어둠이 젖혀지며 메이가 나타난다. 움직임 줄이기면 켜진 화면부터
+// - 버튼 또는 좌우로 밀기로 넘긴다. 메이는 늘 같은 자리·크기이고 표정과 재료만 바뀐다
+// - 카드·띠는 설명용 그림이라 눌리지 않는다
 
 const SEEN_KEY = "fridge-mate:may-intro-seen";
 const LIGHT_ON_MS = 1000;
-const FADE_MS = 700; // 아래 duration-700 과 같게
+const DOOR_MS = 1200; // 아래 duration-[1200ms] 와 같게
 const SWIPE_PX = 48;
 
 export function hasSeenMayIntro() {
@@ -59,15 +61,27 @@ const SCENES = [
   },
 ] as const;
 
-export function MayIntro({ onDone }: { onDone: () => void }) {
-  const [index, setIndex] = useState(0);
+// 2번 장면에서 왼쪽으로 흘러가는 재료 (설명용 예시)
+const FLOWING_ITEMS = [
+  { icon: "egg", name: "달걀", storage: "냉장", dday: "D-9" },
+  { icon: "green-onion", name: "대파", storage: "신선", dday: "D-12" },
+  { icon: "tofu", name: "두부", storage: "냉장", dday: "D-8" },
+  { icon: "carrot", name: "당근", storage: "신선", dday: "D-14" },
+  { icon: "dumpling", name: "만두", storage: "냉동", dday: "D-40" },
+  { icon: "onion", name: "양파", storage: "신선", dday: "D-20" },
+];
+
+// replay: 우리 집에서 다시 볼 때. 건너뛰기와 마지막 버튼이 "닫기"가 된다
+export function MayIntro({ onDone, replay = false }: { onDone: () => void; replay?: boolean }) {
+  const [{ index, back }, setScene] = useState({ index: 0, back: false });
   // 버튼을 누른 뒤에만 그려지므로 window 를 바로 볼 수 있다
   const [lit, setLit] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  // 어둠이 다 걷힐 때까지 true. 그동안은 버튼·밀기를 받지 않는다 (불을 켜려고 누른 것이 "반가워요"로 이어지지 않게)
+  // 문이 다 열릴 때까지 true. 그동안은 버튼·밀기를 받지 않는다 (불을 켜려고 누른 것이 "반가워요"로 이어지지 않게)
   const [dark, setDark] = useState(!lit);
   const root = useRef<HTMLDivElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const scene = SCENES[index];
+  const last = index === SCENES.length - 1;
 
   useEffect(() => root.current?.focus(), []);
 
@@ -79,7 +93,7 @@ export function MayIntro({ onDone }: { onDone: () => void }) {
 
   useEffect(() => {
     if (!lit || !dark) return;
-    const t = setTimeout(() => setDark(false), FADE_MS);
+    const t = setTimeout(() => setDark(false), DOOR_MS);
     return () => clearTimeout(t);
   }, [lit, dark]);
 
@@ -88,9 +102,10 @@ export function MayIntro({ onDone }: { onDone: () => void }) {
     onDone();
   }
 
-  function next() {
-    if (index === SCENES.length - 1) finish();
-    else setIndex(index + 1);
+  function move(step: 1 | -1) {
+    const to = index + step;
+    // 마지막 장면에서는 밀어도 나가지 않는다 (버튼으로만)
+    if (to >= 0 && to < SCENES.length) setScene({ index: to, back: step < 0 });
   }
 
   function onTouchEnd(e: React.TouchEvent) {
@@ -100,8 +115,7 @@ export function MayIntro({ onDone }: { onDone: () => void }) {
     const dx = e.changedTouches[0].clientX - from.x;
     const dy = e.changedTouches[0].clientY - from.y;
     if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) < Math.abs(dy)) return;
-    // 마지막 장면에서는 밀어도 나가지 않는다 (버튼으로만)
-    setIndex((i) => Math.min(Math.max(i + (dx < 0 ? 1 : -1), 0), SCENES.length - 1));
+    move(dx < 0 ? 1 : -1);
   }
 
   return (
@@ -118,8 +132,10 @@ export function MayIntro({ onDone }: { onDone: () => void }) {
           e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
       }}
       onTouchEnd={onTouchEnd}
-      className="relative flex min-h-0 flex-1 touch-pan-y flex-col overflow-hidden outline-none"
+      className="relative isolate flex min-h-0 flex-1 touch-pan-y flex-col overflow-hidden bg-background-gray-0 outline-none"
     >
+      {dark && <FridgeDoor open={lit} />}
+
       <div className="flex h-header shrink-0 items-center justify-end px-4">
         <button
           type="button"
@@ -131,30 +147,24 @@ export function MayIntro({ onDone }: { onDone: () => void }) {
             lit ? "text-primary-800 hover:text-primary-900" : "text-font-w-gray-0"
           }`}
         >
-          건너뛰기
+          {replay ? "닫기" : "건너뛰기"}
         </button>
       </div>
 
       <div inert={dark} className="flex min-h-0 flex-1 flex-col">
-        {/* 어두울 때는 스크롤 칸으로 두지 않는다 (어둠이 화면 전체를 덮어야 해서 잘리면 안 된다) */}
         <div
-          className={`flex min-h-0 flex-1 flex-col items-center gap-6 px-4 [@media(max-height:700px)]:gap-3 ${
-            dark ? "" : "overflow-y-auto [scrollbar-width:none]"
+          className={`flex min-h-0 flex-1 flex-col items-center px-4 pt-4 ${
+            dark ? "" : "overflow-x-hidden overflow-y-auto [scrollbar-width:none]"
           }`}
         >
-          <div className="flex min-h-[min(440px,54dvh)] w-full shrink-0 flex-col items-center justify-center gap-4">
-            {scene.face === "soon" && (
-              <span className="rounded-full bg-gray-900 px-4 py-2 text-label-m font-semibold text-font-w-gray-0">
-                우유 · 내일까지
-              </span>
-            )}
-            <May index={index} lit={lit} dark={dark} />
-            {scene.face === "fresh" && (
-              <div className="grid w-full grid-cols-2 gap-2">
-                <SampleItem src="/ingredients/egg.png" name="달걀" storage="냉장" dday="D-9" />
-                <SampleItem src="/ingredients/green-onion.png" name="대파" storage="신선" dday="D-12" />
-              </div>
-            )}
+          <May index={index} dark={dark} lit={lit} />
+          <div
+            key={index}
+            aria-live="polite"
+            style={{ "--slide-from": back ? "-32px" : "32px" } as React.CSSProperties}
+            className="flex w-full shrink-0 animate-slide-in flex-col items-center gap-6 pt-4 [@media(max-height:700px)]:gap-3 [@media(max-height:700px)]:pt-3"
+          >
+            {scene.face === "fresh" && <FlowingItems />}
             {scene.face === "soon" && (
               <div className="flex min-h-14 w-full items-center gap-2 rounded-12 bg-background-gray-50 px-4 py-3">
                 <Icon name="notifications" size={20} className="text-icon-gray-600" />
@@ -168,14 +178,14 @@ export function MayIntro({ onDone }: { onDone: () => void }) {
                 <span className="text-body-2 text-font-gray-700">재료 2/2</span>
               </div>
             )}
-          </div>
-          <div aria-live="polite" className="flex shrink-0 flex-col gap-2 text-center">
-            <h1 className="text-tutie-1 font-semibold text-font-gray-900">{scene.title}</h1>
-            <p className="text-body-1 text-font-gray-700">
-              {scene.body[0]}
-              <br />
-              {scene.body[1]}
-            </p>
+            <div className="flex flex-col gap-2 text-center">
+              <h1 className="text-tutie-1 font-semibold text-font-gray-900">{scene.title}</h1>
+              <p className="text-body-1 text-font-gray-700">
+                {scene.body[0]}
+                <br />
+                {scene.body[1]}
+              </p>
+            </div>
           </div>
         </div>
 
@@ -184,12 +194,12 @@ export function MayIntro({ onDone }: { onDone: () => void }) {
             {SCENES.map((s, i) => (
               <span
                 key={s.face}
-                className={`h-2 w-2 rounded-full transition-colors ${i === index ? "bg-primary-800" : "bg-border-gray-200"}`}
+                className={`h-2 w-2 rounded-full transition-colors duration-300 ${i === index ? "bg-primary-800" : "bg-border-gray-200"}`}
               />
             ))}
           </div>
-          <button type="button" onClick={next} className={button("primary", "md", "w-full")}>
-            {scene.next}
+          <button type="button" onClick={last ? finish : () => move(1)} className={button("primary", "md", "w-full")}>
+            {last && replay ? "닫기" : scene.next}
           </button>
         </div>
       </div>
@@ -197,14 +207,37 @@ export function MayIntro({ onDone }: { onDone: () => void }) {
   );
 }
 
-// 메이 그림 4장을 겹쳐 두고 지금 것만 보인다 (넘길 때 그림이 늦게 뜨지 않게 미리 받는다)
+// 불 꺼진 냉장고 문: 왼쪽을 축으로 뒤로 젖혀지고, 뒤에 차 있던 노란 빛이 걷힌다
+function FridgeDoor({ open }: { open: boolean }) {
+  return (
+    <>
+      <span
+        aria-hidden
+        className={`pointer-events-none absolute inset-0 z-[5] bg-[#fff3c0] transition-opacity delay-300 duration-[900ms] ${
+          open ? "opacity-0" : ""
+        }`}
+      />
+      <span
+        aria-hidden
+        className={`pointer-events-none absolute inset-0 z-10 origin-left bg-gray-900 shadow-[0_0_64px_16px_rgba(255,226,130,0.9)] transition-transform duration-[1200ms] ease-in-out backface-hidden ${
+          open
+            ? "[transform:perspective(1200px)_rotateY(90deg)]"
+            : "[transform:perspective(1200px)_rotateY(0deg)]"
+        }`}
+      />
+    </>
+  );
+}
+
+// 메이: 장면이 바뀌어도 같은 자리·크기. 새 표정이 위로 떠오른 뒤에 앞 표정을 지워 몸이 깜빡이지 않게 한다
 function May({ index, lit, dark }: { index: number; lit: boolean; dark: boolean }) {
   return (
     <div
       aria-hidden
-      className={`relative aspect-square shrink-0 ${index === 0 ? "h-[min(300px,38dvh)]" : "h-[min(240px,28dvh)]"}`}
+      data-testid="may"
+      className="relative aspect-square h-[min(280px,33dvh)] shrink-0 [@media(max-height:700px)]:h-[26dvh]"
     >
-      <span className="absolute -inset-[18%] rounded-full bg-[radial-gradient(closest-side,rgba(255,230,140,0.55),rgba(255,242,190,0))]" />
+      <span className="absolute -inset-[12%] rounded-full bg-[radial-gradient(closest-side,rgba(255,230,140,0.55),rgba(255,242,190,0))]" />
       {SCENES.map((s, i) => (
         <Image
           key={s.face}
@@ -215,39 +248,60 @@ function May({ index, lit, dark }: { index: number; lit: boolean; dark: boolean 
           unoptimized
           loading="eager"
           draggable={false}
-          className={`absolute inset-0 h-full w-full ${i === index ? "" : "invisible"}`}
+          className={`absolute inset-0 h-full w-full transition-opacity ${
+            i === index ? "z-[1] duration-300" : "opacity-0 delay-300 duration-0"
+          }`}
         />
       ))}
-      {/* 불 꺼진 화면: 메이의 등불 자리(그림의 71.8%, 16.2%)를 가운데로 어둠과 빛을 둔다.
-          다 걷히면 없앤다 (크기가 커서 스크롤 길이를 늘린다) */}
+      {/* 꼬리표는 모자 왼쪽 빈 자리에 둔다 (메이를 밀거나 모자를 가리지 않게) */}
+      <span
+        className={`absolute top-[6%] right-[52%] z-[2] rounded-full bg-gray-900 px-4 py-2 text-label-m font-semibold whitespace-nowrap text-font-w-gray-0 transition-opacity duration-300 ${
+          SCENES[index].face === "soon" ? "" : "opacity-0"
+        }`}
+      >
+        우유 · 내일까지
+      </span>
+      {/* 불 꺼진 화면의 등불: 메이의 등불 자리(그림의 71.8%, 16.2%) */}
       {dark && (
         <span
-          className={`pointer-events-none absolute top-[16.2%] left-[71.8%] z-10 transition-opacity duration-700 ${
+          className={`pointer-events-none absolute top-[16.2%] left-[71.8%] z-[15] transition-opacity duration-500 ${
             lit ? "opacity-0" : ""
           }`}
         >
-          <span className="absolute -inset-[200vmax] bg-gray-900" />
-          <span
-            className={`absolute -inset-[190px] rounded-full bg-[radial-gradient(closest-side,rgba(255,224,115,0.55),rgba(255,224,115,0.22)_35%,rgba(255,224,115,0))] transition-transform duration-700 ${
-              lit ? "scale-[3]" : ""
-            }`}
-          />
-          <span className="absolute -inset-[15px] rounded-full bg-[radial-gradient(closest-side,#fff7b8,#ffe06b)]" />
+          <span className="absolute -inset-[190px] rounded-full bg-[radial-gradient(closest-side,rgba(255,224,115,0.55),rgba(255,224,115,0.22)_35%,rgba(255,224,115,0))]" />
+          <span className="absolute -inset-[14px] rounded-full bg-[radial-gradient(closest-side,#fff7b8,#ffe06b)]" />
         </span>
       )}
     </div>
   );
 }
 
-function SampleItem({ src, name, storage, dday }: { src: string; name: string; storage: string; dday: string }) {
+// 재료 카드가 왼쪽으로 끊김 없이 흘러간다 (같은 묶음 두 개를 이어 반만큼 옮긴다). 움직임 줄이기면 멈춰 있다
+function FlowingItems() {
   return (
-    <div className={ingredientCard}>
-      <Image src={src} alt="" width={40} height={40} loading="eager" className="h-10 w-10 object-contain" />
-      <span className="text-label-l font-semibold text-font-gray-900">{name}</span>
-      <span className="flex items-center gap-2">
-        <span className={badge}>{storage}</span>
-        <span className="text-body-2 text-font-gray-700">{dday}</span>
-      </span>
+    <div aria-hidden data-testid="flowing-items" className="-mx-4 w-[calc(100%+2rem)] overflow-hidden">
+      <div className="flex w-max motion-safe:animate-flow-left">
+        {[...FLOWING_ITEMS, ...FLOWING_ITEMS].map((item, i) => (
+          <div key={i} className="shrink-0 pr-2">
+            <div className={`${ingredientCard} w-36`}>
+              <Image
+                src={`/ingredients/${item.icon}.png`}
+                alt=""
+                width={40}
+                height={40}
+                loading="eager"
+                draggable={false}
+                className="h-10 w-10 object-contain"
+              />
+              <span className="text-label-l font-semibold text-font-gray-900">{item.name}</span>
+              <span className="flex items-center gap-2">
+                <span className={badge}>{item.storage}</span>
+                <span className="text-body-2 text-font-gray-700">{item.dday}</span>
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
