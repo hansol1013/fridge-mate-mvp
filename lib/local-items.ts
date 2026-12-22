@@ -13,11 +13,13 @@ export type LocalItem = {
   /** 유통기한 "YYYY-MM-DD". null 이면 "기한 없음" */
   expires_on: string | null;
   created_at: string;
-  // S3·S4에서 쓰는 칸 (지금은 비어 있음)
+  // 버렸어요: decision="discard" + done_at. "use"는 예전 "이번 주에 쓰기" 기록이고 화면에서는 보지 않는다 (2026-12-19)
   decision: "use" | "discard" | null;
   decided_at: string | null;
   use_by: string | null;
   done_at: string | null;
+  /** 다 쓴 시각. 예전에 저장한 재료에는 이 칸이 없다 */
+  used_up_at?: string | null;
 };
 
 const ITEMS_KEY = "fridge-mate:items";
@@ -127,39 +129,32 @@ export function removeItems(localIds: string[]): void {
   writeItems(readItems().filter((item) => !ids.has(item.local_id)));
 }
 
-/**
- * "이번 주에 쓰기" / "버리기"를 정한다 (S3, decisions.md D10·D11 2026-12-15).
- * 정하면 끝: 버리기는 끝낸 시각도 함께 적어 냉장고에서 빠진다(기록은 남김).
- * 유통기한은 바꾸지 않는다. useBy 는 "쓰기"일 때 이번 주 일요일.
- */
-export function decideItem(
-  localId: string,
-  decision: "use" | "discard",
-  useBy: string | null,
-): void {
-  const now = new Date().toISOString();
-  const items = readItems().map((item) =>
-    item.local_id === localId
-      ? {
-          ...item,
-          decision,
-          decided_at: now,
-          use_by: decision === "use" ? useBy : null,
-          done_at: decision === "discard" ? now : null,
-        }
-      : item,
-  );
-  writeItems(items);
+function patchItem(localId: string, patch: Partial<LocalItem>): void {
+  writeItems(readItems().map((item) => (item.local_id === localId ? { ...item, ...patch } : item)));
 }
 
-/** 정한 것 되돌리기 (토스트 "되돌리기"): 정하기 전으로 */
-export function undecideItem(localId: string): void {
-  const items = readItems().map((item) =>
-    item.local_id === localId
-      ? { ...item, decision: null, decided_at: null, use_by: null, done_at: null }
-      : item,
-  );
-  writeItems(items);
+/** "다 썼어요": 다 쓴 시각을 적어 냉장고에서 뺀다. 기록은 남긴다 (S3·S13, decisions.md D11 2026-12-19) */
+export function markItemUsedUp(localId: string): void {
+  patchItem(localId, { used_up_at: new Date().toISOString() });
+}
+
+/** "버렸어요": 버린 시각을 적어 냉장고에서 뺀다. 서버와 같은 칸(decision=discard + done_at)을 쓴다 */
+export function discardItem(localId: string): void {
+  const now = new Date().toISOString();
+  patchItem(localId, { decision: "discard", decided_at: now, use_by: null, done_at: now });
+}
+
+/** 다 썼어요·버렸어요 되돌리기 (토스트 "되돌리기") */
+export function restoreItem(localId: string): void {
+  patchItem(localId, { decision: null, decided_at: null, use_by: null, done_at: null, used_up_at: null });
+}
+
+/**
+ * 로그인할 때 서버로 옮길 재료. 다 쓴 재료는 옮기지 않는다 [가정]
+ * 예전 방식으로 쓰기로 정하고 꺼낸 재료(decision=use + done_at)도 옮기지 않는다: 옮기면 냉장고에 되살아난다
+ */
+export function readItemsToImport(): LocalItem[] {
+  return readItems().filter((item) => !item.used_up_at && !(item.done_at && item.decision !== "discard"));
 }
 
 /** 서버(내 가구)로 옮긴 뒤 휴대폰 재료를 비운다 (S6). 마지막으로 고른 구분은 남긴다. */

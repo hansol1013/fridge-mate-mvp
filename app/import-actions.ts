@@ -48,13 +48,12 @@ export async function importLocalItems(raw: unknown): Promise<ImportResult> {
     if (!localId || localId.length > 64 || !name || name.length > 50) continue;
     if (!storage || !(STORAGES as readonly string[]).includes(storage)) continue;
 
-    let decision = entry.decision === "use" || entry.decision === "discard" ? entry.decision : null;
-    let decidedAt = decision ? isoOrNull(entry.decided_at) ?? new Date().toISOString() : null;
-    const useBy = decision === "use" ? dateOrNull(entry.use_by) : null;
-    if (decision === "use" && !useBy) {
-      decision = null;
-      decidedAt = null;
-    }
+    // 이미 냉장고에서 빠진 재료(다 씀, 예전 방식으로 꺼냄)는 옮기지 않는다 (lib/local-items.ts readItemsToImport 와 같은 규칙)
+    if (entry.used_up_at || (entry.done_at && entry.decision !== "discard")) continue;
+
+    // 버린 재료만 결과를 함께 옮긴다. 예전 "이번 주에 쓰기"는 없는 것으로 본다 (decisions.md 2026-12-19)
+    const decision = entry.decision === "discard" ? "discard" : null;
+    const decidedAt = decision ? isoOrNull(entry.decided_at) ?? new Date().toISOString() : null;
     // 끝냄은 정한 재료에만 있다 (DB 규칙과 같게, 하나라도 어긋나면 전체 옮기기가 실패하므로)
     const doneAt = decision ? isoOrNull(entry.done_at) : null;
 
@@ -69,7 +68,6 @@ export async function importLocalItems(raw: unknown): Promise<ImportResult> {
       decision,
       decided_by: decision ? userId : null,
       decided_at: decidedAt,
-      use_by: useBy,
       done_at: doneAt,
       done_by: doneAt ? userId : null,
     });

@@ -35,7 +35,7 @@ self.addEventListener("notificationclick", (event) => {
     .catch(() => undefined);
   event.waitUntil(
     remember.then(() => self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
-      // 열린 앱 화면이 있으면 앞으로 가져와 알림 주소로 옮긴다 (S15: 결정할 재료 /decide).
+      // 열린 앱 화면이 있으면 앞으로 가져와 알림 주소로 옮긴다 (S15: 곧 기한이 끝나요 /decide).
       // 아이폰은 client.navigate 가 잘 듣지 않으므로 화면에 메시지도 보낸다 (app/sw-navigate.tsx).
       const client = list.find((c) => c.url.startsWith(self.location.origin));
       if (client) {

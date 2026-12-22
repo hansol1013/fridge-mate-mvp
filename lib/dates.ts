@@ -98,10 +98,3 @@ export function dDay(expiresOn: string | null, today: string): {
   if (left === 0) return { text: "오늘까지", tone: "soon" };
   return { text: `D-${left}`, tone: left <= 7 ? "soon" : "relaxed" };
 }
-
-/** 이번 주 일요일. 오늘이 일요일이면 오늘 (decisions.md D10) */
-export function thisSunday(today: string): string {
-  const { y, m, d } = parse(today);
-  const weekday = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); // 0 = 일요일
-  return addDays(today, weekday === 0 ? 0 : 7 - weekday);
-}

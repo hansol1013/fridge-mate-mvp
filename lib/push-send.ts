@@ -2,35 +2,35 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { sendNotification } from "web-push";
 import { addDays, todayKst } from "./dates";
-import { DECIDE_DAYS_BEFORE } from "./inventory";
+import { SOON_DAYS_BEFORE } from "./inventory";
 import { vapidPrivateKey, vapidPublicKey } from "./vapid";
 
-// 금요일 밤 "결정할 재료가 N개 있어요" 알림 보내기 (slices.md S15, decisions.md D9·D15)
+// 금요일 밤 "곧 기한이 끝나는 재료가 N개 있어요" 알림 보내기 (slices.md S15, decisions.md D9·D15)
 
 export type Subscription = { endpoint: string; p256dh: string; auth: string };
 
-/** 알림 내용. 누르면 결정할 재료 화면(S3)이 열린다 (public/sw.js 가 url 을 연다) */
+/** 알림 내용. 누르면 곧 기한이 끝나요 화면(S3)이 열린다 (public/sw.js 가 url 을 연다) */
 export function decideMessage(count: number) {
-  return { title: "냉장고 메이트", body: `결정할 재료가 ${count}개 있어요`, url: "/decide" };
+  return { title: "냉장고 메이트", body: `곧 기한이 끝나는 재료가 ${count}개 있어요`, url: "/decide" };
 }
 
 /**
- * 가구별 결정할 재료 수. 규칙은 lib/inventory.ts needsDecision 과 같다:
- * 끝내지 않고, 지우지 않고, 아직 정하지 않았고, 유통기한이 있고, 오늘(한국) ≥ 유통기한 − 7일.
+ * 가구별 곧 기한이 끝나는 재료 수. 규칙은 lib/inventory.ts endsSoon 과 같다:
+ * 버리지 않고, 지우지 않고, 다 쓰지 않았고, 유통기한이 있고, 오늘(한국) ≥ 유통기한 − 7일.
  * 서버 열쇠(관리자)로 부르면 모든 가구, 로그인한 사람으로 부르면 RLS 로 내 가구만 센다.
  */
 export async function countDecideByHousehold(supabase: SupabaseClient): Promise<Map<string, number>> {
-  const lastDay = addDays(todayKst(), DECIDE_DAYS_BEFORE);
+  const lastDay = addDays(todayKst(), SOON_DAYS_BEFORE);
   const { data, error } = await supabase
     .from("items")
     .select("household_id")
     .is("done_at", null)
     .is("deleted_at", null)
-    .is("decision", null)
+    .is("used_up_at", null)
     .not("expires_on", "is", null)
     .lte("expires_on", lastDay)
     .returns<{ household_id: string }[]>();
-  if (error) throw new Error(`결정할 재료를 세지 못했어요: ${error.code}`);
+  if (error) throw new Error(`곧 기한이 끝나는 재료를 세지 못했어요: ${error.code}`);
   const counts = new Map<string, number>();
   for (const row of data) counts.set(row.household_id, (counts.get(row.household_id) ?? 0) + 1);
   return counts;

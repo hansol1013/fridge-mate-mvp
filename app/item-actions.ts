@@ -1,7 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { thisSunday, todayKst } from "@/lib/dates";
+import { todayKst } from "@/lib/dates";
 import { parseExpiry, resolveExpiry } from "@/lib/expiry";
 import { STORAGES, type Storage } from "@/lib/local-items";
 import { createClient } from "@/lib/supabase/server";
@@ -81,44 +81,24 @@ export async function undoCreateItems(itemIds: string[]): Promise<boolean> {
 }
 
 /**
- * "이번 주에 쓰기" / "버리기" (decisions.md D11 2026-12-15: 정하면 끝).
- * 버리기는 정한 뒤 바로 끝낸 것으로 적어 냉장고에서 뺀다 (기록은 남김).
+ * "버렸어요" (slices.md S3·S13, decisions.md D11 2026-12-19).
+ * 버린 시각을 적어 냉장고에서 뺀다. 기록은 남고 살 것에는 담기지 않는다.
  */
-export async function decideServerItem(itemId: string, decision: "use" | "discard"): Promise<boolean> {
-  if (decision !== "use" && decision !== "discard") return false;
+export async function discardServerItem(itemId: string): Promise<boolean> {
   const { supabase, userId } = await me();
-  if (!userId) return false;
-  const { error } = await supabase.rpc("decide_item", {
-    p_item_id: itemId,
-    p_decision: decision,
-    p_use_by: decision === "use" ? thisSunday(todayKst()) : null,
-  });
-  if (error) {
-    console.error("decideServerItem failed", { code: error.code, message: error.message });
-    refresh();
-    return false;
-  }
-  if (decision === "discard") {
-    const { error: finishError } = await supabase.rpc("finish_item", { p_item_id: itemId });
-    if (finishError) {
-      console.error("decideServerItem finish failed", { code: finishError.code, message: finishError.message });
-      refresh();
-      return false;
-    }
-  }
+  if (!userId || typeof itemId !== "string") return false;
+  const { error } = await supabase.rpc("discard_item", { p_item_id: itemId });
+  if (error) console.error("discardServerItem failed", { code: error.code, message: error.message });
   refresh();
-  return true;
+  return !error;
 }
 
-/**
- * 예전 방식으로 "버리기"만 정하고 끝내지 않은 재료를 끝낸다 (2026-12-15 전에 정한 재료).
- * 냉장고 카드의 "버리기" 꼬리표 재료를 고치기 화면에서 치울 때 쓴다.
- */
-export async function finishServerItem(itemId: string): Promise<boolean> {
+/** "버렸어요 · 되돌리기": 재료를 냉장고로 돌린다 */
+export async function undoDiscardServerItem(itemId: string): Promise<boolean> {
   const { supabase, userId } = await me();
-  if (!userId) return false;
-  const { error } = await supabase.rpc("finish_item", { p_item_id: itemId });
-  if (error) console.error("finishServerItem failed", { code: error.code, message: error.message });
+  if (!userId || typeof itemId !== "string") return false;
+  const { error } = await supabase.rpc("undo_discard_item", { p_item_id: itemId });
+  if (error) console.error("undoDiscardServerItem failed", { code: error.code, message: error.message });
   refresh();
   return !error;
 }
@@ -142,16 +122,6 @@ export async function undoUsedUpServerItem(itemId: string): Promise<boolean> {
   if (!userId || typeof itemId !== "string") return false;
   const { error } = await supabase.rpc("undo_use_up_item", { p_item_id: itemId });
   if (error) console.error("undoUsedUpServerItem failed", { code: error.code, message: error.message });
-  refresh();
-  return !error;
-}
-
-/** 재료 시트 "되돌리기": "이번 주에 쓰기"로 정한 결과를 지운다 (다시 결정할 재료가 될 수 있다) */
-export async function undecideServerItem(itemId: string): Promise<boolean> {
-  const { supabase, userId } = await me();
-  if (!userId || typeof itemId !== "string") return false;
-  const { error } = await supabase.rpc("undecide_item", { p_item_id: itemId });
-  if (error) console.error("undecideServerItem failed", { code: error.code, message: error.message });
   refresh();
   return !error;
 }

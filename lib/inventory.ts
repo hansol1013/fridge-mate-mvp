@@ -10,53 +10,45 @@ export type InventoryItem = {
   /** "YYYY-MM-DD", null 이면 기한 없음 */
   expires_on: string | null;
   created_at: string;
-  decision: "use" | "discard" | null;
-  /** "이번 주에 쓰기"로 정한 주의 일요일 */
-  use_by: string | null;
+  /** 버린 시각 */
   done_at: string | null;
+  /** 다 쓴 시각. 서버 재료는 다 쓴 것을 아예 불러오지 않아 없다 */
+  used_up_at?: string | null;
 };
 
 /** 화면에 그리는 재료. key 는 브라우저 재료면 local_id, 서버 재료면 id */
 export type ViewItem = InventoryItem & {
   key: string;
-  /** 쓰기·버리기를 정한 사람 이름 (로그인 뒤, S7). 로그인 전에는 없음 */
-  decidedByName?: string | null;
   /** 남긴 사람 이름 (로그인 뒤). 로그인 전에는 없음 */
   createdByName?: string | null;
-  /** 쓰기·버리기를 정한 시각 (재료 시트 "엄마가 정함 · 12월 15일", S13) */
-  decided_at?: string | null;
 };
 
 export type StorageFilter = "전체" | Storage;
 
-/** 유통기한 며칠 전부터 "결정할 재료"로 올리나 (decisions.md D9) */
-export const DECIDE_DAYS_BEFORE = 7;
+/** 유통기한 며칠 전부터 "곧 기한이 끝나요"로 올리나 (decisions.md D9) */
+export const SOON_DAYS_BEFORE = 7;
 
-/** 결정 필요: 유통기한이 있고, 오늘(한국 날짜) ≥ 유통기한 − 7일이고, 아직 안 정했고, 안 끝낸 재료 */
-export function needsDecision(item: InventoryItem, today: string): boolean {
-  return (
-    item.done_at === null &&
-    item.decision === null &&
-    item.expires_on !== null &&
-    today >= addDays(item.expires_on, -DECIDE_DAYS_BEFORE)
-  );
+/** 냉장고에 있는 재료: 버리지도 다 쓰지도 않았다. 예전 "이번 주에 쓰기" 기록(decision)은 보지 않는다 */
+export function inFridge(item: InventoryItem): boolean {
+  return item.done_at === null && !item.used_up_at;
+}
+
+/** 곧 기한이 끝남: 냉장고에 있고, 유통기한이 있고, 오늘(한국 날짜) ≥ 유통기한 − 7일 (지난 재료 포함) */
+export function endsSoon(item: InventoryItem, today: string): boolean {
+  return inFridge(item) && item.expires_on !== null && today >= addDays(item.expires_on, -SOON_DAYS_BEFORE);
 }
 
 export function isExpired(item: InventoryItem, today: string): boolean {
   return item.expires_on !== null && today > item.expires_on;
 }
 
-/**
- * 홈(S2)과 결정할 재료(S3)에 나누는 규칙 (decisions.md D12 2026-12-15).
- * 끝낸 재료(버리기로 정한 재료 포함)는 어디에도 없다.
- */
+/** 홈(S2)과 곧 기한이 끝나요(S3)에 나누는 규칙 (decisions.md D12 2026-12-19) */
 export function groupItems<T extends InventoryItem>(items: T[], today: string) {
-  const active = items.filter((item) => item.done_at === null);
   return {
-    /** 결정할 재료 (띠의 개수, S3 목록). 유통기한 빠른 순 */
-    decide: sortByExpiry(active.filter((item) => needsDecision(item, today))),
-    /** 냉장고에 있어요: 끝내지 않은 모든 재료 (결정할 재료·쓰기로 정한 재료 포함) */
-    fridge: active,
+    /** 곧 기한이 끝나요 (띠의 개수, S3 목록). 유통기한 빠른 순 */
+    soon: sortByExpiry(items.filter((item) => endsSoon(item, today))),
+    /** 냉장고에 있어요: 치우지 않은 모든 재료 (곧 기한이 끝나는 재료 포함) */
+    fridge: items.filter(inFridge),
   };
 }
 

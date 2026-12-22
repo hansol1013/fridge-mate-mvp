@@ -3,52 +3,16 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { formatKoreanDay, todayKst } from "@/lib/dates";
-import { type ViewItem, isExpired, needsDecision } from "@/lib/inventory";
+import { type ViewItem, isExpired } from "@/lib/inventory";
 import { subject } from "@/lib/korean";
+import type { ClearAction } from "./clear-item";
 import { DDay } from "./components";
 import { badge, button } from "./ui";
 
 // 재료 시트 (Figma S13 Bottom sheet 7:341, slices.md S13, decisions.md D11·D16)
-// 냉장고 카드(S2)나 결정할 재료(S3)의 재료 이름을 누르면 아래에서 올라온다.
-// 상태 (재료가 어떤지에 따라 버튼이 바뀐다):
-//   - 결정 필요: [이번 주에 쓰기] [버리기]
-//   - 이번 주에 쓰기: [다 썼어요] + 고치기 · 되돌리기
-//   - 그냥 재고: [다 썼어요]
-//   - 기한 지남: [다 썼어요] [버리기] — 쓰기로 정하기는 없음 (D11)
-//   - 처리 완료(예전 방식으로 버리기로만 정한 재료, 2026-12-19 사용자): "버리기로 정함" + [냉장고에서 빼기]
-//   - 로그인 전 (2026-12-19 사용자): 버튼 대신 "로그인하면 쓸 수 있어요" + [로그인]
-// 고치기(→ S12)는 로그인 뒤 모든 상태 아래에 있다.
-
-export type SheetAction = "use" | "discard" | "used_up" | "undecide" | "finish";
-
-export type SheetState = "guest" | "finished" | "use" | "expired" | "decide" | "stock";
-
-export function sheetState(item: ViewItem, today: string, guest: boolean): SheetState {
-  if (guest) return "guest";
-  if (item.decision === "discard") return "finished";
-  if (item.decision === "use") return "use";
-  if (isExpired(item, today)) return "expired";
-  if (needsDecision(item, today)) return "decide";
-  return "stock";
-}
-
-function day(iso: string) {
-  return formatKoreanDay(todayKst(new Date(iso)));
-}
-
-function metaLine(item: ViewItem, state: SheetState): string {
-  const made = `${item.createdByName ? `${subject(item.createdByName)} ` : ""}${day(item.created_at)}에 남김`;
-  if (state === "use" || state === "finished") {
-    const who = item.decidedByName ? `${subject(item.decidedByName)} ` : "";
-    const word = state === "use" ? "정함" : "버리기로 정함";
-    return item.decided_at ? `${who}${word} · ${day(item.decided_at)}` : `${who}${word}`;
-  }
-  if (state === "expired") return `${made} · 기한이 지났어요`;
-  return made;
-}
-
-const textAction =
-  "text-label-m font-semibold text-font-gray-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700";
+// 냉장고 카드(S2)나 곧 기한이 끝나요(S3)의 재료 이름을 누르면 아래에서 올라온다.
+// 재료 상태와 상관없이 늘 [다 썼어요] [버렸어요] (2026-12-19 사용자). 로그인 전에도 두 버튼이 된다.
+// 고치기(→ S12)는 서버 재료만 되므로 로그인 뒤에만 보인다.
 
 export function ItemSheet({
   item,
@@ -59,14 +23,14 @@ export function ItemSheet({
 }: {
   item: ViewItem;
   today: string;
-  /** 로그인 전: 버튼 대신 로그인 안내 */
+  /** 로그인 전: 고치기를 숨긴다 */
   guest?: boolean;
   /** 버튼을 누르면 시트를 닫고 부른다 */
-  onAction: (action: SheetAction) => void;
+  onAction: (action: ClearAction) => void;
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const state = sheetState(item, today, guest);
+  const made = `${item.createdByName ? `${subject(item.createdByName)} ` : ""}${formatKoreanDay(todayKst(new Date(item.created_at)))}에 남김`;
 
   // 열 때 모달로 띄운다: 뒤 화면을 누를 수 없고, 포커스가 시트 안에 머물고, Esc 로 닫힌다
   useEffect(() => {
@@ -74,7 +38,7 @@ export function ItemSheet({
     if (dialog && !dialog.open) dialog.showModal();
   }, []);
 
-  function act(action: SheetAction) {
+  function act(action: ClearAction) {
     ref.current?.close();
     onAction(action);
   }
@@ -101,72 +65,30 @@ export function ItemSheet({
           <div className="flex flex-wrap items-center gap-2">
             <span className={badge}>{item.storage}</span>
             <DDay expiresOn={item.expires_on} today={today} />
-            {state === "use" && <span className={useTag}>이번 주에 쓰기</span>}
-            {state === "finished" && <span className={badge}>버리기로 정함</span>}
           </div>
-          {!guest && <p className="text-body-2 text-font-gray-700">{metaLine(item, state)}</p>}
+          <p className="text-body-2 text-font-gray-700">
+            {made}
+            {isExpired(item, today) && " · 기한이 지났어요"}
+          </p>
         </div>
 
-        {state === "guest" ? (
-          <div className="flex w-full flex-col gap-3">
-            <p data-testid="sheet-login-notice" className="text-body-2 text-font-gray-700">
-              로그인하면 쓸 수 있어요. 다 썼어요·살 것·고치기는 가족과 함께 쓰는 기능이에요
-            </p>
-            <Link href="/login" className={button("primary", "md", "w-full")}>
-              로그인
-            </Link>
-          </div>
-        ) : (
-          <>
-            <div className="flex w-full gap-2">
-              {state === "decide" && (
-                <>
-                  <button type="button" onClick={() => act("use")} className={button("primary", "md", "flex-1")}>
-                    이번 주에 쓰기
-                  </button>
-                  <button type="button" onClick={() => act("discard")} className={button("secondary", "md", "flex-1")}>
-                    버리기
-                  </button>
-                </>
-              )}
-              {(state === "use" || state === "stock") && (
-                <button type="button" onClick={() => act("used_up")} className={button("primary", "md", "flex-1")}>
-                  다 썼어요
-                </button>
-              )}
-              {state === "expired" && (
-                <>
-                  <button type="button" onClick={() => act("used_up")} className={button("primary", "md", "flex-1")}>
-                    다 썼어요
-                  </button>
-                  <button type="button" onClick={() => act("discard")} className={button("secondary", "md", "flex-1")}>
-                    버리기
-                  </button>
-                </>
-              )}
-              {state === "finished" && (
-                <button type="button" onClick={() => act("finish")} className={button("primary", "md", "flex-1")}>
-                  냉장고에서 빼기
-                </button>
-              )}
-            </div>
-            <div className="flex gap-6">
-              <Link href={`/items/${item.key}/edit`} className={textAction}>
-                고치기
-              </Link>
-              {state === "use" && (
-                <button type="button" onClick={() => act("undecide")} className={textAction}>
-                  되돌리기
-                </button>
-              )}
-            </div>
-          </>
+        <div className="flex w-full gap-2">
+          <button type="button" onClick={() => act("used_up")} className={button("primary", "md", "flex-1")}>
+            다 썼어요
+          </button>
+          <button type="button" onClick={() => act("discard")} className={button("secondary", "md", "flex-1")}>
+            버렸어요
+          </button>
+        </div>
+        {!guest && (
+          <Link
+            href={`/items/${item.key}/edit`}
+            className="text-label-m font-semibold text-font-gray-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700"
+          >
+            고치기
+          </Link>
         )}
       </div>
     </dialog>
   );
 }
-
-/** "이번 주에 쓰기" 꼬리표 (Figma S13 use tag) */
-const useTag =
-  "inline-flex items-center rounded-8 bg-primary-50 px-2 py-1 text-caption-1 font-medium text-primary-800";

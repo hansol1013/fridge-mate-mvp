@@ -3,16 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { type SheetAction, ItemSheet } from "./item-sheet";
-import {
-  decideServerItem,
-  finishServerItem,
-  undecideServerItem,
-  undoUsedUpServerItem,
-  markUsedUpServerItem,
-  deleteServerItems,
-} from "./item-actions";
-import { Toast } from "./toast";
+import { type ClearAction, clearItem, clearedText, undoClearItem } from "./clear-item";
+import { ItemSheet } from "./item-sheet";
+import { deleteServerItems } from "./item-actions";
+import { Toast, useToast } from "./toast";
 import { itemIcon } from "@/lib/item-emoji";
 import {
   type StorageFilter,
@@ -38,9 +32,9 @@ const FILTERS: StorageFilter[] = ["전체", ...STORAGES];
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700";
 
-// 냉장고(홈) 화면: "결정할 재료 N개" 띠 → 냉장고에 있어요 (decisions.md D12 2026-12-15, slices.md S2·S3)
+// 냉장고(홈) 화면: "곧 기한이 끝나요 N개" 띠 → 냉장고에 있어요 (decisions.md D12 2026-12-19, slices.md S2·S3)
 // 휴대폰 재료(로그인 전)와 서버 재료(로그인 후)가 같은 화면을 쓴다.
-// 모양: Figma S2 (결정할 재료 띠 + 구분 칩 + 2열 재료 카드)
+// 모양: Figma S2 (기한 띠 + 구분 칩 + 2열 재료 카드)
 export function InventoryView({
   items,
   today,
@@ -48,19 +42,19 @@ export function InventoryView({
 }: {
   items: ViewItem[];
   today: string;
-  // 로그인 뒤: 시트의 버튼이 서버에 저장한다. 로그인 전: 시트에 로그인 안내 (S13)
+  // 로그인 뒤: 시트의 버튼이 서버에 저장한다. 로그인 전: 이 휴대폰에 저장한다 (S13)
   server?: boolean;
 }) {
   const [filter, setFilter] = useState<StorageFilter>("전체");
   // 재료 카드를 누르면 재료 시트(S13)가 열린다 (S13: 고치기 화면으로 바로 가던 S12 임시 동작을 바꿈)
   const [openKey, setOpenKey] = useState<string | null>(null);
-  // 방금 다 썼어요·버리기로 뺀 재료. 서버 목록이 새로 올 때까지 바로 숨긴다
+  // 방금 다 썼어요·버렸어요로 뺀 재료. 서버 목록이 새로 올 때까지 바로 숨긴다
   const [hidden, setHidden] = useState<Set<string>>(() => new Set());
-  const [toast, setToast] = useState<ToastState | null>(null);
-  const closeToast = useCallback(() => setToast(null), []);
+  const [toast, setToast] = useToast<ToastState>();
+  const closeToast = useCallback(() => setToast(null), [setToast]);
 
   const visible = items.filter((item) => !hidden.has(item.key));
-  const { decide, fridge } = groupItems(visible, today);
+  const { soon, fridge } = groupItems(visible, today);
 
   // 고르기 모드 (S23): 헤더의 [고르기]/[취소]와 같은 값을 본다
   const mode = useSyncExternalStore(subscribeSelectMode, getSelectMode, getServerSelectMode);
@@ -112,41 +106,20 @@ export function InventoryView({
     });
   }
 
-  // 시트 버튼 → 서버 저장 → 토스트 (실패하면 "저장하지 못했어요 · 다시 시도", 07 Toast)
-  async function run(item: ViewItem, action: SheetAction) {
-    const removes = action === "used_up" || action === "discard" || action === "finish";
-    if (removes) hide(item.key, true);
-    const done = {
-      use: { text: `${item.name} 쓰기로 정했어요`, undo: () => undecideServerItem(item.key) },
-      discard: { text: `${item.name} 버리기로 정했어요` },
-      used_up: {
-        text: "살 것에 담았어요",
-        undo: async () => {
+  // 시트 버튼 → 저장 → 토스트 (실패하면 "저장하지 못했어요 · 다시 시도", 07 Toast)
+  async function run(item: ViewItem, action: ClearAction) {
+    hide(item.key, true);
+    if (await clearItem(item.key, action, server)) {
+      setToast({
+        text: clearedText(item, action, server),
+        actionLabel: "되돌리기",
+        onAction: async () => {
           hide(item.key, false);
-          return undoUsedUpServerItem(item.key);
+          if (!(await undoClearItem(item.key, action, server))) setToast({ text: "되돌리지 못했어요" });
         },
-      },
-      undecide: { text: "쓰기로 정한 것을 되돌렸어요" },
-      finish: { text: `${item.name} 냉장고에서 뺐어요` },
-    }[action] as { text: string; undo?: () => Promise<boolean> };
-
-    let ok = false;
-    try {
-      ok =
-        action === "use" || action === "discard"
-          ? await decideServerItem(item.key, action)
-          : action === "used_up"
-            ? await markUsedUpServerItem(item.key)
-            : action === "undecide"
-              ? await undecideServerItem(item.key)
-              : await finishServerItem(item.key);
-    } catch {
-      // 네트워크 오류도 실패로 보여 준다
-    }
-    if (ok) {
-      setToast({ text: done.text, actionLabel: done.undo ? "되돌리기" : undefined, onAction: done.undo });
+      });
     } else {
-      if (removes) hide(item.key, false);
+      hide(item.key, false);
       setToast({ text: "저장하지 못했어요", actionLabel: "다시 시도", onAction: () => run(item, action) });
     }
   }
@@ -167,7 +140,7 @@ export function InventoryView({
           </Link>
         }
       />
-      {toast && <InventoryToast toast={toast} onClose={closeToast} />}
+      {toast && <InventoryToast key={toast.id} toast={toast} onClose={closeToast} />}
       </>
     );
   }
@@ -180,9 +153,9 @@ export function InventoryView({
     <div className="flex flex-col gap-6">
       {/* 고르는 동안은 띠를 흐리게 하고 누를 수 없게 한다. 숨기면 카드가 위로 올라와 첫 누름이 빗나간다
           (2026-12-20, 처음 본 사람 테스트. 예전: Figma S23 고르는 중은 숨김) */}
-      {decide.length > 0 && (
+      {soon.length > 0 && (
         <div aria-hidden={mode.on || undefined} inert={mode.on || undefined} className={mode.on ? "opacity-40" : undefined}>
-          <DecideBanner count={decide.length} />
+          <SoonBanner count={soon.length} />
         </div>
       )}
 
@@ -227,8 +200,6 @@ export function InventoryView({
                   <span className="flex flex-wrap items-center gap-2">
                     <span className={badge}>{item.storage}</span>
                     <DDay expiresOn={item.expires_on} today={today} />
-                    {item.decision === "use" && <span className={useTag}>쓰기</span>}
-                    {item.decision === "discard" && <span className={badge}>버리기</span>}
                   </span>
                 </>
               );
@@ -325,7 +296,7 @@ export function InventoryView({
           onAction={(action) => void run(openItem, action)}
         />
       )}
-      {toast && <InventoryToast toast={toast} onClose={closeToast} />}
+      {toast && <InventoryToast key={toast.id} toast={toast} onClose={closeToast} />}
     </div>
   );
 }
@@ -343,11 +314,6 @@ function InventoryToast({ toast, onClose }: { toast: ToastState; onClose: () => 
   );
 }
 
-/** "쓰기"로 정한 재료 꼬리표 (Figma S2 카드) */
-const useTag =
-  "inline-flex items-center rounded-4 bg-primary-50 px-[6px] py-[2px] text-caption-1 font-medium text-primary-800";
-
-/** 결정할 재료 띠 (Figma Review banner): 누르면 결정할 재료(S3) */
 /** 고름 표시 (Figma Select mark 145:2622): 안 고름 = 흰 동그라미, 고름 = 파란 동그라미 + 체크 */
 function SelectMark({ on }: { on: boolean }) {
   return (
@@ -362,7 +328,8 @@ function SelectMark({ on }: { on: boolean }) {
   );
 }
 
-function DecideBanner({ count }: { count: number }) {
+/** 곧 기한이 끝나요 띠 (Figma Review banner): 누르면 S3. 좁은 화면에서도 잘리지 않게 두 줄로 둔다 */
+function SoonBanner({ count }: { count: number }) {
   return (
     <Link
       href="/decide"
@@ -371,8 +338,10 @@ function DecideBanner({ count }: { count: number }) {
     >
       {/* 2026-12-19 사용자: 눈에 덜 띄게 회색으로 (파란 띠 → 회색 띠) */}
       <Icon name="notifications" size={20} className="text-icon-gray-600" />
-      <span className="text-label-l font-semibold text-font-gray-900">결정할 재료 {count}개</span>
-      <span className="ml-auto text-body-2 text-font-gray-700">유통기한 7일 안 남았어요</span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-label-l font-semibold text-font-gray-900">곧 기한이 끝나요 {count}개</span>
+        <span className="text-body-2 text-font-gray-700">유통기한 7일 안 남았어요</span>
+      </span>
       <Icon name="chevron_right" size={20} className="text-icon-gray-600" />
     </Link>
   );

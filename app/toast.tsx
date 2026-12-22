@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useEffect, useState } from "react";
+import { use, useCallback, useEffect, useState } from "react";
 import { browser } from "react-dom";
 import { type Flash, clearFlash, peekFlash } from "@/lib/flash";
 import { removeItems } from "@/lib/local-items";
@@ -50,6 +50,18 @@ export function Toast({
       )}
     </div>
   );
+}
+
+let toastSeq = 0;
+
+/**
+ * 화면에서 띄우는 토스트 하나. 띄울 때마다 새 id 를 붙인다.
+ * <Toast key={toast.id}> 로 쓰면 같은 문구가 연달아 나와도 4초를 처음부터 다시 센다.
+ */
+export function useToast<T extends object>() {
+  const [toast, setState] = useState<(T & { id: number }) | null>(null);
+  const setToast = useCallback((next: T | null) => setState(next && { ...next, id: ++toastSeq }), []);
+  return [toast, setToast] as const;
 }
 
 /** 앞 화면이 남긴 토스트를 한 번 보여 준다 (S1-2 저장 → S2) */
