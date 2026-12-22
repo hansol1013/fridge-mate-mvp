@@ -8,13 +8,13 @@ import { badge, button, ingredientCard } from "./ui";
 // S5-1 메이 소개 "불이 켜지면" (Figma 198:2612 · 2622 · 2643 · 2685 · 2715, 2026-12-22 사용자)
 // - [로그인 없이 시작]을 처음 누른 사람에게 한 번만. 끝까지 보거나 건너뛰면 다시 나오지 않는다
 //   (우리 집 > 메이 소개 다시 보기로는 언제든 볼 수 있다: household/replay-may-intro.tsx)
-// - 불 꺼진 화면 → 1초 뒤(또는 누르면) 냉장고 문이 열리듯 어둠이 젖혀지며 메이가 나타난다. 움직임 줄이기면 켜진 화면부터
+// - 불 꺼진 화면 → 1초 뒤(또는 누르면) 등불 빛이 커지면서 메이가 서서히 나타난다. 움직임 줄이기면 켜진 화면부터
 // - 버튼 또는 좌우로 밀기로 넘긴다. 메이는 늘 같은 자리·크기이고 표정과 재료만 바뀐다
 // - 카드·띠는 설명용 그림이라 눌리지 않는다
 
 const SEEN_KEY = "fridge-mate:may-intro-seen";
 const LIGHT_ON_MS = 1000;
-const DOOR_MS = 1200; // 아래 duration-[1200ms] 와 같게
+const GLOW_MS = 2000; // 빛이 커지고 어둠이 다 걷히는 시간. 아래 delay + duration 의 끝과 같게
 const SWIPE_PX = 48;
 
 export function hasSeenMayIntro() {
@@ -76,7 +76,7 @@ export function MayIntro({ onDone, replay = false }: { onDone: () => void; repla
   const [{ index, back }, setScene] = useState({ index: 0, back: false });
   // 버튼을 누른 뒤에만 그려지므로 window 를 바로 볼 수 있다
   const [lit, setLit] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  // 문이 다 열릴 때까지 true. 그동안은 버튼·밀기를 받지 않는다 (불을 켜려고 누른 것이 "반가워요"로 이어지지 않게)
+  // 어둠이 다 걷힐 때까지 true. 그동안은 버튼·밀기를 받지 않는다 (불을 켜려고 누른 것이 "반가워요"로 이어지지 않게)
   const [dark, setDark] = useState(!lit);
   const root = useRef<HTMLDivElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
@@ -93,7 +93,7 @@ export function MayIntro({ onDone, replay = false }: { onDone: () => void; repla
 
   useEffect(() => {
     if (!lit || !dark) return;
-    const t = setTimeout(() => setDark(false), DOOR_MS);
+    const t = setTimeout(() => setDark(false), GLOW_MS);
     return () => clearTimeout(t);
   }, [lit, dark]);
 
@@ -134,7 +134,15 @@ export function MayIntro({ onDone, replay = false }: { onDone: () => void; repla
       onTouchEnd={onTouchEnd}
       className="relative isolate flex min-h-0 flex-1 touch-pan-y flex-col overflow-hidden bg-background-gray-0 outline-none"
     >
-      {dark && <FridgeDoor open={lit} />}
+      {/* 불 꺼진 화면. 빛이 퍼진 뒤에 걷힌다 */}
+      {dark && (
+        <span
+          aria-hidden
+          className={`pointer-events-none absolute inset-0 z-10 bg-gray-900 transition-opacity delay-1000 duration-500 ${
+            lit ? "opacity-0" : ""
+          }`}
+        />
+      )}
 
       <div className="flex h-header shrink-0 items-center justify-end px-4">
         <button
@@ -143,7 +151,7 @@ export function MayIntro({ onDone, replay = false }: { onDone: () => void; repla
             e.stopPropagation();
             finish();
           }}
-          className={`relative z-20 min-h-11 px-2 text-label-m transition-colors duration-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700 ${
+          className={`relative z-20 min-h-11 px-2 text-label-m transition-colors delay-500 duration-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700 ${
             lit ? "text-primary-800 hover:text-primary-900" : "text-font-w-gray-0"
           }`}
         >
@@ -153,7 +161,7 @@ export function MayIntro({ onDone, replay = false }: { onDone: () => void; repla
 
       <div inert={dark} className="flex min-h-0 flex-1 flex-col">
         <div
-          className={`flex min-h-0 flex-1 flex-col items-center px-4 pt-4 ${
+          className={`flex min-h-0 flex-1 flex-col items-center px-4 pt-12 [@media(max-height:700px)]:pt-4 ${
             dark ? "" : "overflow-x-hidden overflow-y-auto [scrollbar-width:none]"
           }`}
         >
@@ -207,68 +215,68 @@ export function MayIntro({ onDone, replay = false }: { onDone: () => void; repla
   );
 }
 
-// 불 꺼진 냉장고 문: 왼쪽을 축으로 뒤로 젖혀지고, 뒤에 차 있던 노란 빛이 걷힌다
-function FridgeDoor({ open }: { open: boolean }) {
-  return (
-    <>
-      <span
-        aria-hidden
-        className={`pointer-events-none absolute inset-0 z-[5] bg-[#fff3c0] transition-opacity delay-300 duration-[900ms] ${
-          open ? "opacity-0" : ""
-        }`}
-      />
-      <span
-        aria-hidden
-        className={`pointer-events-none absolute inset-0 z-10 origin-left bg-gray-900 shadow-[0_0_64px_16px_rgba(255,226,130,0.9)] transition-transform duration-[1200ms] ease-in-out backface-hidden ${
-          open
-            ? "[transform:perspective(1200px)_rotateY(90deg)]"
-            : "[transform:perspective(1200px)_rotateY(0deg)]"
-        }`}
-      />
-    </>
-  );
-}
-
 // 메이: 장면이 바뀌어도 같은 자리·크기. 새 표정이 위로 떠오른 뒤에 앞 표정을 지워 몸이 깜빡이지 않게 한다
 function May({ index, lit, dark }: { index: number; lit: boolean; dark: boolean }) {
   return (
     <div
       aria-hidden
       data-testid="may"
-      className="relative aspect-square h-[min(280px,33dvh)] shrink-0 [@media(max-height:700px)]:h-[26dvh]"
+      className={`relative aspect-square h-[min(220px,26dvh)] shrink-0 [@media(max-height:700px)]:h-[24dvh] ${dark ? "z-[11]" : ""}`}
     >
-      <span className="absolute -inset-[12%] rounded-full bg-[radial-gradient(closest-side,rgba(255,230,140,0.55),rgba(255,242,190,0))]" />
-      {SCENES.map((s, i) => (
-        <Image
-          key={s.face}
-          src={`/may/${s.face}.webp`}
-          alt=""
-          width={300}
-          height={300}
-          unoptimized
-          loading="eager"
-          draggable={false}
-          className={`absolute inset-0 h-full w-full transition-opacity ${
-            i === index ? "z-[1] duration-300" : "opacity-0 delay-300 duration-0"
+      {/* 등불(그림의 71.8%, 16.2%)에서 커지는 빛. 어둠보다 위, 메이보다 뒤 */}
+      {dark && (
+        <span
+          className={`pointer-events-none absolute top-[16.2%] left-[71.8%] transition-opacity delay-[1200ms] duration-[800ms] ${
+            lit ? "opacity-0" : ""
           }`}
-        />
-      ))}
+        >
+          <span
+            className={`absolute -inset-[190px] rounded-full bg-[radial-gradient(closest-side,rgba(255,224,115,0.55),rgba(255,224,115,0.22)_35%,rgba(255,224,115,0))] transition-transform duration-[2000ms] ease-in-out ${
+              lit ? "scale-[3]" : ""
+            }`}
+          />
+          {/* 밝은 빛: 등불에서 퍼져 화면을 덮는다 (어둠이 탁한 회색으로 걷히지 않게) */}
+          <span
+            className={`absolute -inset-[190px] rounded-full bg-[radial-gradient(closest-side,#fffdf3,#fff6d2_50%,rgba(255,232,150,0.6)_72%,rgba(255,224,115,0))] transition-transform duration-[1600ms] ease-in-out ${
+              lit ? "scale-[7]" : "scale-0"
+            }`}
+          />
+        </span>
+      )}
+      {/* 메이는 빛이 커지는 동안 서서히 나타난다 */}
+      <div className={`transition-opacity delay-300 duration-[1400ms] ease-in-out ${lit ? "" : "opacity-0"}`}>
+        <span className="absolute -inset-[12%] rounded-full bg-[radial-gradient(closest-side,rgba(255,230,140,0.55),rgba(255,242,190,0))]" />
+        {SCENES.map((s, i) => (
+          <Image
+            key={s.face}
+            src={`/may/${s.face}.webp`}
+            alt=""
+            width={300}
+            height={300}
+            unoptimized
+            loading="eager"
+            draggable={false}
+            className={`absolute inset-0 h-full w-full transition-opacity ${
+              i === index ? "z-[1] duration-300" : "opacity-0 delay-300 duration-0"
+            }`}
+          />
+        ))}
+      </div>
       {/* 꼬리표는 모자 왼쪽 빈 자리에 둔다 (메이를 밀거나 모자를 가리지 않게) */}
       <span
-        className={`absolute top-[6%] right-[52%] z-[2] rounded-full bg-gray-900 px-4 py-2 text-label-m font-semibold whitespace-nowrap text-font-w-gray-0 transition-opacity duration-300 ${
+        className={`absolute top-0 right-[54%] z-[2] rounded-full bg-gray-900 px-4 py-2 text-label-m font-semibold whitespace-nowrap text-font-w-gray-0 transition-opacity duration-300 ${
           SCENES[index].face === "soon" ? "" : "opacity-0"
         }`}
       >
         우유 · 내일까지
       </span>
-      {/* 불 꺼진 화면의 등불: 메이의 등불 자리(그림의 71.8%, 16.2%) */}
+      {/* 불 꺼진 화면의 등불. 메이의 등불이 나타나면 사라진다 */}
       {dark && (
         <span
-          className={`pointer-events-none absolute top-[16.2%] left-[71.8%] z-[15] transition-opacity duration-500 ${
+          className={`pointer-events-none absolute top-[16.2%] left-[71.8%] z-[3] transition-opacity delay-[900ms] duration-700 ${
             lit ? "opacity-0" : ""
           }`}
         >
-          <span className="absolute -inset-[190px] rounded-full bg-[radial-gradient(closest-side,rgba(255,224,115,0.55),rgba(255,224,115,0.22)_35%,rgba(255,224,115,0))]" />
           <span className="absolute -inset-[14px] rounded-full bg-[radial-gradient(closest-side,#fff7b8,#ffe06b)]" />
         </span>
       )}
