@@ -13,11 +13,12 @@ import {
   subscribeRecentSearch,
 } from "@/lib/recent-search";
 import type { RecipeListRow } from "@/lib/recipes";
+import { Chip } from "../chip";
 import { DDay, EmptyState, Icon, SectionHeader } from "../components";
 import { RecipeRows } from "../recipes/cook-tabs";
 import { addSearchToShopping, undoSearchShopping } from "../shopping/shopping-actions";
 import { Toast, useToast } from "../toast";
-import { badge, button, chip } from "../ui";
+import { badge, button } from "../ui";
 
 // 검색 (Figma S18 입력 전 48:1797 · 결과 있음 26:305 · 결과 없음 26:362)
 //  - 집에 있어요: 우리 가구 냉장고 재료 (유통기한 빠른 순)
@@ -158,17 +159,15 @@ export function SearchView({
             <SectionHeader title="최근 검색" />
             <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
               {recent.map((word) => (
-                <button
+                <Chip
                   key={word}
-                  type="button"
                   onClick={() => {
                     setQuery(word);
                     finish(word);
                   }}
-                  className={chip(false)}
                 >
                   {word}
-                </button>
+                </Chip>
               ))}
             </div>
           </section>

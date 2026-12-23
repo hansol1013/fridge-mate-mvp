@@ -24,8 +24,9 @@ import {
   subscribeSelectMode,
   togglePicked,
 } from "@/lib/select-mode";
+import { Chip } from "./chip";
 import { ConfirmModal, DDay, EmptyState, Icon, SectionHeader } from "./components";
-import { badge, button, chip, errorText, ingredientCard } from "./ui";
+import { badge, button, errorText, ingredientCard } from "./ui";
 
 const FILTERS: StorageFilter[] = ["전체", ...STORAGES];
 
@@ -167,15 +168,9 @@ export function InventoryView({
 
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
           {FILTERS.map((f) => (
-            <button
-              key={f}
-              type="button"
-              aria-pressed={filter === f}
-              onClick={() => setFilter(f)}
-              className={chip(filter === f)}
-            >
+            <Chip key={f} selected={filter === f} onClick={() => setFilter(f)}>
               {f} {countOf(f)}
-            </button>
+            </Chip>
           ))}
         </div>
 

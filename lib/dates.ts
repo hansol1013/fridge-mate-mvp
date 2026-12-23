@@ -39,7 +39,7 @@ export function addMonths(date: string, months: number): string {
 /** 유통기한 빠른 선택 버튼 (decisions.md D6) */
 export const QUICK_PICKS = [
   { key: "3d", label: "3일 뒤" },
-  { key: "1w", label: "1주 뒤" },
+  { key: "1w", label: "7일 뒤" },
   { key: "2w", label: "2주 뒤" },
   { key: "1m", label: "한 달 뒤" },
 ] as const;

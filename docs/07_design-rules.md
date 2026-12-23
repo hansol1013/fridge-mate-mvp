@@ -101,7 +101,7 @@
 | tutie-2 | 20 | 600 | 1.46 | 바텀시트 재료 이름, 모달 제목 |
 | tutie-3 | 18 | 600 | 1.46 | 구역 제목, 하위 화면 헤더 제목, 빈 화면 문구 |
 | label-l | 16 | 600 | 1.46 | 버튼(md), 입력칸 이름, 결정 카드 재료 이름, 탭 전환 |
-| label-m | 14 | 600 | 1.46 | 버튼(sm), 칩, 재료 타일 |
+| label-m | 14 | 600 | 1.46 | 버튼(sm), 칩(굵기 500), 재료 타일 |
 | label-s | 12 | 500 | 1.4 | 하단 탭 글자 |
 | body-1 | 16 | 400 | 1.46 | 목록 재료 이름(500으로), 입력 글자, 본문 |
 | body-2 | 14 | 400 | 1.46 | 보조 설명, 토스트, 남은 날, 담긴 이유 |
@@ -112,7 +112,7 @@
 - 간격 (4 배수, 디자인 시스템 그대로): space-1 4 · space-2 8 · space-3 12 · space-4 16 · space-5 20 · space-6 24 · space-8 32 · space-10 40 · space-12 48 · space-14 56 · space-16 64 · space-20 80
   - 화면 좌우 여백 16 · 구역 사이 24 · 카드 안 여백 16 · 목록 행 위아래 12 · 버튼 사이 8
   - 디자인 시스템의 2px 간격은 쓰지 않는다. **컴포넌트 내부 예외:** 꼬리표 안쪽 가로 6px·세로 2px은 현행 그대로 둔다
-- 라운드 (4 배수): xs 4(꼬리표·체크박스) · sm 8(버튼·입력칸) · md 12(카드·검색칸·토스트·재료 타일) · lg 16(모달) · xl 20(칩·바텀시트 위 모서리) · 2xl 24 · full 9999(가운데 남기기 버튼·개수 배지·스위치)
+- 라운드 (4 배수): xs 4(꼬리표·체크박스) · sm 8(버튼·입력칸) · md 12(카드·검색칸·토스트·재료 타일) · lg 16(모달) · xl 20(바텀시트 위 모서리) · 2xl 24 · full 9999(가운데 남기기 버튼·개수 배지·스위치)
   - 코드 이름 대응: radius-4 → xs, radius-8 → sm, radius-12 → md, radius-16 → lg, radius-20 → xl, radius-24 → 2xl
 - 투명도 **(보충)**: opacity.disabled 0.4 — 비활성 버튼·타일 (현행 ui.ts의 disabled:opacity-40과 같음)
 - 움직임 **(보충)**: duration.fast 120ms(누름·칩 선택) · duration.base 200ms(행 사라짐·탭 전환) · duration.sheet 280ms(바텀시트·남기기 화면 올라옴) · toast 4000ms. 움직임 줄이기 설정이면 바로 바뀌게
@@ -137,7 +137,7 @@ PRD: 휴대폰 360~430px, iPhone Safari · Android Chrome. Figma 프레임 390px
 | desktop | 1024px 이상 | tablet과 같음 | 8 | 16 (화면 안) |
 
 - 768px 이상: 바깥은 background-wide, 가운데 448px 화면에 elevation-2 (현행 `layout.tsx`와 같음, 3단계 결정). PC 전용 배치 없음.
-- 헤더 64 (2026-12-15 사용자, 56→64) · 하단 탭 72 + 기기 아래 안전 영역 (2026-12-15 사용자 예시 29:2671 참고, 56→72) · 누르는 곳 최소 44×44 (주요 버튼 48).
+- 헤더 64 (2026-12-15 사용자, 56→64) · 하단 탭 72 + 기기 아래 안전 영역 (2026-12-15 사용자 예시 29:2671 참고, 56→72) · 누르는 곳 최소 44×44 (주요 버튼 48. 칩은 예외로 40, 2026-12-23 사용자).
 - 하단 고정 버튼은 하단 탭이 없는 화면(S1-1·S1-2·시트)에서만, 탭이 있는 화면(S19)에서는 탭 바로 위.
 
 ## 6. 아이콘
@@ -175,17 +175,18 @@ PRD: 휴대폰 360~430px, iPhone Safari · Android Chrome. Figma 프레임 390px
 | 컴포넌트 | 변형 · 크기 | 상태 | 쓰이는 화면 | 사용 규칙 |
 |---|---|---|---|---|
 | Button | primary · tonal · secondary · danger · danger-outline / md 48 · sm 36, 라운드 sm | 기본·hover·pressed(primary→primary-pressed, tonal→primary-tonal-pressed 바탕 + on-primary-tonal-pressed 글자)·disabled(opacity.disabled 0.4)·focus | 전체 | 화면에 primary는 하나. 위험한 일은 처음엔 danger-outline, 확인 모달에서 danger |
-| Bottom CTA (하단 고정 버튼) | primary md 꽉 찬 너비, 위 여백 12·좌우 16 + 안전 영역, elevation-1 | 기본·pressed·disabled(0개)·로딩(저장 중) | S1-1, S1-2, S19 | 개수를 문구에 넣는다 ("3개 남기기") |
+| Bottom CTA (하단 고정 버튼) | primary md 꽉 찬 너비, 위 여백 12·좌우 16 + 안전 영역, elevation-1 | 기본·pressed·disabled(0개)·로딩(저장 중) | S1-1, S1-2, S19 | 예외: S19의 0개는 흐리게 하지 않고 surface-muted 바탕 + text.secondary "산 재료 남기기" (2026-12-23). 개수를 문구에 넣는다 ("3개 남기기") |
 | Text link | primary 밑줄 | 기본·hover·pressed·focus | S5-1, S5-2, S5-3, S14, S21-1 | 문장 안이나 짧은 물음 바로 뒤에서만 (예: "초대 링크가 있나요? 링크로 들어가기", 2026-12-15) |
 | Bottom tab bar | 72 + 안전 영역, 탭 4개 + 가운데 남기기. 탭 항목 72: 위아래 12(space/3) · 아이콘 24 ↔ 글 4(space/1), 위 정렬 | 탭: 기본·선택·pressed·focus | S2, S16, S19, S21-1 | 선택된 탭은 icon.active + 채운 아이콘 + 글자 굵게. 글자는 label-s, 항상 보임 |
 | Add button (가운데 남기기) | 48 원형, primary 바탕, add 아이콘 24, elevation-2 | 기본·pressed·focus | 하단 탭 | 누르면 S1-1가 아래에서 올라옴. 접근 이름 "재료 남기기" |
 | Count badge | 높이 20, 라운드 full, primary 바탕 + on-primary caption-1 | 기본 · 99+ | 하단 탭(살 것) | 0이면 숨김 |
 | Header | 64 · 큰 제목형(tutie-1, 왼쪽) · 뒤로형(tutie-3) · 닫기형 | 기본 · 스크롤됨(아래 border) | 전체 | 오른쪽 아이콘 버튼 최대 2개 |
 | Icon button | 44×44 누르는 곳, 아이콘 24 | 기본·pressed·disabled·focus | 헤더, 행 | 접근 이름 필수 |
-| Chip | 높이 36, 라운드 xl, label-m · 개수 표시형 | 기본·선택(gray-900 바탕·흰 글자)·hover·pressed·disabled·focus | S2·S1-1·S1-2(구분), S1-2(기한 +3일·+7일·날짜·기한 없음), S18(최근 검색) | 한 줄에 다 안 들어가면 가로 스크롤 |
+| Chip single (칩) | 높이 40, 알약 모양(라운드 full), 1px border-strong 테두리, 안쪽 좌우 16, 사이 4, label-m 500, text.primary | 기본(surface)·선택(surface-subtle 바탕·border-selected 테두리·앞에 체크 20)·pressed(surface-muted)·disabled·focus | S2·S1-1·S23(구분 거르기), S16(분류), S1-2·S12(구분·유통기한), S18(최근 검색: 고르지 않는 칩) | 서비스의 칩은 이것 하나다 (2026-12-23 사용자. 예전 둥근 칩 Chip은 지움). 거르기 줄은 한 줄에 다 안 들어가면 가로 스크롤, S1-2·S12는 여러 줄로 접힌다. 랜딩(/intro) 휴대폰 그림에만 예전 칩이 남아 있다 |
+| Chip multi (여러 개 고르는 칩) | Chip single과 같음 | 고르기 전에도 체크(icon.default)가 보인다 | 아직 없음 | Figma에만 있다. 쓰는 화면이 생기면 앱에 만든다 |
 | Segmented tabs | 높이 40, label-l, 선택 아래 2px primary 막대 | 기본·선택·pressed·focus | S16 | 탭 2개 |
-| Storage badge (구분 꼬리표) | 라운드 xs, surface-muted 바탕, caption-1, 안쪽 6×2 | 기본 | S2, S13, S18, S1-2, S19 | 냉장·냉동·신선·소스·기타 |
-| D-day label (남은 날) | body-2 | 여유(text.secondary "D-12") · 7일 안(text.primary 굵게 "D-3", "오늘까지") · 기한 지남(state.error "기한 지남") · 기한 없음(text.secondary) | S2, S13, S18, S1-2 | 색만으로 전하지 않고 글자로 |
+| Storage badge (구분 꼬리표) | 라운드 xs, surface-muted 바탕, caption-1, 안쪽 6×2 | 기본 | S2, S13, S18 | 냉장·냉동·신선·소스·기타 |
+| D-day label (남은 날) | body-2 | 여유(text.secondary "D-12") · 7일 안(text.primary 굵게 "D-3", "오늘까지") · 기한 지남(state.error "기한 지남") · 기한 없음(text.secondary) | S2, S13, S18 | 색만으로 전하지 않고 글자로 |
 | Decision card (결정 카드) | surface, border, 라운드 md, 안쪽 16 · 재료 이름 label-l + 꼬리표 + 남은 날 | 기본·pressed·focus·기한 지남 | S2 | "결정할 재료 N개" 제목(tutie-1) 아래 세로로. 누르면 S13 |
 | Section header | tutie-3 + 개수(label-m text.secondary) | 기본 | S2, S16, S21-1 | 구역 사이 24 |
 | Item row (재료 행) | 최소 56, 재료 이름 body-1 500 · 꼬리표 · 남은 날 | 기본·pressed·focus·처리됨(duration.base 200ms 뒤 사라짐) | S2, S18 | 행 전체가 누르는 곳 |
@@ -199,9 +200,11 @@ PRD: 휴대폰 360~430px, iPhone Safari · Android Chrome. Figma 프레임 390px
 | Ingredient card (재료 카드) — 2026-12-15 추가 | 2열(가로 (358-8)/2=175), surface, border-subtle 1px, 라운드 lg, 안쪽 16, 세로 간격 8 · 재료 그림 48×48 · 이름 label-l · 꼬리표 + 남은 날 | 기본·pressed(surface-muted)·focus·기한 지남(남은 날 error) | S2 | 카드 전체가 누르는 곳(→ S13). 그림은 재료별 일러스트 — 디자인 하네스 `work/fridge-mate/visual-assets/ingredients/STYLE.md`의 재료 일러스트 20종(Figma 04 Graphic). 세트에 없는 재료는 보관 구분 아이콘 `[가정]`
 | Review banner (곧 기한이 끝나요 띠) — 2026-12-22 수정 | 최소 56(두 줄이면 67), surface-subtle 바탕, 라운드 md, 안쪽 16×12 · 왼쪽 아이콘(icon/default) · "곧 기한이 끝나요 N개" label-l text/primary, 그 아래 "유통기한 7일 안 남았어요" body-2 text/secondary · 오른쪽 chevron | 기본·pressed(surface-muted)·focus | S2 | 그런 재료가 없으면 숨김. 누르면 S3 |
 | Action row (치우기 행) — 2026-12-15 추가·수정 | 최소 56 · 첫 줄 이름 body-1 500 + 꼬리표 + 남은 날 · 둘째 줄 body-2 text/secondary(남긴 사람·날짜 / 치운 사람) · 오른쪽 sm 버튼 2개(간격 8) 또는 결과 꼬리표 | 치우기 전([버렸어요 secondary][다 썼어요 tonal]) · 다 썼어요(primary-tonal) · 버렸어요(surface-muted) · 처리 중 | S3 | 모든 행의 버튼 자리 같음. 치우면 버튼 없음 |
-| Edit row (고른 재료 행) | 최소 56, 이름 · 꼬리표 · 남은 날 · 빼기 아이콘 버튼 | 기본·pressed·focus·고치는 중 | S1-2 | 행을 누르면 그 재료만 고치는 시트 |
+| Edit row (고른 재료 행) | 최소 64, 그림 44 · 이름 · "구분 · 기한" · 바꾸기 · 빼기 아이콘 버튼. 테두리 상자(라운드 md) 안에 쌓음 | 기본·focus·고치는 중 · "따로 정함" 표시 | S1-2 | 행을 누르면 바로 아래에 그 재료만 고치는 선택지가 펼쳐진다. 그림이 없는 재료는 구분 아이콘 (2026-12-23) |
+| Sentence button (문장 속 드롭다운) | 높이 44, 알약 모양(라운드 full), 1px icon.default 테두리, 안쪽 왼쪽 16·오른쪽 12, tutie-2(폭 360 미만은 tutie-3), 화살표 24 | 기본(surface)·펼침(surface-muted, 화살표 위로)·focus | S1-2 | 문장 속에서 누를 수 있는 말에만 쓴다. 누르지 못하는 문장(S19 상태 문장)에는 쓰지 않는다 (2026-12-23 사용자: 파란 밑줄에서 알약 모양으로) |
+| Dropdown list (드롭다운 목록) | 버튼 아래 4, 라운드 md, 1px border, 안쪽 4, elevation-2. 한 줄(Dropdown option)은 높이 44, 라운드 sm, body-1, 오른쪽에 체크 20 | 기본·선택(primary-800 글자 + 체크)·pressed·focus | S1-2 | Sentence button을 누르면 뜬다. 고르기·바깥 누르기·Esc로 닫힌다. 화살표 키로 옮긴다 (2026-12-23 사용자: 칩 대신 목록) |
 | Checkbox | 24, 라운드 xs, border-strong · 체크되면 primary 바탕 + 흰 check | 기본·체크·pressed·disabled·focus | S19 | 행 전체가 누르는 곳 |
-| Shopping row (살 것 행) | 체크박스 · 이름 body-1 · 담긴 이유 body-2 secondary · "빼기" 글자 버튼(Button secondary sm) | 기본·체크·pressed·focus | S19 | 밀어서 빼기는 없다. 빼기는 이 버튼 하나 (2026-12-16 사용자) |
+| Shopping row (살 것 행) | 최소 64, 체크박스 · 그림 44 · 이름 label-l(두 줄까지) · 구분·담긴 이유·담은 사람 body-2 secondary · "빼기" 글자(label-m secondary, 누르는 곳 44). 테두리 상자 안에 쌓음 | 기본·체크·pressed·focus | S19 | 빼기를 뺀 행 전체가 체크하는 곳. 밀어서 빼기는 없다. 빼기는 이 글자 하나 (2026-12-16 사용자, 2026-12-23 테두리 버튼에서 글자로) |
 | Recipe row (레시피 행) | 요리 이름 label-l · "재료 3/4" body-2 · "곧 기한 재료" 꼬리표(primary-tonal) | 기본·pressed·focus | S16 | 많이 갖춘 순 |
 | Member row (구성원 행) | 최소 56, 이름 body-1 · "나" 꼬리표 · 내보내기 sm danger-outline | 기본·pressed·focus | S21-1 | 나에게는 내보내기 없음 |
 | Invite link box | surface-subtle, 라운드 md, 안쪽 16 · 링크 body-2 secondary(한 줄 줄임) · 만료일 caption-1 · 버튼 tonal "링크 복사" + secondary "다시 만들기" | 기본·복사됨(토스트)·만료 | S21-1 | |

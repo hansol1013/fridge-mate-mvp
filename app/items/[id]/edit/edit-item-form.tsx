@@ -5,8 +5,9 @@ import { QUICK_PICKS, formatShort, todayKst } from "@/lib/dates";
 import { type Expiry, resolveExpiry } from "@/lib/expiry";
 import { STORAGES, type Storage } from "@/lib/local-items";
 import { deleteItem, editItem } from "./edit-actions";
+import { Chip } from "@/app/chip";
 import { BottomCta, ConfirmModal } from "@/app/components";
-import { button, chip, errorText, fieldLabel, helperText, input, notice } from "@/app/ui";
+import { button, errorText, fieldLabel, helperText, input, notice } from "@/app/ui";
 
 // 재료 고치기 화면 (slices.md S12)
 // ① 고치기 전 ② 저장됨 → / ③ "정말 지울까요?" ④ 지워짐 → /
@@ -69,15 +70,9 @@ export function EditItemForm({
           <legend className={`mb-2 ${fieldLabel}`}>구분</legend>
           <div className="flex flex-wrap gap-2">
             {STORAGES.map((s) => (
-              <button
-                key={s}
-                type="button"
-                aria-pressed={storage === s}
-                onClick={() => setStorage(s)}
-                className={chip(storage === s)}
-              >
+              <Chip key={s} selected={storage === s} onClick={() => setStorage(s)}>
                 {s}
-              </button>
+              </Chip>
             ))}
           </div>
         </fieldset>
@@ -88,25 +83,14 @@ export function EditItemForm({
             {QUICK_PICKS.map((p) => {
               const selected = expiry.kind === "quick" && expiry.key === p.key;
               return (
-                <button
-                  key={p.key}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => setExpiry({ kind: "quick", key: p.key })}
-                  className={chip(selected)}
-                >
+                <Chip key={p.key} selected={selected} onClick={() => setExpiry({ kind: "quick", key: p.key })}>
                   {p.label}
-                </button>
+                </Chip>
               );
             })}
-            <button
-              type="button"
-              aria-pressed={expiry.kind === "none"}
-              onClick={() => setExpiry({ kind: "none" })}
-              className={chip(expiry.kind === "none")}
-            >
+            <Chip selected={expiry.kind === "none"} onClick={() => setExpiry({ kind: "none" })}>
               기한 없음
-            </button>
+            </Chip>
           </div>
           <label className="mt-3 flex flex-col gap-1">
             <span className="text-body-2 text-font-gray-700">직접 고르기</span>
