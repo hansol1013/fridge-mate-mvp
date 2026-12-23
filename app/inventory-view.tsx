@@ -49,6 +49,8 @@ export function InventoryView({
   const [filter, setFilter] = useState<StorageFilter>("전체");
   // 재료 카드를 누르면 재료 시트(S13)가 열린다 (S13: 고치기 화면으로 바로 가던 S12 임시 동작을 바꿈)
   const [openKey, setOpenKey] = useState<string | null>(null);
+  // 다른 화면으로 가서 이 화면이 숨겨지면 재료 시트를 닫은 것으로 한다. 돌아왔을 때 시트가 다시 뜨지 않게
+  useEffect(() => () => setOpenKey(null), []);
   // 방금 다 썼어요·버렸어요로 뺀 재료. 서버 목록이 새로 올 때까지 바로 숨긴다
   const [hidden, setHidden] = useState<Set<string>>(() => new Set());
   const [toast, setToast] = useToast<ToastState>();

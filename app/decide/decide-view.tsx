@@ -43,6 +43,8 @@ export function DecideView({
   const [toast, setToast] = useToast<{ text: string; undo?: () => void }>();
   const closeToast = useCallback(() => setToast(null), [setToast]);
   const [openKey, setOpenKey] = useState<string | null>(null);
+  // 다른 화면으로 가서 이 화면이 숨겨지면 재료 시트를 닫은 것으로 한다. 돌아왔을 때 시트가 다시 뜨지 않게
+  useEffect(() => () => setOpenKey(null), []);
   const openItem = openKey ? rows.find((item) => item.key === openKey) : undefined;
 
   // 다른 화면에 갔다 와도 이 화면은 그대로 남아 있다(Activity). 떠날 때 비워서 다음에 열면 치운 행이 없게 한다

@@ -36,6 +36,9 @@ export function ItemSheet({
   useEffect(() => {
     const dialog = ref.current;
     if (dialog && !dialog.open) dialog.showModal();
+    // 창을 연 채 다른 화면으로 가면(고치기, 휴대폰 뒤로) 이 화면은 숨겨질 뿐 남아 있다(cacheComponents).
+    // 닫지 않으면 보이지 않는 창이 새 화면을 막아 아무것도 눌리지 않는다
+    return () => dialog?.close();
   }, []);
 
   function act(action: ClearAction) {
@@ -48,7 +51,10 @@ export function ItemSheet({
       ref={ref}
       data-testid="item-sheet"
       aria-labelledby="item-sheet-title"
-      onClose={onClose}
+      // 닫혔다가 바로 다시 열렸으면 연 채로 둔다 (개발 중에는 React 가 위 효과를 두 번 돌린다)
+      onClose={(e) => {
+        if (!e.currentTarget.open) onClose();
+      }}
       // 덮개(시트 바깥)를 누르면 닫힌다
       onClick={(e) => {
         if (e.target === e.currentTarget) ref.current?.close();
@@ -83,6 +89,7 @@ export function ItemSheet({
         {!guest && (
           <Link
             href={`/items/${item.key}/edit`}
+            onClick={() => ref.current?.close()}
             className="text-label-m font-semibold text-font-gray-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700"
           >
             고치기
