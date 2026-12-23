@@ -11,7 +11,7 @@ export type Subscription = { endpoint: string; p256dh: string; auth: string };
 
 /** 알림 내용. 누르면 곧 기한이 끝나요 화면(S3)이 열린다 (public/sw.js 가 url 을 연다) */
 export function decideMessage(count: number) {
-  return { title: "냉장고 메이트", body: `곧 기한이 끝나는 재료가 ${count}개 있어요`, url: "/decide" };
+  return { title: "프리지메이트", body: `곧 기한이 끝나는 재료가 ${count}개 있어요`, url: "/decide" };
 }
 
 /**

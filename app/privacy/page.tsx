@@ -5,8 +5,8 @@ import { CONTACT_EMAIL, EFFECTIVE_DATE, OPERATOR, SECTIONS, SUMMARY } from "./co
 import { PolicyHeader } from "./policy-header";
 
 export const metadata: Metadata = {
-  title: "개인정보 처리방침 | 냉장고 메이트",
-  description: "냉장고 메이트가 어떤 개인정보를 왜 쓰고, 언제 지우는지 알려 드려요.",
+  title: "개인정보 처리방침 | 프리지메이트",
+  description: "프리지메이트가 어떤 개인정보를 왜 쓰고, 언제 지우는지 알려 드려요.",
 };
 
 // 개인정보 처리방침 (S21-3, 2026-12-22 사용자). 로그인하지 않아도 볼 수 있다. 글은 content.ts
@@ -17,7 +17,7 @@ export default function PrivacyPage() {
       <PageBody className="break-keep">
         <div className="flex flex-col gap-4">
           <p className="text-body-1 text-font-gray-700">
-            냉장고 메이트(운영자 {OPERATOR})는 개인정보 보호법을 지키며, 어떤 정보를 어떻게 쓰는지 아래처럼 알려 드려요.
+            프리지메이트(운영자 {OPERATOR})는 개인정보 보호법을 지키며, 어떤 정보를 어떻게 쓰는지 아래처럼 알려 드려요.
           </p>
           <InfoBox testId="privacy-summary">
             <h2 className="text-body-1 font-semibold text-font-gray-900">한눈에 보기</h2>

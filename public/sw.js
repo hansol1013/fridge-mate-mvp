@@ -12,7 +12,7 @@ self.addEventListener("push", (event) => {
   } catch {
     data = { body: event.data ? event.data.text() : "" };
   }
-  const title = data.title || "냉장고 메이트";
+  const title = data.title || "프리지메이트";
   event.waitUntil(
     self.registration.showNotification(title, {
       body: data.body || "",

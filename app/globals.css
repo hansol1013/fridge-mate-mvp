@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
-  냉장고 메이트 디자인 토큰
+  프리지메이트 디자인 토큰
   원본: 디자인 시스템 아티팩트 (Figma Design-System > Faundation), project/tokens.json
   - 토큰 이름은 디자인 시스템과 같게 쓴다. Tailwind 클래스로는 앞에 용도가 붙는다.
     예) color-primary-800 → bg-primary-800 / font-gray-700 → text-font-gray-700

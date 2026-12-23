@@ -128,7 +128,7 @@ export function NotificationSetup({ publicKey }: { publicKey: string | null }) {
               steps={[
                 "Safari 아래쪽 공유 버튼을 눌러요",
                 '"홈 화면에 추가"를 누르고 "추가"를 눌러요',
-                "홈 화면에 생긴 냉장고 메이트를 열어요",
+                "홈 화면에 생긴 프리지메이트를 열어요",
                 '이 화면으로 다시 와서 "알림 받기"를 눌러요',
               ]}
             />
@@ -139,7 +139,7 @@ export function NotificationSetup({ publicKey }: { publicKey: string | null }) {
         {state === "denied" && (
           <>
             <Guide title="안드로이드 크롬" steps={["주소창 왼쪽 아이콘을 눌러요", "권한에서 알림을 허용으로 바꿔요"]} />
-            <Guide title="아이폰" steps={["설정에서 알림을 열어요", "냉장고 메이트를 누르고 알림 허용을 켜요"]} />
+            <Guide title="아이폰" steps={["설정에서 알림을 열어요", "프리지메이트를 누르고 알림 허용을 켜요"]} />
             <p className={helperText}>바꾼 뒤 이 화면을 새로 열어 주세요</p>
           </>
         )}
@@ -193,7 +193,7 @@ function NotificationPreview() {
         {/* 알림에 실제로 나오는 앱 아이콘 */}
         <Image src="/icon-192.png" alt="" width={40} height={40} unoptimized className="rounded-8" />
         <div className="min-w-0">
-          <p className="text-label-m font-semibold text-font-gray-900">냉장고 메이트</p>
+          <p className="text-label-m font-semibold text-font-gray-900">프리지메이트</p>
           <p className="text-body-2 text-font-gray-900">곧 기한이 끝나는 재료가 3개 있어요</p>
         </div>
       </div>

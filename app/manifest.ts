@@ -4,8 +4,8 @@ import type { MetadataRoute } from "next";
 // 아이폰은 이렇게 홈 화면에 추가한 앱에서만 알림을 받을 수 있다 (iOS 16.4 이상, decisions.md D15).
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "냉장고 메이트",
-    short_name: "냉장고 메이트",
+    name: "프리지메이트",
+    short_name: "프리지메이트",
     description: "냉장고 재료를 관리하고 버리지 않고 챙겨 먹게 돕는 서비스",
     start_url: "/",
     scope: "/",

@@ -6,7 +6,7 @@ import { button, pageMain } from "./ui";
 export default function NotFound() {
   return (
     <main className={pageMain}>
-      <PageHeader title="냉장고 메이트" />
+      <PageHeader title="프리지메이트" />
       <EmptyState
         testId="not-found"
         face="soon"

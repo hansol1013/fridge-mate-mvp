@@ -20,7 +20,7 @@ import { WelcomeSplash } from "./welcome-splash";
 export default function Home() {
   return (
     <main className={pageMain}>
-      <Suspense fallback={<PageHeader title="냉장고 메이트" />}>
+      <Suspense fallback={<PageHeader title="프리지메이트" />}>
         <HomeHeader />
       </Suspense>
       <PageBody>

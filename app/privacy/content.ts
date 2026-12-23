@@ -22,7 +22,7 @@ export const SUMMARY = [
 export const SECTIONS: PolicySection[] = [
   {
     title: "1. 어떤 정보를 왜 쓰나요",
-    intro: "아래 정보는 냉장고 메이트를 쓰는 데 꼭 필요한 만큼만 받아요. 알림은 직접 켠 사람만 받아요.",
+    intro: "아래 정보는 프리지메이트를 쓰는 데 꼭 필요한 만큼만 받아요. 알림은 직접 켠 사람만 받아요.",
     groups: [
       {
         name: "로그인",
@@ -161,7 +161,7 @@ export const SECTIONS: PolicySection[] = [
     groups: [
       {
         name: "개인정보 보호책임자",
-        lines: [`이름: ${OPERATOR} (냉장고 메이트 운영자)`, `이메일: ${CONTACT_EMAIL}`],
+        lines: [`이름: ${OPERATOR} (프리지메이트 운영자)`, `이메일: ${CONTACT_EMAIL}`],
       },
     ],
     points: [

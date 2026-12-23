@@ -3,7 +3,7 @@ import "./globals.css";
 import { SwNavigate } from "./sw-navigate";
 
 export const metadata: Metadata = {
-  title: "냉장고 메이트",
+  title: "프리지메이트",
   description: "냉장고 재료를 관리하고 버리지 않고 챙겨 먹게 돕는 서비스",
 };
 

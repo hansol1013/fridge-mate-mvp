@@ -9,7 +9,7 @@ import { AddMockup, DecideMockup, DoneMockup, HeroDevices } from "./phone-mockup
 // 핵심 기능 순서는 PRD 핵심 흐름 1→2→3 (slices.md "MVP 필수를 고른 기준")
 // 문구는 [가정]. 목업은 지금 앱 화면을 따른다 (사용자: S3·S13 다시 만들면 랜딩도 고친다)
 
-const TITLE = "냉장고 메이트 — 가족이 함께 보는 냉장고";
+const TITLE = "프리지메이트 — 가족이 함께 보는 냉장고";
 const DESCRIPTION =
   "장 본 재료를 유통기한과 함께 남겨 두면, 냉장고를 열지 않아도 가족 모두 같은 목록에서 보고 기한이 다가온 재료부터 챙겨요.";
 
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
     type: "website",
     locale: "ko_KR",
-    siteName: "냉장고 메이트",
+    siteName: "프리지메이트",
   },
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
@@ -69,7 +69,7 @@ export default function IntroPage() {
             <div className="flex flex-col items-start gap-5 md:py-24">
               <p className="text-tutie-2 font-semibold text-primary-800">함께 사는 가족을 위한 냉장고 메모</p>
               <h1 className="text-heading-2 font-bold text-font-gray-900 md:text-heading-1 lg:text-hero">
-                냉장고 메이트
+                프리지메이트
                 <br />
                 가족이 함께 보는 냉장고
               </h1>

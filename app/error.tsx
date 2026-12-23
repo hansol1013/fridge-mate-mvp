@@ -13,7 +13,7 @@ export default function ErrorScreen({ error, retry }: { error: unknown; retry: (
 
   return (
     <main className={pageMain}>
-      <PageHeader title="냉장고 메이트" />
+      <PageHeader title="프리지메이트" />
       <EmptyState
         testId="load-error"
         face="soon"
