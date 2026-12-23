@@ -1,6 +1,6 @@
 > **디자인 문서** — 2026-12-17에 디자인 하네스(`uxui-design-harness/work/fridge-mate/`)에서 옮겼다. 서비스 기준 문서는 `04_prd.md` · `decisions.md` · `slices.md`이고, 서로 다르면 그쪽을 따른다. 디자인 문서: 05 디자인 PRD · 06 화면 구조 · 07 디자인 규칙 · 08 디자인 값(tokens) · 09 Figma 기록 · 10 레퍼런스.
 
-# PRD — 냉장고 메이트 (fridge-mate)
+# PRD — 프리지메이트 (fridge-mate)
 
 - 작성일: 2026-12-15 · 상태: 초안
 - 근거 자료: `04_prd.md`(12/12 수정) · `02_interview.md`(설문 13명) · `03_domain-story.md`(인터뷰 1가구) · `decisions.md`(D1~D17) · `slices.md`(S1~S20) · 사용자 답변 2026-12-15
