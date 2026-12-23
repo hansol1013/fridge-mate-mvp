@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { getAccount } from "@/lib/account";
+import { receiptOpen } from "@/lib/receipt-open";
 import { countShoppingItems } from "@/lib/shopping";
+import { AddButton } from "./add-button";
 import { Icon } from "./components";
 import { tabItem } from "./ui";
 
@@ -9,6 +11,7 @@ import { tabItem } from "./ui";
 // 냉장고 · 요리 · (+ 남기기) · 살 것 · 우리 집.
 // 요리는 /recipes 링크 (S14, 2026-12-19). 예전에는 "곧 만들어요" 토스트였다.
 // 살 것은 /shopping 링크 (S13, 2026-12-19). 담긴 개수 배지는 0이면 숨긴다 (Figma Count badge).
+// [+]는 남기는 방법 창을 연다 (S24, 2026-12-23). 영수증 기능이 닫혀 있으면 예전처럼 /items/new 로 간다.
 type Tab = "fridge" | "cook" | "shopping" | "home";
 
 const focusRing =
@@ -53,6 +56,8 @@ async function ShoppingBadge() {
   );
 }
 
+const addButton = `flex h-12 w-12 items-center justify-center rounded-full bg-primary-800 text-font-w-gray-0 shadow-level-2 active:bg-primary-900 ${focusRing}`;
+
 export function BottomTabBar({ active }: { active: Tab }) {
   return (
     <nav
@@ -62,13 +67,13 @@ export function BottomTabBar({ active }: { active: Tab }) {
       <TabLink href="/" label="냉장고" icon="kitchen" active={active === "fridge"} />
       <TabLink href="/recipes" label="요리" icon="restaurant_menu" active={active === "cook"} />
       <div className="flex h-tab-bar flex-1 items-center justify-center">
-        <Link
-          href="/items/new"
-          aria-label="재료 남기기"
-          className={`flex h-12 w-12 items-center justify-center rounded-full bg-primary-800 text-font-w-gray-0 shadow-level-2 active:bg-primary-900 ${focusRing}`}
-        >
-          <Icon name="add" />
-        </Link>
+        {receiptOpen() ? (
+          <AddButton className={addButton} />
+        ) : (
+          <Link href="/items/new" aria-label="재료 남기기" className={addButton}>
+            <Icon name="add" />
+          </Link>
+        )}
       </div>
       <TabLink
         href="/shopping"

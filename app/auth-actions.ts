@@ -129,7 +129,7 @@ export async function createHousehold(
     };
   }
   refresh();
-  redirect("/");
+  redirect(safeNextPath(formData.get("next")) ?? "/");
 }
 
 export async function signOut() {

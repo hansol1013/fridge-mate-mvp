@@ -6,7 +6,7 @@ import { type WelcomeState, createHousehold } from "../auth-actions";
 import { BottomCta, IntroBlock, PageHeader } from "@/app/components";
 import { button, errorText, fieldLabel, helperText, input, textLink } from "@/app/ui";
 
-export function WelcomeForm() {
+export function WelcomeForm({ next }: { next: string | null }) {
   const [state, action, pending] = useActionState<WelcomeState, FormData>(createHousehold, {
     errors: {},
     displayName: "",
@@ -17,6 +17,7 @@ export function WelcomeForm() {
     <form action={action} noValidate className="flex flex-1 flex-col">
       {/* Figma S5-3 첫 설정: 제목은 헤더(뒤로 없음), 그 아래 캐릭터 + 설명 */}
       <PageHeader title="반가워요" />
+      {next && <input type="hidden" name="next" value={next} />}
       <div className="flex flex-col gap-6 px-4 pt-2 pb-8">
       <IntroBlock>
         냉장고를 같이 쓸 때 보여 줄 이름을 정해 주세요

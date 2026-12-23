@@ -7,6 +7,11 @@ import { browser } from "react-dom";
 import { QUICK_PICKS, type QuickPickKey, formatDot, formatKoreanDay, todayKst } from "@/lib/dates";
 import { type Expiry, resolveExpiry } from "@/lib/expiry";
 import { usualExpiry } from "@/lib/usual-expiry";
+import { leaveToPrevious, usePhoneBack } from "@/lib/phone-back";
+import { RECEIPT_MAX, type Receipt } from "@/lib/receipt";
+import { type AddStep, dropPhoto, heldPhoto, openNext } from "@/lib/receipt-handoff";
+import { ReceiptReading } from "./receipt-reading";
+import { ReceiptStep } from "./receipt-step";
 import { setFlash } from "@/lib/flash";
 import { type GridIngredient, gridIngredients, matchesQuery, recentIngredients } from "@/lib/ingredients";
 import { STORAGES, type Storage, addItems, readItems, readLastStorage } from "@/lib/local-items";
@@ -30,7 +35,7 @@ type Filter = "전체" | Storage;
 const FILTERS: Filter[] = ["전체", ...STORAGES];
 
 // id: 살 것에서 온 재료(S19)의 살 것 id. 같은 이름이 둘일 수 있어 이름 대신 쓴다
-// storage·expiry: 그 재료만 따로 정한 값. listStorage: 살 것 목록에 적혀 있던 구분
+// storage·expiry: 그 재료만 따로 정한 값. listStorage: 살 것 목록에 적혀 있던 구분, 또는 영수증·재료 목록에서 정한 구분(S24)
 type Picked = { name: string; storage?: Storage; expiry?: Expiry; id?: string; listStorage?: Storage };
 const keyOf = (p: Picked) => p.id ?? p.name;
 
@@ -38,13 +43,13 @@ const keyOf = (p: Picked) => p.id ?? p.name;
 type Bulk = { storage: Storage | null; expiry: Expiry | null };
 
 // 로그인 전: 이 휴대폰에 저장한다. 전에 남긴 이름과 마지막 구분은 브라우저 저장소에서 읽는다.
-export function LocalNewItemForm() {
+export function LocalNewItemForm({ receipt, photoId }: { receipt?: Receipt; photoId?: string }) {
   use(browser("전에 남긴 재료와 마지막 구분은 localStorage에 있다."));
   const previous = readItems()
     .slice()
     .reverse()
     .map((item) => ({ name: item.name, storage: item.storage }));
-  return <NewItemForm mode="local" initialStorage={readLastStorage()} previous={previous} />;
+  return <NewItemForm mode="local" initialStorage={readLastStorage()} previous={previous} receipt={receipt} photoId={photoId} />;
 }
 
 // mode: "local" 은 이 휴대폰에, "server" 는 내 가구(서버)에 저장한다 (S7)
@@ -52,30 +57,116 @@ export function NewItemForm({
   mode,
   initialStorage,
   previous,
+  receipt: firstReceipt,
+  photoId,
 }: {
   mode: "local" | "server";
   initialStorage: Storage;
   previous: GridIngredient[];
+  /** 읽은 영수증이 있으면 확인하기(S24-3)부터 연다 */
+  receipt?: Receipt;
+  /** [+] 창에서 고른 영수증 사진의 번호. 있으면 읽는 중(S24-2)부터 연다 */
+  photoId?: string;
 }) {
+  const router = useRouter();
+  const [photo, setPhoto] = useState(() => (photoId ? heldPhoto(photoId) : null));
+  const [receipt, setReceipt] = useState(firstReceipt ?? null);
+  // 읽은 영수증이 끝났거나(left), 새로 고쳐서 사진이 사라졌으면(lost) 보여 줄 것이 없다
+  const [ended, setEnded] = useState<"left" | "lost" | null>(photoId && !photo ? "lost" : null);
+  // 영수증 재료로 시작했으면 S1-2에 "알맞은 칸에"를 둔다
+  const [fromReceipt, setFromReceipt] = useState(false);
   const [step, setStep] = useState<"pick" | "set">("pick");
   const [picked, setPicked] = useState<Picked[]>([]);
   const [bulk, setBulk] = useState<Bulk>({ storage: initialStorage, expiry: null });
+
+  // 영수증을 그만두고 보던 화면으로 돌아가 창을 다시 연다
+  const leaving = useRef(false);
+  function leave(open: AddStep) {
+    dropPhoto();
+    setPhoto(null);
+    setReceipt(null);
+    if (!photoId) return router.replace("/");
+    leaving.current = true;
+    setEnded("left");
+    openNext(open);
+    leaveToPrevious();
+  }
+  useEffect(() => {
+    if (!ended) return;
+    // 방금 떠나는 중이면 기다린다. 나중에 앞으로 가기 등으로 다시 왔을 때만 냉장고로 보낸다
+    if (leaving.current) leaving.current = false;
+    else router.replace("/");
+  }, [ended, router]);
+
+  // 저장하는 중에는 화면 속 [뒤로]처럼 휴대폰의 뒤로도 막는다. 같은 재료를 두 번 남기지 않게
+  const [saving, setSaving] = useState(false);
+  // 휴대폰의 뒤로 가기: 읽는 중이면 그만두기, S1-2면 S1-1로. 확인하기(S24-3)는 receipt-step.tsx 가 받는다
+  const setting = !receipt && step === "set" && picked.length > 0;
+  const back = usePhoneBack(ended ? null : photo ? "read" : setting ? "set" : null, () =>
+    saving ? false : photo ? leave("way") : setStep("pick"),
+  );
+
   const reset = useCallback(() => {
+    setSaving(false);
+    // 다 쓴 영수증 주소로 뒤로 오면 냉장고로 보낸다
+    if (photoId) setEnded("left");
     setStep("pick");
+    setFromReceipt(false);
     setPicked([]);
     // 구분은 마지막에 고른 것을 남긴다
-    setBulk((b) => ({ ...b, expiry: null }));
-  }, []);
+    setBulk((b) => ({ storage: b.storage ?? initialStorage, expiry: null }));
+  }, [initialStorage, photoId]);
+
+  if (ended) return null;
+
+  if (photo) {
+    return (
+      <ReceiptReading
+        file={photo}
+        onRead={(result) => {
+          dropPhoto();
+          setPhoto(null);
+          setReceipt(result);
+        }}
+        onQuit={() => leave("way")}
+        onRetake={() => leave("receipt")}
+        onType={() =>
+          back(() => {
+            dropPhoto();
+            setPhoto(null);
+          })
+        }
+      />
+    );
+  }
+
+  if (receipt) {
+    return (
+      <ReceiptStep
+        receipt={receipt}
+        onLeave={() => leave("way")}
+        onNext={(items) => {
+          setPicked(items.map(({ name, storage }) => ({ name, listStorage: storage })));
+          setBulk({ storage: null, expiry: null });
+          setReceipt(null);
+          setFromReceipt(true);
+          setStep("set");
+        }}
+      />
+    );
+  }
 
   if (step === "set" && picked.length > 0) {
     return (
       <SetStep
         mode={mode}
+        byList={fromReceipt}
         picked={picked}
         setPicked={setPicked}
         bulk={bulk}
         setBulk={setBulk}
-        onBack={() => setStep("pick")}
+        onBack={() => back()}
+        onSaving={setSaving}
         onSaved={reset}
       />
     );
@@ -111,6 +202,7 @@ export function BoughtForm({ items }: { items: { id: string; name: string; stora
     <SetStep
       key={round}
       mode="bought"
+      byList
       picked={picked}
       setPicked={setPicked}
       bulk={bulk}
@@ -144,7 +236,7 @@ function PickStep({
     const known = new Set(base.map((g) => g.name));
     const custom = picked
       .filter((p) => !known.has(p.name))
-      .map((p) => ({ name: p.name, storage: p.storage ?? ("기타" as Storage) }));
+      .map((p) => ({ name: p.name, storage: p.storage ?? p.listStorage ?? ("기타" as Storage) }));
     return [...base, ...custom];
   }, [previous, picked]);
   // "최근 남긴 재료" 줄 (2026-12-20 사용자): 전체 보기·검색어 없음일 때만
@@ -156,12 +248,16 @@ function PickStep({
   );
   const isPicked = (name: string) => picked.some((p) => p.name === name);
   const toggle = (name: string) =>
-    setPicked(isPicked(name) ? picked.filter((p) => p.name !== name) : [...picked, { name }]);
+    setPicked(
+      isPicked(name)
+        ? picked.filter((p) => p.name !== name)
+        : [...picked, { name, listStorage: grid.find((g) => g.name === name)?.storage }],
+    );
 
   const typed = query.trim();
   function addTyped() {
     if (!typed || typed.length > 50) return;
-    if (!isPicked(typed)) setPicked([...picked, { name: typed }]);
+    if (!isPicked(typed)) setPicked([...picked, { name: typed, listStorage: grid.find((g) => g.name === typed)?.storage }]);
     setQuery("");
     setFilter("전체");
   }
@@ -266,9 +362,14 @@ function PickStep({
       </div>
 
       <BottomCta>
+        {picked.length > RECEIPT_MAX && (
+          <p role="alert" className="text-body-2 text-font-gray-900">
+            한 번에 {RECEIPT_MAX}개까지 남길 수 있어요
+          </p>
+        )}
         <button
           type="button"
-          disabled={picked.length === 0}
+          disabled={picked.length === 0 || picked.length > RECEIPT_MAX}
           onClick={onNext}
           className={button("primary", "md", "w-full")}
         >
@@ -370,25 +471,31 @@ function ExpiryChoices({
 const BULK_STORAGE = "bulk:storage";
 const BULK_EXPIRY = "bulk:expiry";
 const LIST_STORAGE = "list";
-const LIST_STORAGE_TEXT = "정해 둔 구분대로";
+const LIST_STORAGE_TEXT = "알맞은 칸에";
 const USUAL_EXPIRY = "usual";
 
 function SetStep({
   mode,
+  byList,
   picked,
   setPicked,
   bulk,
   setBulk,
   onBack,
+  onSaving,
   onSaved,
 }: {
   mode: "local" | "server" | "bought";
+  /** 재료마다 정해 둔 구분이 있다: 살 것(S19)·영수증(S24)에서 옴 */
+  byList: boolean;
   picked: Picked[];
   setPicked: (next: Picked[]) => void;
   /** 문장에서 한꺼번에 정한 값. 앞 단계에 다녀와도 남도록 부모가 갖고 있다 */
   bulk: Bulk;
   setBulk: (next: Bulk) => void;
   onBack: () => void;
+  /** 저장을 시작하거나 실패해서 멈출 때 부른다 */
+  onSaving?: (saving: boolean) => void;
   /** 저장하고 이 화면을 떠난 뒤 부른다: 고른 것과 "저장 중"을 비운다 */
   onSaved: () => void;
 }) {
@@ -455,9 +562,9 @@ function SetStep({
     ...(single ? [] : [{ value: USUAL_EXPIRY, label: "재료마다 보통 기한" }]),
     ...QUICK_PICKS.map((p) => ({ value: p.key as string, label: p.label })),
   ];
-  // 살 것에서 왔으면 목록에 적힌 구분으로 되돌릴 수 있게 맨 위에 둔다
+  // 살 것이나 영수증에서 왔으면 재료마다 정해 둔 구분으로 되돌릴 수 있게 맨 위에 둔다
   const storageOptions = [
-    ...(mode === "bought" && !single ? [{ value: LIST_STORAGE, label: LIST_STORAGE_TEXT }] : []),
+    ...(byList && !single ? [{ value: LIST_STORAGE, label: LIST_STORAGE_TEXT }] : []),
     ...STORAGES.map((s) => ({ value: s, label: s })),
   ];
   const ownStorage = picked.filter((p) => p.storage).length;
@@ -554,13 +661,14 @@ function SetStep({
       );
       setFlash({ text, undo: { kind: "local", ids: added.map((a) => a.local_id) } });
       markSaved();
-      router.push("/");
+      router.replace("/");
       return;
     }
 
     // 저장 중 (Figma S1-2 저장 중) → 실패하면 "저장하지 못했어요 · 다시 시도" (S1-2 저장 오류)
     show(null);
     setPending(true);
+    onSaving?.(true);
     setFailed(false);
 
     if (mode === "bought") {
@@ -592,12 +700,14 @@ function SetStep({
     }
     if (!ids) {
       setPending(false);
+      onSaving?.(false);
       setFailed(true);
       return;
     }
+    // replace: 뒤로 가기용으로 쌓아 둔 기록 자리를 냉장고로 바꾼다 (lib/phone-back.ts)
     setFlash({ text, undo: { kind: "server", ids } });
     markSaved();
-    router.push("/");
+    router.replace("/");
   }
 
   return (

@@ -47,7 +47,7 @@ export function LoginForm({
       )}
       {next && (
         <p className={notice("info")}>
-          로그인하면 초대받은 가구로 돌아가요.
+          {next.startsWith("/invite/") ? "로그인하면 초대받은 가구로 돌아가요." : "로그인하면 영수증 넣기로 돌아가요."}
         </p>
       )}
       {/* ④ 링크가 만료되었거나 잘못됨 · ⑤ 카카오·구글에서 취소·실패 */}
