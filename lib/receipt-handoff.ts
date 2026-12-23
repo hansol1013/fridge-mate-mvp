@@ -6,20 +6,23 @@ export type AddStep = "way" | "receipt";
 /** 로그인이나 첫 설정을 마치면 냉장고에서 영수증 창(S24-1)이 열리는 주소 */
 export const ADD_RECEIPT_PATH = "/?add=receipt";
 
-let held: { id: string; file: File } | null = null;
+/** 한 번에 넣을 수 있는 사진 수. 하루에 읽을 수 있는 장수와 같다 (supabase receipt_block) */
+export const PHOTO_COUNT_MAX = 5;
+
+let held: { id: string; files: File[] } | null = null;
 let nextOpen: AddStep | null = null;
 
 /** 고른 사진을 맡기고 읽는 화면의 주소를 받는다 */
-export function holdPhoto(file: File): string {
-  held = { id: Date.now().toString(36), file };
+export function holdPhotos(files: File[]): string {
+  held = { id: Date.now().toString(36), files };
   return `/items/new?photo=${held.id}`;
 }
 
-export function heldPhoto(id: string): File | null {
-  return held?.id === id ? held.file : null;
+export function heldPhotos(id: string): File[] | null {
+  return held?.id === id ? held.files : null;
 }
 
-export function dropPhoto() {
+export function dropPhotos() {
   held = null;
 }
 

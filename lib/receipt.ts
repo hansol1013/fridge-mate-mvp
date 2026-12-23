@@ -21,6 +21,24 @@ export type ReceiptTotal = "match" | "mismatch" | "unseen";
 
 export type Receipt = { items: ReceiptItem[]; total: ReceiptTotal };
 
+/** 사진 여러 장을 읽어 하나로 합친 것 */
+export type ReceiptRead = Receipt & {
+  /** 넣은 사진 수 */
+  photos: number;
+  /** 그중 읽지 못한 수 */
+  missed: number;
+  /** 못 읽은 사진이 모두 오늘 읽을 수 있는 장수를 넘긴 것이다 */
+  overDay: boolean;
+};
+
+/** 읽은 영수증의 물건을 한 목록으로 잇는다. 합계는 모두 맞을 때만 맞는 것으로 본다 */
+export function joinReceipts(receipts: Receipt[]): Receipt {
+  return {
+    items: receipts.flatMap((r) => r.items),
+    total: receipts.find((r) => r.total !== "match")?.total ?? "match",
+  };
+}
+
 /** 한 번에 남길 수 있는 재료 수 (app/item-actions.ts 의 저장 한도와 같다) */
 export const RECEIPT_MAX = 50;
 

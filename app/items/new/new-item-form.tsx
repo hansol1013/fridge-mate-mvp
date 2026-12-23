@@ -8,8 +8,8 @@ import { QUICK_PICKS, type QuickPickKey, formatDot, formatKoreanDay, todayKst } 
 import { type Expiry, resolveExpiry } from "@/lib/expiry";
 import { usualExpiry } from "@/lib/usual-expiry";
 import { leaveToPrevious, usePhoneBack } from "@/lib/phone-back";
-import { RECEIPT_MAX, type Receipt } from "@/lib/receipt";
-import { type AddStep, dropPhoto, heldPhoto, openNext } from "@/lib/receipt-handoff";
+import { RECEIPT_MAX, type Receipt, type ReceiptRead } from "@/lib/receipt";
+import { type AddStep, dropPhotos, heldPhotos, openNext } from "@/lib/receipt-handoff";
 import { ReceiptReading } from "./receipt-reading";
 import { ReceiptStep } from "./receipt-step";
 import { setFlash } from "@/lib/flash";
@@ -69,10 +69,10 @@ export function NewItemForm({
   photoId?: string;
 }) {
   const router = useRouter();
-  const [photo, setPhoto] = useState(() => (photoId ? heldPhoto(photoId) : null));
-  const [receipt, setReceipt] = useState(firstReceipt ?? null);
+  const [photos, setPhotos] = useState(() => (photoId ? heldPhotos(photoId) : null));
+  const [receipt, setReceipt] = useState<Receipt | ReceiptRead | null>(firstReceipt ?? null);
   // 읽은 영수증이 끝났거나(left), 새로 고쳐서 사진이 사라졌으면(lost) 보여 줄 것이 없다
-  const [ended, setEnded] = useState<"left" | "lost" | null>(photoId && !photo ? "lost" : null);
+  const [ended, setEnded] = useState<"left" | "lost" | null>(photoId && !photos ? "lost" : null);
   // 영수증 재료로 시작했으면 S1-2에 "알맞은 칸에"를 둔다
   const [fromReceipt, setFromReceipt] = useState(false);
   const [step, setStep] = useState<"pick" | "set">("pick");
@@ -82,8 +82,8 @@ export function NewItemForm({
   // 영수증을 그만두고 보던 화면으로 돌아가 창을 다시 연다
   const leaving = useRef(false);
   function leave(open: AddStep) {
-    dropPhoto();
-    setPhoto(null);
+    dropPhotos();
+    setPhotos(null);
     setReceipt(null);
     if (!photoId) return router.replace("/");
     leaving.current = true;
@@ -102,8 +102,8 @@ export function NewItemForm({
   const [saving, setSaving] = useState(false);
   // 휴대폰의 뒤로 가기: 읽는 중이면 그만두기, S1-2면 S1-1로. 확인하기(S24-3)는 receipt-step.tsx 가 받는다
   const setting = !receipt && step === "set" && picked.length > 0;
-  const back = usePhoneBack(ended ? null : photo ? "read" : setting ? "set" : null, () =>
-    saving ? false : photo ? leave("way") : setStep("pick"),
+  const back = usePhoneBack(ended ? null : photos ? "read" : setting ? "set" : null, () =>
+    saving ? false : photos ? leave("way") : setStep("pick"),
   );
 
   const reset = useCallback(() => {
@@ -119,21 +119,21 @@ export function NewItemForm({
 
   if (ended) return null;
 
-  if (photo) {
+  if (photos) {
     return (
       <ReceiptReading
-        file={photo}
+        files={photos}
         onRead={(result) => {
-          dropPhoto();
-          setPhoto(null);
+          dropPhotos();
+          setPhotos(null);
           setReceipt(result);
         }}
         onQuit={() => leave("way")}
         onRetake={() => leave("receipt")}
         onType={() =>
           back(() => {
-            dropPhoto();
-            setPhoto(null);
+            dropPhotos();
+            setPhotos(null);
           })
         }
       />

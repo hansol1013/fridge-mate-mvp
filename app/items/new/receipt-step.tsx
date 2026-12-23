@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Storage } from "@/lib/local-items";
 import { usePhoneBack } from "@/lib/phone-back";
-import { RECEIPT_MAX, type Receipt, type ReceiptItem, type ReceiptKind, storageForName } from "@/lib/receipt";
+import { RECEIPT_MAX, type Receipt, type ReceiptItem, type ReceiptRead, type ReceiptKind, storageForName } from "@/lib/receipt";
 import { BottomCta, ConfirmModal, Icon, SectionHeader } from "../../components";
 import { IngredientThumb } from "../../ingredient-thumb";
 import { button, card, fieldLabel, focusRing, helperText, input, notice } from "../../ui";
@@ -30,6 +30,19 @@ const TOTAL_NOTICE = {
 };
 
 const focusInside = "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-700";
+
+/** 제목 아래 알림. 못 읽은 사진이 있으면 그것부터 알린다 */
+function noticeFor(receipt: Receipt | ReceiptRead): string | null {
+  if (!("photos" in receipt) || receipt.photos === 1) return TOTAL_NOTICE[receipt.total];
+  const { photos, missed, overDay, total } = receipt;
+  if (missed > 0) {
+    return overDay
+      ? `오늘 읽을 수 있는 5장을 넘어 ${missed}장은 읽지 못했어요. 빠진 재료는 직접 남겨 주세요`
+      : `사진 ${photos}장 가운데 ${missed}장은 읽지 못했어요. 빠진 재료가 있는지 봐 주세요`;
+  }
+  // 긴 영수증을 나눠 찍으면 사진마다 합계가 맞지 않는 것이 보통이라 합계 이야기는 하지 않는다
+  return total === "match" ? null : "여러 장을 합쳤어요. 빠진 재료가 있는지 봐 주세요";
+}
 
 /** 이름이 같은 물건은 한 줄로 묶고 개수를 더한다 (docs/15 R6). 이름을 모르는 물건은 묶지 않는다 */
 function merge(items: ReceiptItem[]): ReceiptItem[] {
@@ -76,7 +89,7 @@ export function ReceiptStep({
   onLeave,
   onNext,
 }: {
-  receipt: Receipt;
+  receipt: Receipt | ReceiptRead;
   onLeave: () => void;
   onNext: (items: Named[]) => void;
 }) {
@@ -214,7 +227,7 @@ export function ReceiptStep({
       {group(section).map(line)}
     </ul>
   );
-  const total = TOTAL_NOTICE[receipt.total];
+  const total = noticeFor(receipt);
   const outCount = group("out").length;
 
   return (

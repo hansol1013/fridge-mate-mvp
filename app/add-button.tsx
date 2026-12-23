@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ADD_RECEIPT_PATH, type AddStep, holdPhoto, takeOpenNext } from "@/lib/receipt-handoff";
+import { ADD_RECEIPT_PATH, type AddStep, PHOTO_COUNT_MAX, holdPhotos, takeOpenNext } from "@/lib/receipt-handoff";
 import { Icon } from "./components";
 import { type ReceiptState, agreeReceipt, receiptState } from "./receipt-actions";
 import { button, errorText, focusRing } from "./ui";
@@ -71,6 +71,7 @@ function AddSheet({
   const [state, setState] = useState<ReceiptState | null>(null);
   const [agreeing, setAgreeing] = useState(false);
   const [agreeFailed, setAgreeFailed] = useState(false);
+  const [tooMany, setTooMany] = useState(false);
 
   useEffect(() => {
     const dialog = ref.current;
@@ -100,14 +101,20 @@ function AddSheet({
     else setAgreeFailed(true);
   }
 
-  function choose(file: File | undefined) {
-    if (!file) return;
+  function choose(files: File[]) {
+    if (files.length === 0) return;
+    if (files.length > PHOTO_COUNT_MAX) return setTooMany(true);
     onClose();
-    router.push(holdPhoto(file));
+    router.push(holdPhotos(files));
+  }
+
+  function toWay() {
+    setTooMany(false);
+    onStep("way");
   }
 
   const closeButton = (
-    <button type="button" onClick={() => onStep("way")} className={button("secondary", "md", "flex-1")}>
+    <button type="button" onClick={toWay} className={button("secondary", "md", "flex-1")}>
       닫기
     </button>
   );
@@ -127,7 +134,7 @@ function AddSheet({
       onCancel={(e) => {
         if (step !== "receipt" || e.target !== e.currentTarget) return;
         e.preventDefault();
-        onStep("way");
+        toWay();
       }}
       onClick={(e) => {
         if (e.target === e.currentTarget) ref.current?.close();
@@ -180,7 +187,8 @@ function AddSheet({
         ) : state === null || state === "first" || state === "ready" ? (
           <>
             <ul className="flex flex-col gap-3">
-              <Tip icon="receipt_long">상품 이름이 다 보이게, 한 장씩 찍어 주세요</Tip>
+              <Tip icon="receipt_long">상품 이름이 다 보이게 찍어 주세요</Tip>
+              <Tip icon="add_photo_alternate">길면 나눠 찍어 {PHOTO_COUNT_MAX}장까지 넣을 수 있어요</Tip>
               <Tip icon="visibility_off">카드 번호, 이름, 전화번호는 가려 주세요</Tip>
             </ul>
             {state === "first" ? (
@@ -216,21 +224,37 @@ function AddSheet({
               </>
             ) : (
               <div className="flex flex-col gap-2" aria-busy={state === null}>
-                <div className="flex gap-2">
-                  <PhotoButton camera kind="primary" disabled={state === null} onPick={choose}>
-                    사진 찍기
-                  </PhotoButton>
-                  <PhotoButton kind="tonal" disabled={state === null} onPick={choose}>
-                    앨범에서 고르기
-                  </PhotoButton>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => onStep("way")}
-                  className={`flex h-11 w-full items-center justify-center rounded-8 text-body-2 text-primary-800 ${focusRing}`}
-                >
-                  닫기
-                </button>
+                {tooMany && (
+                  <p role="alert" className={errorText}>
+                    {PHOTO_COUNT_MAX}장까지만 골라 주세요.
+                  </p>
+                )}
+                {asksCamera() ? (
+                  <>
+                    <div className="flex gap-2">
+                      <PhotoButton camera kind="primary" disabled={state === null} onPick={choose}>
+                        사진 찍기
+                      </PhotoButton>
+                      <PhotoButton kind="tonal" disabled={state === null} onPick={choose}>
+                        앨범에서 고르기
+                      </PhotoButton>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={toWay}
+                      className={`flex h-11 w-full items-center justify-center rounded-8 text-body-2 text-primary-800 ${focusRing}`}
+                    >
+                      닫기
+                    </button>
+                  </>
+                ) : (
+                  <div className="flex gap-2">
+                    <PhotoButton kind="primary" disabled={state === null} onPick={choose}>
+                      사진 넣기
+                    </PhotoButton>
+                    {closeButton}
+                  </div>
+                )}
               </div>
             )}
           </>
@@ -311,6 +335,9 @@ function Tip({ icon, children }: { icon: string; children: React.ReactNode }) {
   );
 }
 
+/** 안드로이드는 사진 고르기에 카메라가 나오지 않는 휴대폰이 있어 버튼을 둘로 나눈다. 아이폰은 하나만 눌러도 찍기와 고르기를 물어본다 */
+const asksCamera = () => /Android/i.test(navigator.userAgent);
+
 /** 휴대폰의 카메라나 사진 고르기를 그대로 연다. 앱 안에 카메라 화면을 만들지 않는다 (docs/06 S24) */
 function PhotoButton({
   camera = false,
@@ -322,7 +349,7 @@ function PhotoButton({
   camera?: boolean;
   kind: "primary" | "tonal";
   disabled: boolean;
-  onPick: (file: File | undefined) => void;
+  onPick: (files: File[]) => void;
   children: React.ReactNode;
 }) {
   const file = useRef<HTMLInputElement>(null);
@@ -333,10 +360,11 @@ function PhotoButton({
         type="file"
         accept="image/*"
         capture={camera ? "environment" : undefined}
+        multiple={!camera}
         hidden
         data-testid={camera ? "photo-camera" : "photo-album"}
         onChange={(e) => {
-          const picked = e.target.files?.[0];
+          const picked = [...(e.target.files ?? [])];
           e.target.value = ""; // 같은 사진을 다시 골라도 움직이게
           onPick(picked);
         }}
