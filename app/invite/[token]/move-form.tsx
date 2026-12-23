@@ -59,27 +59,30 @@ export function MoveForm({
         {error && !confirming && <p role="alert" className={errorText}>{error}</p>}
       </div>
       <BottomCta>
-        <button
-          type="button"
-          onClick={() => move(true)}
-          disabled={pending}
-          className={button("primary", "md", "w-full")}
-        >
-          {pending && !confirming ? "옮기는 중…" : things ? "가져가기" : "옮기기"}
-        </button>
-        {things && (
+        {/* 버튼이 두 개면 한 줄에 나란히 (2026-12-23 사용자) */}
+        <div className="flex gap-2">
           <button
             type="button"
-            onClick={() => {
-              setError(null);
-              setConfirming(true);
-            }}
+            onClick={() => move(true)}
             disabled={pending}
-            className={button("secondary", "md", "w-full")}
+            className={button("primary", "md", "flex-1")}
           >
-            두고 가기
+            {pending && !confirming ? "옮기는 중…" : things ? "가져가기" : "옮기기"}
           </button>
-        )}
+          {things && (
+            <button
+              type="button"
+              onClick={() => {
+                setError(null);
+                setConfirming(true);
+              }}
+              disabled={pending}
+              className={button("secondary", "md", "flex-1")}
+            >
+              두고 가기
+            </button>
+          )}
+        </div>
       </BottomCta>
 
       {confirming && (
