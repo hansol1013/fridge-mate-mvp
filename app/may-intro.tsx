@@ -163,7 +163,7 @@ export function MayIntro({ onDone, replay = false }: { onDone: () => void; repla
         />
       )}
 
-      <div className="flex h-header shrink-0 items-center justify-end px-4">
+      <div className="flex h-[calc(var(--spacing-header)+env(safe-area-inset-top))] shrink-0 items-center justify-end px-4 pt-[env(safe-area-inset-top)]">
         <button
           type="button"
           onClick={(e) => {

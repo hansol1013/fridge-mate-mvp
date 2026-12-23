@@ -65,7 +65,7 @@ export default function IntroPage() {
             <div className="absolute top-1/4 -right-1/4 h-[100%] w-[75%] rounded-full bg-radial from-primary-100/80 to-transparent to-70%" />
             <div className="absolute -bottom-1/3 left-1/6 h-[80%] w-[60%] rounded-full bg-radial from-primary-100/70 to-transparent to-70%" />
           </div>
-          <div className="relative mx-auto grid w-full max-w-6xl items-center gap-10 px-4 pt-14 md:min-h-[100svh] md:grid-cols-[1fr_1fr] md:gap-8 md:px-8 md:pt-0">
+          <div className="relative mx-auto grid w-full max-w-6xl items-center gap-10 px-4 pt-[calc(56px+env(safe-area-inset-top))] md:min-h-[100svh] md:grid-cols-[1fr_1fr] md:gap-8 md:px-8 md:pt-0">
             <div className="flex flex-col items-start gap-5 md:py-24">
               <p className="text-tutie-2 font-semibold text-primary-800">함께 사는 가족을 위한 냉장고 메모</p>
               <h1 className="text-heading-2 font-bold text-font-gray-900 md:text-heading-1 lg:text-hero">
