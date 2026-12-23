@@ -210,7 +210,7 @@ PRD: 휴대폰 360~430px, iPhone Safari · Android Chrome. Figma 프레임 390px
 | Invite link box | surface-subtle, 라운드 md, 안쪽 16 · 링크 body-2 secondary(한 줄 줄임) · 만료일 caption-1 · 버튼 tonal "링크 복사", 만료되면 "다시 만들기" | 기본·복사됨(토스트)·만료 | S21-1 초대 창 | 화면에 바로 두지 않고 "가족 초대하기"를 누르면 여는 창 안에 (2026-12-23 사용자) |
 | Switch | 48×28, 켜짐 primary · 꺼짐 border-strong 트랙, 손잡이 흰색 | 켜짐·꺼짐·disabled·focus | S21-1 | 옆에 "켜짐/꺼짐" 글자 (AA 예외 보완) |
 | Settings row | 최소 50 (2026-12-23 사용자, 전에는 56), body-1 + chevron_right 또는 스위치 | 기본·pressed·focus | S21-1, S21-2, S10 | |
-| Notice (안내 띠) | 현행 notice: info·success·warning·error, 라운드 sm, 앞에 표시 글자(i ✓ !) | 기본 · 닫기 있음 | S2·S21-1(로그인 안 함), S2(홈 화면 추가 안내) | 색만으로 전하지 않는다 |
+| Notice (안내 띠) | 현행 notice: info·success·warning·error, 라운드 sm, 앞에 표시 글자(i ✓ !) | 기본 · 닫기 있음 | S2(로그인 안 함, 홈 화면 추가 안내) | 색만으로 전하지 않는다 |
 | Empty state | 변형 그림 = 없음 · 기본 · 신선해요 · 추천해요 · 유통기한 임박 (있음은 Logo/Mascot 96, 제목과 사이 space/3) · 문구 tutie-3 · 설명 body-2 secondary · 버튼 tonal md 1개 | 그림 5종 | S6, S2, S18, S16, S19, S21-1, S9, S3 | 다음 행동 하나만. 그림 없음은 캐릭터가 어울리지 않는 곳에 (2026-12-15 세트 72:442) |
 | Skeleton (로딩 자리) | surface-muted, 라운드 sm, 목록 모양 | 로딩(깜빡임, 움직임 줄이기 설정이면 멈춤) | S2, S16, S19 | 현행 "불러오는 중…" 문구를 대신 |
 

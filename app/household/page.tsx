@@ -6,7 +6,6 @@ import { getAccount } from "@/lib/account";
 import { getLatestInvite, getMembers } from "@/lib/household";
 import { BottomTabBar } from "../bottom-tab-bar";
 import { EmptyState, Icon, PageBody, PageHeader, LoginNeeded, SectionHeader, Skeleton } from "../components";
-import { LocalNotice } from "../local-notice";
 import { HouseholdCard } from "./household-card";
 import { NotifySetting } from "./notify-setting";
 import { ReplayMayIntro } from "./replay-may-intro";
@@ -37,8 +36,7 @@ async function Household() {
   if (account.status === "guest") {
     return (
       <>
-        {/* 로그인 전 띠 "이 휴대폰에만 저장돼요" — 냉장고와 같은 띠 (slices.md 로그인 전과 후, 2026-12-20) */}
-        <LocalNotice />
+        {/* 냉장고 위의 로그인 띠는 여기 두지 않는다: 아래 로그인 버튼과 겹친다 (2026-12-23 사용자) */}
         <LoginNeeded
           testId="household-guest"
           description="가족을 초대하면 같은 냉장고를 같이 보고 함께 정해요"
