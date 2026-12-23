@@ -17,6 +17,11 @@ const nextConfig: NextConfig = {
     ];
   },
   partialPrefetching: true,
+  experimental: {
+    // 탭을 오갈 때 1분 안에 본 화면은 다시 받지 않고 바로 보여 준다 (2026-12-23 속도).
+    // 내가 바꾼 것은 refresh() 가 바로 새로 받는다. 가족이 바꾼 것은 최대 1분 늦게 보일 수 있다.
+    staleTimes: { dynamic: 60 },
+  },
   turbopack: {
     rules: {
       "*.css": {

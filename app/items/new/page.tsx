@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { getAccount } from "@/lib/account";
+import { getAccount, preload } from "@/lib/account";
 import { getHouseholdItemNames } from "@/lib/server-items";
 import { getShoppingItems } from "@/lib/shopping";
 import { SAMPLE_RECEIPT } from "@/lib/receipt";
@@ -32,19 +32,22 @@ async function FormForAccount({ searchParams }: { searchParams: Params }) {
   const receipt = process.env.NODE_ENV !== "production" && sample === "sample" ? SAMPLE_RECEIPT : undefined;
   // 주소의 ? 뒤만 바뀌면 Next가 앞 화면의 상태를 다시 쓴다. 사진마다 새로 시작하게 이름을 붙인다
   const formKey = photoId ?? "type";
-  const account = await getAccount();
   if (typeof bought === "string") {
+    const loading = preload(getShoppingItems);
+    const account = await getAccount();
     const ids = bought.split(",");
     const items =
       account.status === "member"
-        ? (await getShoppingItems(account.householdId)).filter((item) => ids.includes(item.id))
+        ? (await loading).filter((item) => ids.includes(item.id))
         : [];
     // 이미 사거나 뺀 것뿐이면 살 것으로 돌려보낸다
     if (items.length === 0) redirect("/shopping");
     return <BoughtForm items={items.map(({ id, name, storage }) => ({ id, name, storage }))} />;
   }
+  const loading = preload(getHouseholdItemNames);
+  const account = await getAccount();
   if (account.status === "member") {
-    const previous = await getHouseholdItemNames(account.householdId);
+    const previous = await loading;
     return <NewItemForm key={formKey} mode="server" initialStorage={account.lastStorage} previous={previous} receipt={receipt} photoId={photoId} />;
   }
   return (

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { todayKst } from "@/lib/dates";
-import { getAccount } from "@/lib/account";
+import { getAccount, preload } from "@/lib/account";
 import { getHouseholdItems } from "@/lib/server-items";
 import { NeedHousehold, PageHeader, Skeleton } from "../components";
 import { pageMain } from "../ui";
@@ -20,6 +20,7 @@ export default function DecidePage() {
 }
 
 async function DecideForAccount() {
+  const loading = preload(getHouseholdItems);
   const account = await getAccount();
   // 로그인했지만 가구가 없음 (나갔거나 내보내짐): 로그인 안내 대신 가구 정하기 안내 (화면만, 2026-12-20)
   if (account.status === "no-household") return <NeedHousehold />;
@@ -30,6 +31,6 @@ async function DecideForAccount() {
       </Suspense>
     );
   }
-  const items = await getHouseholdItems(account.householdId);
+  const items = await loading;
   return <DecideView items={items} today={todayKst()} myName={account.displayName} server />;
 }

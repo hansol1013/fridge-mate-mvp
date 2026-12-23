@@ -60,6 +60,7 @@ export async function removeMember(userId: string): Promise<boolean> {
   const { error } = await supabase.rpc("remove_household_member", { p_user: userId });
   if (error) {
     console.error("removeMember failed", { code: error.code });
+    refresh(); // 가족이 먼저 바꿨을 수 있으니 기억해 둔 화면도 새로 읽는다
     return false;
   }
   refresh();

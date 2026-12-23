@@ -2,7 +2,7 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { Suspense } from "react";
 import { formatShort, todayKst } from "@/lib/dates";
-import { getAccount } from "@/lib/account";
+import { getAccount, preload } from "@/lib/account";
 import { getLatestInvite, getMembers } from "@/lib/household";
 import { BottomTabBar } from "../bottom-tab-bar";
 import { EmptyState, Icon, PageBody, PageHeader, LoginNeeded, SectionHeader, Skeleton } from "../components";
@@ -30,6 +30,7 @@ export default function HouseholdPage() {
 }
 
 async function Household() {
+  const loading = preload(() => Promise.all([getMembers(), getLatestInvite()]));
   const account = await getAccount();
 
   // ⑤ 로그인 안 함
@@ -59,11 +60,7 @@ async function Household() {
     );
   }
 
-  const [members, invite, h] = await Promise.all([
-    getMembers(account.householdId),
-    getLatestInvite(account.householdId),
-    headers(),
-  ]);
+  const [[members, invite], h] = await Promise.all([loading, headers()]);
 
   // 지금 접속한 주소로 링크를 만든다 (localhost 또는 배포 주소)
   const host = h.get("x-forwarded-host") ?? h.get("host");

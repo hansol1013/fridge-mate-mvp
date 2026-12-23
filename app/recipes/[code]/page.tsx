@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { getAccount } from "@/lib/account";
+import { getAccount, preload } from "@/lib/account";
 import { todayKst } from "@/lib/dates";
 import { object } from "@/lib/korean";
 import { getRecipeDetail, youtubeSearchUrl } from "@/lib/recipes";
@@ -42,7 +42,9 @@ async function RecipeDetail({
   params,
   searchParams,
 }: Pick<PageProps<"/recipes/[code]">, "params" | "searchParams">) {
-  const [{ code }, query, account] = await Promise.all([params, searchParams, getAccount()]);
+  const [{ code }, query] = await Promise.all([params, searchParams]);
+  const loading = preload(() => getRecipeDetail(code));
+  const account = await getAccount();
   // 만들 수 있어요(/cook)나 검색(/search, S20)에서 왔으면 그리로 돌아간다
   const back = query.from === "cook" ? "/cook" : query.from === "search" ? searchHref(query.q, query.via) : "/recipes";
 
@@ -69,7 +71,7 @@ async function RecipeDetail({
 
   let recipe;
   try {
-    recipe = await getRecipeDetail(account.householdId, code);
+    recipe = await loading;
   } catch {
     return (
       <>

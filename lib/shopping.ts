@@ -2,8 +2,8 @@ import "server-only";
 import type { Storage } from "./local-items";
 import { createClient } from "./supabase/server";
 
-// 살 것 목록 (slices.md S13, decisions.md D16). 읽기 권한은 RLS 가 같은 가구로 막는다.
-// getAccount() 를 먼저 부른 뒤에만 쓴다 (<Suspense> 안).
+// 살 것 목록 (slices.md S13, decisions.md D16). 어느 가구인지는 RLS 가 정한다(내 가구만 읽힌다).
+// <Suspense> 안에서만 쓴다.
 
 export type ShoppingSource = "used_up" | "search" | "recipe";
 
@@ -18,13 +18,12 @@ export type ShoppingItem = {
 };
 
 /** 아직 사지도 빼지도 않은 살 것. 먼저 담은 순 */
-export async function getShoppingItems(householdId: string): Promise<ShoppingItem[]> {
+export async function getShoppingItems(): Promise<ShoppingItem[]> {
   const supabase = await createClient();
   const [{ data, error }, { data: members }] = await Promise.all([
     supabase
       .from("shopping_items")
       .select("id, name, storage, source, created_by, created_at")
-      .eq("household_id", householdId)
       .is("resolution", null)
       .order("created_at", { ascending: true })
       .returns<(Omit<ShoppingItem, "createdByName"> & { created_by: string })[]>(),
@@ -36,12 +35,11 @@ export async function getShoppingItems(householdId: string): Promise<ShoppingIte
 }
 
 /** 하단 탭 "살 것" 배지 개수 */
-export async function countShoppingItems(householdId: string): Promise<number> {
+export async function countShoppingItems(): Promise<number> {
   const supabase = await createClient();
   const { count } = await supabase
     .from("shopping_items")
     .select("id", { count: "exact", head: true })
-    .eq("household_id", householdId)
     .is("resolution", null);
   return count ?? 0;
 }

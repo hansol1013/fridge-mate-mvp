@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { getAccount } from "@/lib/account";
+import { getAccount, preload } from "@/lib/account";
 import { getCookableRecipes } from "@/lib/recipes";
 import { BottomTabBar } from "../bottom-tab-bar";
 import { EmptyState, NeedHousehold, PageHeader, SectionHeader, Skeleton } from "../components";
@@ -28,12 +28,13 @@ export default function CookPage() {
 }
 
 async function CookableForAccount() {
+  const loading = preload(getCookableRecipes);
   const account = await getAccount();
   // 로그인했지만 가구가 없음 (나갔거나 내보내짐): 로그인 안내 대신 가구 정하기 안내 (화면만, 2026-12-20)
   if (account.status === "no-household") return <NeedHousehold />;
   if (account.status !== "member") return <RecipesGuest />;
 
-  const recipes = await getCookableRecipes(account.householdId).catch(() => null);
+  const recipes = await loading.catch(() => null);
   if (!recipes) return <LoadError href="/cook" />;
 
   // ① 추천 없음 (Figma 48:1998)

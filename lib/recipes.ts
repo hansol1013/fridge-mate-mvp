@@ -37,8 +37,8 @@ async function loadRecipes(): Promise<{ recipes: (Recipe & { sort: number })[]; 
   return { recipes, dictionary: new Map(ingredients.map((i) => [i.key, i])) };
 }
 
-async function loadStock(householdId: string): Promise<StockItem[]> {
-  const items = await getHouseholdItems(householdId);
+async function loadStock(): Promise<StockItem[]> {
+  const items = await getHouseholdItems();
   return items.map(({ name, storage, expires_on }) => ({ name, storage, expires_on }));
 }
 
@@ -49,8 +49,8 @@ export type RecipeListRow = Pick<Recipe, "code" | "name" | "category"> & {
   soon: boolean;
 };
 
-async function matchAll(householdId: string) {
-  const [{ recipes, dictionary }, stock] = await Promise.all([loadRecipes(), loadStock(householdId)]);
+async function matchAll() {
+  const [{ recipes, dictionary }, stock] = await Promise.all([loadRecipes(), loadStock()]);
   const today = todayKst();
   return recipes.map((recipe) => {
     const match = matchRecipe(recipe, dictionary, stock);
@@ -70,16 +70,16 @@ async function matchAll(householdId: string) {
 }
 
 /** 전체 레시피 (recipes.md 순서) + 있는 재료 n/m (S14) */
-export async function getRecipeList(householdId: string): Promise<RecipeListRow[]> {
-  return (await matchAll(householdId)).map((r) => r.row);
+export async function getRecipeList(): Promise<RecipeListRow[]> {
+  return (await matchAll()).map((r) => r.row);
 }
 
 /**
  * 만들 수 있어요 (S16, decisions.md D17): 재료가 다 있거나 1개만 없는 요리.
  * 많이 갖춘 순 = 없는 재료 적은 순 → 있는 재료 많은 순 → 곧 기한 재료를 쓰는 요리 먼저 [가정] → recipes.md 순서
  */
-export async function getCookableRecipes(householdId: string): Promise<RecipeListRow[]> {
-  const all = await matchAll(householdId);
+export async function getCookableRecipes(): Promise<RecipeListRow[]> {
+  const all = await matchAll();
   return all
     .filter((r) => r.missing <= 1 && r.row.have > 0)
     .sort(
@@ -99,8 +99,8 @@ export type RecipeDetail = Pick<Recipe, "code" | "name"> &
   };
 
 /** 레시피 상세: 있는 재료(맞춘 재고)와 없는 재료(대체 재료). 없는 레시피면 null */
-export async function getRecipeDetail(householdId: string, code: string): Promise<RecipeDetail | null> {
-  const [{ recipes, dictionary }, stock] = await Promise.all([loadRecipes(), loadStock(householdId)]);
+export async function getRecipeDetail(code: string): Promise<RecipeDetail | null> {
+  const [{ recipes, dictionary }, stock] = await Promise.all([loadRecipes(), loadStock()]);
   const recipe = recipes.find((r) => r.code === code);
   if (!recipe) return null;
   const match = matchRecipe(recipe, dictionary, stock);

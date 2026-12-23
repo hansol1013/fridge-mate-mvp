@@ -30,6 +30,7 @@ export async function editItem(
   });
   if (error) {
     console.error("editItem failed", { code: error.code, message: error.message });
+    refresh(); // 가족이 먼저 바꿨을 수 있으니 기억해 둔 화면도 새로 읽는다
     return false;
   }
   refresh();
@@ -42,6 +43,7 @@ export async function deleteItem(itemId: string): Promise<false> {
   const { error } = await supabase.rpc("delete_item", { p_item_id: itemId });
   if (error) {
     console.error("deleteItem failed", { code: error.code, message: error.message });
+    refresh(); // 가족이 먼저 바꿨을 수 있으니 기억해 둔 화면도 새로 읽는다
     return false;
   }
   refresh();

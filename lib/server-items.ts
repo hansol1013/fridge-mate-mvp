@@ -14,14 +14,13 @@ type ItemRow = {
 };
 
 // 로그인 뒤: 내 가구의 재료 (버리지 않고, 지우지 않고, 다 쓰지 않은 것)와 남긴 사람 이름.
-// 읽기 권한은 RLS 가 같은 가구로 막는다. getAccount() 를 먼저 부른 뒤에만 쓴다 (<Suspense> 안).
-export async function getHouseholdItems(householdId: string): Promise<ViewItem[]> {
+// 어느 가구인지는 RLS 가 정한다(내 가구만 읽힌다). <Suspense> 안에서만 쓴다.
+export async function getHouseholdItems(): Promise<ViewItem[]> {
   const supabase = await createClient();
   const [{ data, error }, { data: members }] = await Promise.all([
     supabase
       .from("items")
       .select("id, name, storage, expires_on, created_at, created_by, done_at")
-      .eq("household_id", householdId)
       .is("done_at", null)
       .is("deleted_at", null) // 지운 재료는 숨긴다 (S12)
       .is("used_up_at", null) // 다 쓴 재료는 살 것으로 간다 (S13)
@@ -40,12 +39,11 @@ export async function getHouseholdItems(householdId: string): Promise<ViewItem[]
 }
 
 /** 재료 고르기(S1-1) 그리드용: 우리 가구가 전에 남긴 재료 이름과 구분 (최근 순, 같은 이름은 한 번) */
-export async function getHouseholdItemNames(householdId: string): Promise<{ name: string; storage: Storage }[]> {
+export async function getHouseholdItemNames(): Promise<{ name: string; storage: Storage }[]> {
   const supabase = await createClient();
   const { data } = await supabase
     .from("items")
     .select("name, storage")
-    .eq("household_id", householdId)
     .is("deleted_at", null) // 지우거나 되돌린 재료 이름은 빼고, 다 쓴·버린 재료 이름은 남긴다
     .order("created_at", { ascending: false })
     .limit(200)

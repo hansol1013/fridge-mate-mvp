@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { getAccount } from "@/lib/account";
+import { getAccount, preload } from "@/lib/account";
 import { todayKst } from "@/lib/dates";
 import { getRecipeList } from "@/lib/recipes";
 import { getHouseholdItemNames, getHouseholdItems } from "@/lib/server-items";
@@ -33,16 +33,19 @@ async function Header({ searchParams }: { searchParams: Params }) {
 
 async function Search({ searchParams }: { searchParams: Params }) {
   const { q, from } = await searchParams;
+  const loading = preload(() =>
+    Promise.all([
+      getHouseholdItems(),
+      getHouseholdItemNames(),
+      getRecipeList().catch(() => []), // 요리를 못 불러와도 재료 검색은 된다
+    ]),
+  );
   const account = await getAccount();
   if (account.status === "no-household") return <NeedHousehold />;
   if (account.status !== "member") {
     return <LoginNeeded testId="search-guest" description="집에 있는 재료와 유통기한을 찾아볼 수 있어요" />;
   }
-  const [items, previous, recipes] = await Promise.all([
-    getHouseholdItems(account.householdId),
-    getHouseholdItemNames(account.householdId),
-    getRecipeList(account.householdId).catch(() => []), // 요리를 못 불러와도 재료 검색은 된다
-  ]);
+  const [items, previous, recipes] = await loading;
   return (
     <SearchView
       items={items}

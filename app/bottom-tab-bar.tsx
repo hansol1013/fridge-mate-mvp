@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { getAccount } from "@/lib/account";
+import { getAccount, preload } from "@/lib/account";
 import { receiptOpen } from "@/lib/receipt-open";
 import { countShoppingItems } from "@/lib/shopping";
 import { AddButton } from "./add-button";
@@ -41,9 +41,10 @@ function TabLink({
 
 // 살 것 개수 (로그인 뒤 가구의 살 것). 로그인 전이거나 0이면 그리지 않는다
 async function ShoppingBadge() {
+  const loading = preload(countShoppingItems);
   const account = await getAccount();
   if (account.status !== "member") return null;
-  const count = await countShoppingItems(account.householdId);
+  const count = await loading;
   if (count === 0) return null;
   return (
     <span

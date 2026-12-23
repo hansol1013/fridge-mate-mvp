@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { getAccount } from "@/lib/account";
+import { getAccount, preload } from "@/lib/account";
 import { getShoppingItems } from "@/lib/shopping";
 import { BottomTabBar } from "../bottom-tab-bar";
 import { LoginNeeded, NeedHousehold, PageHeader, SearchLink, Skeleton } from "../components";
@@ -28,6 +28,7 @@ export default function ShoppingPage() {
 }
 
 async function ShoppingForAccount() {
+  const loading = preload(getShoppingItems);
   const account = await getAccount();
 
   // 로그인했지만 가구가 없음 (나갔거나 내보내짐): 로그인 안내 대신 가구 정하기 안내 (화면만, 2026-12-20)
@@ -39,7 +40,7 @@ async function ShoppingForAccount() {
     );
   }
 
-  const items = await getShoppingItems(account.householdId);
+  const items = await loading;
   // ① 비어 있음 ② 있음: 마지막 하나를 빼도 "되돌리기" 토스트가 남게 둘 다 목록이 그린다
   return <ShoppingList items={items} />;
 }

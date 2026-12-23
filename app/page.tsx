@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { todayKst } from "@/lib/dates";
-import { getAccount } from "@/lib/account";
+import { getAccount, preload } from "@/lib/account";
 import { getHouseholdItems } from "@/lib/server-items";
 import { BottomTabBar } from "./bottom-tab-bar";
 import { PageBody, PageHeader, Skeleton } from "./components";
@@ -57,6 +57,7 @@ async function HomeHeader() {
 
 // 로그인 전: 휴대폰 재료 / 로그인 뒤(가구 있음): 휴대폰 재료를 옮기고 서버 재료를 보여 준다
 async function Inventory() {
+  const loading = preload(getHouseholdItems);
   const account = await getAccount();
 
   // 가구에서 나왔거나 내보내진 사람은 새 가구 만들기로 (S21)
@@ -69,7 +70,7 @@ async function Inventory() {
     );
   }
 
-  const items = await getHouseholdItems(account.householdId);
+  const items = await loading;
   return (
     <div className="flex flex-col gap-6">
       {/* 목록을 연 날 기록 (S11, 로그인 뒤에만) */}

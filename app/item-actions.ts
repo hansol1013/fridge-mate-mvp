@@ -136,6 +136,7 @@ export async function deleteServerItems(itemIds: string[]): Promise<number | nul
   const { data, error } = await supabase.rpc("delete_items", { p_ids: itemIds });
   if (error) {
     console.error("deleteServerItems failed", { code: error.code });
+    refresh(); // 가족이 먼저 바꿨을 수 있으니 기억해 둔 화면도 새로 읽는다
     return null;
   }
   refresh();
