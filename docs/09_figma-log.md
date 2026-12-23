@@ -410,3 +410,10 @@
 - 예전 `Chip` 4:97을 쓰던 곳을 모두 `Chip single`로 바꾸고(03 Screens 17장 98개 · 05 Flow 작은 화면 18장 105개 · 06 스토리보드 18개) 부품을 지움
 - 재료별 고치는 중 48:1897 · 재료별 날짜 고르기 271:7613: 구분과 유통기한 묶음 사이를 8 → 16
 - 이어서 (사용자): 칩 높이를 44 → 40으로 줄임. 03 Screens · 05 Flow · 06 스토리보드의 칩과 앱도 40으로 맞춤
+
+## 2026-12-23 · Foundations · Components 페이지 분류 (사용자)
+
+- 사용자가 준 템플릿 273:4656(색 머리말 + 이름·배지 + 점선 상자)으로 두 페이지를 나눔. 새 페이지는 만들지 않음. 부품은 옮기기만 해서 노드 번호가 그대로다
+- 02 Components 42개 → 보드 8개: Button 297:246 · Chip & Selection 297:285 · Input & Dropdown 297:330 · Navigation 297:375 · List & Card 297:402 · Icon & Label 297:472 · Feedback 297:512 · Overlay 297:552
+- 01 Foundations → 보드 3개: Color 298:284 · Typography 298:369 · Layout & Effect 298:413 (예전 틀 10:2는 지움)
+- 배지는 Mobile만 씀(PC 전용 배치가 없음). 템플릿 배지의 글꼴 Pretendard GOV는 쓸 수 없어 Pretendard로 다시 그림
