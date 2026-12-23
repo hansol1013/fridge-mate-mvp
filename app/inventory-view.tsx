@@ -342,7 +342,7 @@ function SoonBanner({ count }: { count: number }) {
   );
 }
 
-// 재료 그림 (Figma 재료 20종). 그림이 없는 재료는 이모지.
+// 재료 그림 (Figma 재료 60종). 그림이 없는 재료는 이모지.
 function ItemIcon({ name, storage }: { name: string; storage: string }) {
   const icon = itemIcon(name, storage);
   if (!icon.src) return <>{icon.emoji}</>;
