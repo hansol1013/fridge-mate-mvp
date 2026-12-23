@@ -6,6 +6,7 @@ import { use, useCallback, useEffect, useId, useMemo, useRef, useState } from "r
 import { browser } from "react-dom";
 import { QUICK_PICKS, type QuickPickKey, formatDot, formatKoreanDay, todayKst } from "@/lib/dates";
 import { type Expiry, resolveExpiry } from "@/lib/expiry";
+import { usualExpiry } from "@/lib/usual-expiry";
 import { setFlash } from "@/lib/flash";
 import { type GridIngredient, gridIngredients, matchesQuery, recentIngredients } from "@/lib/ingredients";
 import { STORAGES, type Storage, addItems, readItems, readLastStorage } from "@/lib/local-items";
@@ -33,10 +34,8 @@ const FILTERS: Filter[] = ["전체", ...STORAGES];
 type Picked = { name: string; storage?: Storage; expiry?: Expiry; id?: string; listStorage?: Storage };
 const keyOf = (p: Picked) => p.id ?? p.name;
 
-/** 문장에서 한꺼번에 정한 값. storage 가 null 이면 살 것 목록에 적힌 구분을 따른다 */
-type Bulk = { storage: Storage | null; expiry: Expiry };
-// [가정] 처음에는 마지막 구분 + 7일 뒤가 골라져 있다 (Figma S1-2 기본)
-const FIRST_EXPIRY: Expiry = { kind: "quick", key: "1w" };
+/** 문장에서 한꺼번에 정한 값. storage 가 null 이면 살 것 목록에 적힌 구분을, expiry 가 null 이면 재료별 보통 기한을 따른다 (S22) */
+type Bulk = { storage: Storage | null; expiry: Expiry | null };
 
 // 로그인 전: 이 휴대폰에 저장한다. 전에 남긴 이름과 마지막 구분은 브라우저 저장소에서 읽는다.
 export function LocalNewItemForm() {
@@ -60,12 +59,12 @@ export function NewItemForm({
 }) {
   const [step, setStep] = useState<"pick" | "set">("pick");
   const [picked, setPicked] = useState<Picked[]>([]);
-  const [bulk, setBulk] = useState<Bulk>({ storage: initialStorage, expiry: FIRST_EXPIRY });
+  const [bulk, setBulk] = useState<Bulk>({ storage: initialStorage, expiry: null });
   const reset = useCallback(() => {
     setStep("pick");
     setPicked([]);
     // 구분은 마지막에 고른 것을 남긴다
-    setBulk((b) => ({ ...b, expiry: FIRST_EXPIRY }));
+    setBulk((b) => ({ ...b, expiry: null }));
   }, []);
 
   if (step === "set" && picked.length > 0) {
@@ -86,7 +85,11 @@ export function NewItemForm({
       previous={previous}
       picked={picked}
       setPicked={setPicked}
-      onNext={() => setStep("set")}
+      onNext={() => {
+        // 재료가 하나면 "재료마다 보통 기한" 선택지가 없으므로 앞에서 한꺼번에 정한 기한을 비운다 (S22)
+        if (picked.length === 1) setBulk({ ...bulk, expiry: null });
+        setStep("set");
+      }}
     />
   );
 }
@@ -96,12 +99,12 @@ export function BoughtForm({ items }: { items: { id: string; name: string; stora
   const router = useRouter();
   const start = useCallback(() => items.map(({ id, name, storage }) => ({ id, name, listStorage: storage })), [items]);
   const [picked, setPicked] = useState<Picked[]>(start);
-  const [bulk, setBulk] = useState<Bulk>({ storage: null, expiry: FIRST_EXPIRY });
+  const [bulk, setBulk] = useState<Bulk>({ storage: null, expiry: null });
   // 저장한 뒤 되돌려서 같은 재료로 다시 오면 처음 상태로 연다
   const [round, setRound] = useState(0);
   const reset = useCallback(() => {
     setPicked(start());
-    setBulk({ storage: null, expiry: FIRST_EXPIRY });
+    setBulk({ storage: null, expiry: null });
     setRound((n) => n + 1);
   }, [start]);
   return (
@@ -285,6 +288,13 @@ const storageTo = (s: Storage) => `${s}${s === "소스" || s === "기타" ? "로
 
 const sameExpiry = (a: Expiry, b: Expiry, today: string) => resolveExpiry(a, today) === resolveExpiry(b, today);
 
+// 보통 기한("며칠 뒤")을 화면의 선택지에 맞춘다: 3일·7일·2주·한 달 뒤와 같은 날이면 그 칩, 아니면 날짜 칸
+function asChoice(expiry: Expiry, today: string): Expiry {
+  if (expiry.kind !== "days") return expiry;
+  const same = QUICK_PICKS.find((p) => sameExpiry({ kind: "quick", key: p.key }, expiry, today));
+  return same ? { kind: "quick", key: same.key } : { kind: "date", value: resolveExpiry(expiry, today)! };
+}
+
 function StorageChoices({ label, value, onChange }: { label: string; value: Storage | null; onChange: (next: Storage) => void }) {
   return (
     <div role="group" aria-label={label} className="flex flex-wrap gap-2">
@@ -361,6 +371,7 @@ const BULK_STORAGE = "bulk:storage";
 const BULK_EXPIRY = "bulk:expiry";
 const LIST_STORAGE = "list";
 const LIST_STORAGE_TEXT = "정해 둔 구분대로";
+const USUAL_EXPIRY = "usual";
 
 function SetStep({
   mode,
@@ -423,14 +434,27 @@ function SetStep({
 
   const total = picked.length;
   const single = total === 1;
+  const storageOf = (p: Picked): Storage => p.storage ?? bulk.storage ?? p.listStorage ?? "기타";
+  // 따로 정하지 않았을 때의 기한: 문장에서 고른 기한, 고르지 않았으면 그 재료의 보통 기한 (S22)
+  const sharedExpiry = (p: Picked): Expiry => bulk.expiry ?? usualExpiry(p.name, storageOf(p));
   const rows = picked.map((p) => ({
     key: keyOf(p),
     name: p.name,
-    storage: p.storage ?? bulk.storage ?? p.listStorage ?? "기타",
-    expiry: p.expiry ?? bulk.expiry,
+    storage: storageOf(p),
+    expiry: p.expiry ?? sharedExpiry(p),
     custom: !!(p.storage || p.expiry),
   }));
-  const bulkExpiry = single ? rows[0].expiry : bulk.expiry;
+  // 문장에 보일 기한. 문장을 따르는 재료들의 날짜가 서로 다르면 null
+  const following = single ? rows.map((r) => r.expiry) : picked.filter((p) => !p.expiry).map(sharedExpiry);
+  const sentenceExpiry =
+    following.length > 0 && following.every((e) => sameExpiry(e, following[0], today)) ? following[0] : null;
+  const sentenceChoice = sentenceExpiry && asChoice(sentenceExpiry, today);
+  const expiryValue =
+    !single && !bulk.expiry ? USUAL_EXPIRY : sentenceChoice?.kind === "quick" ? sentenceChoice.key : null;
+  const expiryOptions = [
+    ...(single ? [] : [{ value: USUAL_EXPIRY, label: "재료마다 보통 기한" }]),
+    ...QUICK_PICKS.map((p) => ({ value: p.key as string, label: p.label })),
+  ];
   // 살 것에서 왔으면 목록에 적힌 구분으로 되돌릴 수 있게 맨 위에 둔다
   const storageOptions = [
     ...(mode === "bought" && !single ? [{ value: LIST_STORAGE, label: LIST_STORAGE_TEXT }] : []),
@@ -442,7 +466,7 @@ function SetStep({
 
   function show(next: string | null, list = picked) {
     // 고치던 재료를 닫을 때, 고른 날짜가 문장과 같으면 "따로 정함"을 푼다
-    if (datePicked.current && list.some((p) => keyOf(p) === open && p.expiry && sameExpiry(p.expiry, bulk.expiry, today))) {
+    if (datePicked.current && list.some((p) => keyOf(p) === open && p.expiry && sameExpiry(p.expiry, sharedExpiry(p), today))) {
       setPicked(list.map((p) => (keyOf(p) === open ? { ...p, expiry: undefined } : p)));
     }
     datePicked.current = false;
@@ -456,15 +480,19 @@ function SetStep({
     setError(null);
   };
 
-  // 재료가 하나면 문장이 곧 그 재료다: 따로 정한 값을 비우고 문장 값을 쓴다
+  // 재료가 하나면 문장이 곧 그 재료다. 구분은 문장 값으로, 기한은 그 재료의 값으로 적는다
   function pickBulkStorage(storage: Storage | null) {
     setBulk({ ...bulk, storage });
     if (single) setPicked(picked.map((p) => ({ ...p, storage: undefined })));
     show(null);
   }
-  function pickBulkExpiry(expiry: Expiry) {
-    setBulk({ ...bulk, expiry });
-    if (single) setPicked(picked.map((p) => ({ ...p, expiry: undefined })));
+  function pickBulkExpiry(expiry: Expiry | null) {
+    // 재료가 하나면 그 재료에만 적는다. 문장에 적으면 다른 재료로 바꿨을 때 보통 기한이 채워지지 않는다 (S22)
+    if (single && expiry) {
+      setPicked(picked.map((p) => ({ ...p, expiry: sameExpiry(expiry, sharedExpiry(p), today) ? undefined : expiry })));
+    } else {
+      setBulk({ ...bulk, expiry });
+    }
     show(null);
   }
 
@@ -481,8 +509,8 @@ function SetStep({
     setError(null);
     // 날짜 칸에서 고르는 도중에는 풀지 않는다(칸이 사라진다). 닫을 때 show에서 푼다
     datePicked.current = expiry.kind === "date";
-    const follow = expiry.kind !== "date" && sameExpiry(expiry, bulk.expiry, today);
-    setPicked(picked.map((p) => (keyOf(p) === key ? { ...p, expiry: follow ? undefined : expiry } : p)));
+    const follow = (p: Picked) => expiry.kind !== "date" && sameExpiry(expiry, sharedExpiry(p), today);
+    setPicked(picked.map((p) => (keyOf(p) === key ? { ...p, expiry: follow(p) ? undefined : expiry } : p)));
   }
 
   const remove = (key: string) => {
@@ -492,7 +520,10 @@ function SetStep({
     const orphan =
       (open === BULK_STORAGE && next.every((p) => p.storage)) || (open === BULK_EXPIRY && next.every((p) => p.expiry));
     if (open === key || orphan) show(null, next);
-    if (next.length === 0) onBack();
+    if (next.length === 0) {
+      setBulk({ ...bulk, expiry: null });
+      onBack();
+    }
   };
 
   function expiryDot(e: Expiry) {
@@ -619,12 +650,12 @@ function SetStep({
                   {/* 날짜 고르기와 기한 없음은 재료마다 "바꾸기"에서 고른다 (2026-12-23 사용자) */}
                   <Dropdown
                     label={single ? "유통기한" : "모두의 유통기한"}
-                    text={expirySentence(bulkExpiry)}
-                    value={bulkExpiry.kind === "quick" ? bulkExpiry.key : null}
-                    options={QUICK_PICKS.map((p) => ({ value: p.key, label: p.label }))}
+                    text={sentenceExpiry ? expirySentence(sentenceExpiry) : "재료마다 달라요"}
+                    value={expiryValue}
+                    options={expiryOptions}
                     open={open === BULK_EXPIRY}
                     onOpenChange={(on) => show(on ? BULK_EXPIRY : null)}
-                    onChange={(v) => pickBulkExpiry({ kind: "quick", key: v as QuickPickKey })}
+                    onChange={(v) => pickBulkExpiry(v === USUAL_EXPIRY ? null : { kind: "quick", key: v as QuickPickKey })}
                   />
                 </>
               )}
@@ -691,7 +722,7 @@ function SetStep({
                       <StorageChoices label={`${r.name} 구분`} value={r.storage} onChange={(s) => pickOwnStorage(r.key, s)} />
                       <ExpiryChoices
                         label={`${r.name} 유통기한`}
-                        value={r.expiry}
+                        value={asChoice(r.expiry, today)}
                         picking={picking}
                         error={error}
                         dateRef={dateRef}
