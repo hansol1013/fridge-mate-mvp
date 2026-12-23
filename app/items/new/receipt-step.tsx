@@ -31,8 +31,23 @@ const TOTAL_NOTICE = {
 
 const focusInside = "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-700";
 
+/** 이름이 같은 물건은 한 줄로 묶고 개수를 더한다 (docs/15 R6). 이름을 모르는 물건은 묶지 않는다 */
+function merge(items: ReceiptItem[]): ReceiptItem[] {
+  const out: ReceiptItem[] = [];
+  for (const item of items) {
+    const same = item.name ? out.find((o) => o.name === item.name && o.kind === item.kind) : undefined;
+    if (!same) {
+      out.push({ ...item });
+      continue;
+    }
+    same.count += item.count;
+    if (!same.text.split(", ").includes(item.text)) same.text += `, ${item.text}`;
+  }
+  return out;
+}
+
 function toRows(items: ReceiptItem[]): Row[] {
-  return items.map((item, id) => {
+  return merge(items).map((item, id) => {
     const section: Section = item.kind !== "food" ? "out" : item.name ? "keep" : "check";
     return { ...item, id, section, on: section === "keep" };
   });
@@ -243,7 +258,10 @@ export function ReceiptStep({
 
         {group("keep").length > 0 && (
           <section className="flex flex-col gap-3">
-            <SectionHeader title="냉장고에 남길 것" count={group("keep").length} />
+            <div>
+              <SectionHeader title="냉장고에 남길 것" count={group("keep").length} />
+              <p className={helperText}>AI가 읽어서 틀릴 수 있어요. 이름을 확인해 주세요</p>
+            </div>
             {list("keep")}
           </section>
         )}

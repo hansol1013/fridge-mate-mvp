@@ -118,8 +118,10 @@ export async function readReceipt(photo: Buffer, type: PhotoType): Promise<ReadR
   } catch (error) {
     const status = error instanceof Anthropic.APIError ? error.status : undefined;
     console.error("readReceipt failed", { status, name: error instanceof Error ? error.name : "unknown" });
+    // 400 은 사진 탓일 때도, 우리 설정이나 충전액 탓일 때도 온다. 사진 이야기가 있을 때만 다른 사진을 권한다
+    const badPhoto = status === 400 && error instanceof Error && /image/i.test(error.message);
     // 답이 오류 번호로 오면 요금이 들지 않는다. 번호가 없으면(시간 초과·끊김) 들었을 수 있다
-    return status === 400 ? { status: "photo", won: 0 } : { status: "failed", won: status ? 0 : null };
+    return badPhoto ? { status: "photo", won: 0 } : { status: "failed", won: status ? 0 : null };
   }
 
   const won = cost(message.usage);

@@ -187,7 +187,10 @@ function AddSheet({
               <>
                 <div data-testid="receipt-consent" className="flex flex-col items-start gap-2 rounded-16 bg-background-gray-50 p-4">
                   <p className="text-body-2 text-font-gray-900">
-                    사진은 글자를 읽으려고 해외 회사로 보내요. 우리는 사진을 저장하지 않아요.
+                    영수증 사진을 미국 회사 Anthropic으로 보내 AI가 재료 이름을 읽어요. 그 회사는 보통 30일 안에 지우고, 우리는 사진을 저장하지 않아요.
+                  </p>
+                  <p className="text-body-2 text-font-gray-700">
+                    동의하지 않아도 직접 입력해서 남길 수 있어요.
                   </p>
                   {/* 새 창으로 열어 이 창이 그대로 남게 한다 */}
                   <a
