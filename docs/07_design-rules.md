@@ -144,7 +144,8 @@ PRD: 휴대폰 360~430px, iPhone Safari · Android Chrome. Figma 프레임 390px
 - 세트: **Material Symbols Rounded** (Apache 2.0, 무료) (사용자: Material Symbols · Rounded)
 - 크기: 20(목록 안·칩 안) · 24(헤더·탭·버튼) · 48(빈 화면)
 - 굵기 400, 기본은 비움(fill 0), 선택된 탭은 채움(fill 1)
-- 쓰는 아이콘: 하단 탭(냉장고 kitchen · 요리 restaurant_menu · 살 것 shopping_cart · 우리 집 home), 남기기 add, 검색 search, 뒤로 arrow_back_ios_new, 닫기 close, 지우기 cancel(검색칸), 체크 check, 빼기 remove_circle_outline, 더보기 chevron_right, 복사 content_copy, 날짜 calendar_today, 알림 notifications
+- 쓰는 아이콘: 하단 탭(냉장고 kitchen · 요리 restaurant_menu · 살 것 shopping_cart · 우리 집 home), 남기기 add, 검색 search, 뒤로 arrow_back_ios_new, 닫기 close, 지우기 cancel(검색칸), 체크 check, 빼기 remove_circle_outline, 더보기 chevron_right, 복사 content_copy, 날짜 calendar_today, 알림 notifications · 영수증(S24): 영수증 receipt_long, 직접 입력 edit, 가리기 visibility_off, 펼치기 expand_more, 접기 expand_less, 빼 둔 것의 그림 cookie · ramen_dining · sports_bar · shopping_bag
+- **버튼 두 개:** 큰 버튼이 두 개면 한 줄에 같은 폭으로 나란히 둔다(사이 8). 세 개면 앞의 둘을 나란히, 나머지 하나를 그 아래에 둔다. 그 하나가 [닫기]면 글자 버튼으로 두고 누르는 자리를 높이 44로 한다 (2026-12-23 사용자)
 - 아이콘만 있는 버튼은 접근 이름(aria-label)을 단다. 뜻이 중요한 곳은 아이콘 옆에 글자를 함께 쓴다(하단 탭).
 
 ### 로고 Fridge Mate (2026-12-22 사용자 — 지금 쓰는 로고)
@@ -190,7 +191,8 @@ PRD: 휴대폰 360~430px, iPhone Safari · Android Chrome. Figma 프레임 390px
 | Decision card (결정 카드) | surface, border, 라운드 md, 안쪽 16 · 재료 이름 label-l + 꼬리표 + 남은 날 | 기본·pressed·focus·기한 지남 | S2 | "결정할 재료 N개" 제목(tutie-1) 아래 세로로. 누르면 S13 |
 | Section header | tutie-3 + 개수(label-m text.secondary) | 기본 | S2, S16, S21-1 | 구역 사이 24 |
 | Item row (재료 행) | 최소 56, 재료 이름 body-1 500 · 꼬리표 · 남은 날 | 기본·pressed·focus·처리됨(duration.base 200ms 뒤 사라짐) | S2, S18 | 행 전체가 누르는 곳 |
-| Bottom sheet | 위 라운드 xl, 손잡이 40×4(gray-300), 안쪽 24·16, elevation-4, 뒤 overlay | 열림·닫힘·끌기 (duration.sheet 280ms) | S13 | 큰 버튼 두 개 이하 + 보조 동작. 아래로 끌거나 바깥을 누르면 닫힘 |
+| Bottom sheet | 위 라운드 xl, 손잡이 40×4(gray-300), 안쪽 24·16, elevation-4, 뒤 overlay | 열림·닫힘·끌기 (duration.sheet 280ms) | S13, S24-0, S24-1 | 큰 버튼 두 개 이하 + 보조 동작. 아래로 끌거나 바깥을 누르면 닫힘 |
+| Method option (방법 고르기) — 2026-12-23 추가 | 높이 76, 왼쪽 아이콘 상자 · 제목 label-l + 설명 body-2 · 오른쪽 chevron_right. Primary(primary-tonal 바탕) · Default(흰 바탕 + 테두리) | 기본·pressed·focus | S24-0 | 카드 전체가 누르는 곳. 권하는 방법 하나만 Primary. 설명이 있어 나란히 두지 않고 위아래로 쌓는다 |
 | Toast | surface-inverse, text.on-inverse body-2, 라운드 md, elevation-3, 하단 탭 위 16 | 기본 · 되돌리기 있음 · 오류(다시 시도) | S13, S1-2, S19, S21-1 | toast 4000ms 뒤 사라짐. 동작 글자는 on-inverse label-m 밑줄 |
 | Confirm modal | surface, 라운드 lg, 안쪽 24, 제목 tutie-2 + 설명 body-2 secondary, 버튼 secondary + danger | 기본·처리 중 | S12, S21-1, S21-2 | 되돌릴 수 없는 일만. 실행 버튼에 동사("내보내기") |
 | Input | 높이 48, 라운드 sm, border-strong, 이름은 위에 label-l | 기본·focus(focus 테두리 + primary-100 링 2px)·error(state.error 테두리 + 아래 오류 문구)·disabled | S5-2, S5-3, S12, S21-1 | 이름을 항상 보이게 (AA 예외 보완) |
