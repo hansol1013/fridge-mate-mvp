@@ -252,7 +252,7 @@ function PickStep({
                         : "border-border-gray-100 bg-background-gray-0 text-font-gray-900 active:bg-background-gray-100"
                     }`}
                   >
-                    {on && <Icon name="check" size={20} className="absolute top-1 right-1 text-primary-700" />}
+                    {on && <Icon name="check" size={20} className="absolute top-1 left-1 text-primary-700" />}
                     {g.name}
                   </button>
                 </li>

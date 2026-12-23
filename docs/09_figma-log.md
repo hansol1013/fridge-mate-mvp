@@ -417,3 +417,7 @@
 - 02 Components 42개 → 보드 8개: Button 297:246 · Chip & Selection 297:285 · Input & Dropdown 297:330 · Navigation 297:375 · List & Card 297:402 · Icon & Label 297:472 · Feedback 297:512 · Overlay 297:552
 - 01 Foundations → 보드 3개: Color 298:284 · Typography 298:369 · Layout & Effect 298:413 (예전 틀 10:2는 지움)
 - 배지는 Mobile만 씀(PC 전용 배치가 없음). 템플릿 배지의 글꼴 Pretendard GOV는 쓸 수 없어 Pretendard로 다시 그림
+
+## 2026-12-23 · 재료 칸 체크 위치 (사용자)
+
+- `Ingredient tile` 7:246 선택 상태의 체크를 오른쪽 위 → 왼쪽 위로 옮김. 칩의 체크도 왼쪽이라 방향을 맞춤. 앱도 같게 맞춤
