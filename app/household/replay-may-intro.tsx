@@ -1,9 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Icon } from "@/app/components";
 import { MayIntro } from "@/app/may-intro";
-import { listRow } from "@/app/ui";
+import { footLink } from "@/app/ui";
 
 // 우리 집(S21-1) "메이 소개 다시 보기" (2026-12-22 사용자). 로그인 전과 후 모두 보인다.
 // <dialog>를 써서 뒤 화면을 막고, Esc·뒤로가기 동작으로 닫히며, 닫으면 누른 줄로 돌아온다
@@ -20,10 +19,9 @@ export function ReplayMayIntro() {
           dialog.current?.showModal();
           setOpen(true);
         }}
-        className={`${listRow} w-full text-left text-body-1 text-font-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700`}
+        className={footLink}
       >
         메이 소개 다시 보기
-        <Icon name="chevron_right" className="text-icon-gray-600" />
       </button>
       <dialog
         ref={dialog}

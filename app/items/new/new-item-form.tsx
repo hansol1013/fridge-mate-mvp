@@ -662,7 +662,7 @@ function SetStep({
                 </>
               );
               return (
-                <li key={r.key} className={editing ? "bg-background-gray-50" : ""}>
+                <li key={r.key}>
                   <div className="flex min-h-16 items-center pr-1 pl-3">
                     <button
                       type="button"

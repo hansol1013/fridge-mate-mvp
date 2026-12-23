@@ -17,7 +17,7 @@ export function ToggleRow({
   onToggle: () => void;
 }) {
   return (
-    <div className="flex min-h-14 items-center justify-between gap-3">
+    <div className="flex min-h-[50px] items-center justify-between gap-3">
       <span id={id} className="text-body-1 text-font-gray-900">
         {label}
       </span>

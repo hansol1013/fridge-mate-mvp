@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { type PushState, readPushState, subscribePush, toSaved } from "@/lib/push";
 import { deletePushSubscription, savePushSubscription } from "@/app/setup/notifications/actions";
 import { ToggleRow } from "@/app/toggle-row";
-import { NOTICE_SYMBOL, errorText, helperText, notice, noticeMark, textLink } from "@/app/ui";
+import { errorText, helperText, textLink } from "@/app/ui";
 
 // 우리 집(S21-1) "설정 > 금요일 밤에 알려 주기" 스위치 (slices.md S10·S15, Figma 50:2117).
 // 켜면 알림 허용 → 이 기기 등록, 끄면 등록 삭제. 시험 알림과 홈 화면 추가 안내는 /setup/notifications 에 있다.
@@ -60,7 +60,7 @@ export function NotifySetting({ publicKey }: { publicKey: string | null }) {
   }
 
   return (
-    <div data-testid="notify-setting" data-state={state} className="flex flex-col gap-2">
+    <div data-testid="notify-setting" data-state={state} className="flex flex-col gap-1">
       <ToggleRow
         id="notify-label"
         label="금요일 밤에 알려 주기"
@@ -71,11 +71,11 @@ export function NotifySetting({ publicKey }: { publicKey: string | null }) {
       />
 
       {state === "denied" && (
-        <p className={notice("warning")}>
-          <span className={noticeMark("warning")} aria-hidden>
-            {NOTICE_SYMBOL.warning}
-          </span>
-          알림이 막혀 있어요. 휴대폰 설정 &gt; 브라우저 &gt; 알림에서 이 사이트를 허용해 주세요
+        <p className={helperText}>
+          알림이 막혀 있어요.{" "}
+          <Link href="/setup/notifications" data-testid="notify-denied-link" className={textLink}>
+            켜는 방법 보기
+          </Link>
         </p>
       )}
       {state === "ios-guide" && (

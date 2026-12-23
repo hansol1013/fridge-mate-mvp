@@ -88,7 +88,7 @@ export function ShoppingList({ items }: { items: ShoppingItem[] }) {
                 const on = chosen.includes(item.id);
                 const describedBy = `${metaId}-${item.id}`;
                 return (
-                  <li key={item.id} className="flex min-h-16 items-stretch pr-1">
+                  <li key={item.id} className="flex min-h-16 items-stretch pr-3">
                     {/* 빼기를 뺀 행 전체가 누르는 곳 (07 Checkbox). 이름이 같은 재료는 구분·이유·사람으로 구별한다 */}
                     <button
                       type="button"
@@ -125,7 +125,8 @@ export function ShoppingList({ items }: { items: ShoppingItem[] }) {
                       aria-label={`${item.name} 빼기`}
                       aria-describedby={describedBy}
                       onClick={() => void skip(item)}
-                      className={`min-w-11 shrink-0 rounded-8 px-2 text-label-m font-semibold text-font-gray-700 hover:bg-background-gray-50 active:bg-background-gray-100 ${focusInside}`}
+                      // 보이는 높이는 36, 누르는 곳은 위아래로 넓혀 44
+                      className={button("secondary", "sm", "relative ml-2 shrink-0 self-center after:absolute after:-inset-[5px] after:content-['']")}
                     >
                       빼기
                     </button>

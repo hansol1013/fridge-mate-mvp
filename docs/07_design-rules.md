@@ -200,16 +200,16 @@ PRD: 휴대폰 360~430px, iPhone Safari · Android Chrome. Figma 프레임 390px
 | Ingredient card (재료 카드) — 2026-12-15 추가 | 2열(가로 (358-8)/2=175), surface, border-subtle 1px, 라운드 lg, 안쪽 16, 세로 간격 8 · 재료 그림 48×48 · 이름 label-l · 꼬리표 + 남은 날 | 기본·pressed(surface-muted)·focus·기한 지남(남은 날 error) | S2 | 카드 전체가 누르는 곳(→ S13). 그림은 재료별 일러스트 — 디자인 하네스 `work/fridge-mate/visual-assets/ingredients/STYLE.md`의 재료 일러스트 20종(Figma 04 Graphic). 세트에 없는 재료는 보관 구분 아이콘 `[가정]`
 | Review banner (곧 기한이 끝나요 띠) — 2026-12-22 수정 | 최소 56(두 줄이면 67), surface-subtle 바탕, 라운드 md, 안쪽 16×12 · 왼쪽 아이콘(icon/default) · "곧 기한이 끝나요 N개" label-l text/primary, 그 아래 "유통기한 7일 안 남았어요" body-2 text/secondary · 오른쪽 chevron | 기본·pressed(surface-muted)·focus | S2 | 그런 재료가 없으면 숨김. 누르면 S3 |
 | Action row (치우기 행) — 2026-12-15 추가·수정 | 최소 56 · 첫 줄 이름 body-1 500 + 꼬리표 + 남은 날 · 둘째 줄 body-2 text/secondary(남긴 사람·날짜 / 치운 사람) · 오른쪽 sm 버튼 2개(간격 8) 또는 결과 꼬리표 | 치우기 전([버렸어요 secondary][다 썼어요 tonal]) · 다 썼어요(primary-tonal) · 버렸어요(surface-muted) · 처리 중 | S3 | 모든 행의 버튼 자리 같음. 치우면 버튼 없음 |
-| Edit row (고른 재료 행) | 최소 64, 그림 44 · 이름 · "구분 · 기한" · 바꾸기 · 빼기 아이콘 버튼. 테두리 상자(라운드 md) 안에 쌓음 | 기본·focus·고치는 중 · "따로 정함" 표시 | S1-2 | 행을 누르면 바로 아래에 그 재료만 고치는 선택지가 펼쳐진다. 그림이 없는 재료는 구분 아이콘 (2026-12-23) |
+| Edit row (고른 재료 행) | 최소 64, 그림 44 · 이름 · "구분 · 기한" · 바꾸기 · 빼기 아이콘 버튼. 테두리 상자(라운드 md) 안에 쌓음 | 기본·focus·고치는 중 · "따로 정함" 표시 | S1-2 | 행을 누르면 바로 아래에 그 재료만 고치는 선택지가 펼쳐진다. 바탕은 흰색 그대로(고른 칩의 연회색과 구별, 2026-12-23). 그림이 없는 재료는 구분 아이콘 (2026-12-23) |
 | Sentence button (문장 속 드롭다운) | 높이 44, 알약 모양(라운드 full), 1px icon.default 테두리, 안쪽 왼쪽 16·오른쪽 12, tutie-2(폭 360 미만은 tutie-3), 화살표 24 | 기본(surface)·펼침(surface-muted, 화살표 위로)·focus | S1-2 | 문장 속에서 누를 수 있는 말에만 쓴다. 누르지 못하는 문장(S19 상태 문장)에는 쓰지 않는다 (2026-12-23 사용자: 파란 밑줄에서 알약 모양으로) |
 | Dropdown list (드롭다운 목록) | 버튼 아래 4, 라운드 md, 1px border, 안쪽 4, elevation-2. 한 줄(Dropdown option)은 높이 44, 라운드 sm, body-1, 오른쪽에 체크 20 | 기본·선택(primary-800 글자 + 체크)·pressed·focus | S1-2 | Sentence button을 누르면 뜬다. 고르기·바깥 누르기·Esc로 닫힌다. 화살표 키로 옮긴다 (2026-12-23 사용자: 칩 대신 목록) |
 | Checkbox | 24, 라운드 xs, border-strong · 체크되면 primary 바탕 + 흰 check | 기본·체크·pressed·disabled·focus | S19 | 행 전체가 누르는 곳 |
-| Shopping row (살 것 행) | 최소 64, 체크박스 · 그림 44 · 이름 label-l(두 줄까지) · 구분·담긴 이유·담은 사람 body-2 secondary · "빼기" 글자(label-m secondary, 누르는 곳 44). 테두리 상자 안에 쌓음 | 기본·체크·pressed·focus | S19 | 빼기를 뺀 행 전체가 체크하는 곳. 밀어서 빼기는 없다. 빼기는 이 글자 하나 (2026-12-16 사용자, 2026-12-23 테두리 버튼에서 글자로) |
+| Shopping row (살 것 행) | 최소 64, 체크박스 · 그림 44 · 이름 label-l(두 줄까지) · 구분·담긴 이유·담은 사람 body-2 secondary · "빼기" 버튼(secondary sm, 누르는 곳 44). 테두리 상자 안에 쌓음 | 기본·체크·pressed·focus | S19 | 빼기를 뺀 행 전체가 체크하는 곳. 밀어서 빼기는 없다. 빼기는 이 버튼 하나 (2026-12-16 사용자, 2026-12-23 글자만 있으니 버튼으로 안 보여 다시 테두리 버튼으로) |
 | Recipe row (레시피 행) | 요리 이름 label-l · "재료 3/4" body-2 · "곧 기한 재료" 꼬리표(primary-tonal) | 기본·pressed·focus | S16 | 많이 갖춘 순 |
-| Member row (구성원 행) | 최소 56, 이름 body-1 · "나" 꼬리표 · 내보내기 sm danger-outline | 기본·pressed·focus | S21-1 | 나에게는 내보내기 없음 |
-| Invite link box | surface-subtle, 라운드 md, 안쪽 16 · 링크 body-2 secondary(한 줄 줄임) · 만료일 caption-1 · 버튼 tonal "링크 복사" + secondary "다시 만들기" | 기본·복사됨(토스트)·만료 | S21-1 | |
+| Member row (구성원 행) | 높이 50(위아래 4), 이름 body-1 · "나" 꼬리표 · 내보내기 sm danger-outline | 기본·pressed·focus | S21-1 | 나에게는 내보내기 없음. 내보내기는 "관리"를 눌렀을 때만 보이고, 평소에는 버튼 없는 변형(Button=No). 행 사이 선 없음 (2026-12-23 사용자) |
+| Invite link box | surface-subtle, 라운드 md, 안쪽 16 · 링크 body-2 secondary(한 줄 줄임) · 만료일 caption-1 · 버튼 tonal "링크 복사", 만료되면 "다시 만들기" | 기본·복사됨(토스트)·만료 | S21-1 초대 창 | 화면에 바로 두지 않고 "가족 초대하기"를 누르면 여는 창 안에 (2026-12-23 사용자) |
 | Switch | 48×28, 켜짐 primary · 꺼짐 border-strong 트랙, 손잡이 흰색 | 켜짐·꺼짐·disabled·focus | S21-1 | 옆에 "켜짐/꺼짐" 글자 (AA 예외 보완) |
-| Settings row | 최소 56, body-1 + chevron_right | 기본·pressed·focus | S21-1 | |
+| Settings row | 최소 50 (2026-12-23 사용자, 전에는 56), body-1 + chevron_right 또는 스위치 | 기본·pressed·focus | S21-1, S21-2, S10 | |
 | Notice (안내 띠) | 현행 notice: info·success·warning·error, 라운드 sm, 앞에 표시 글자(i ✓ !) | 기본 · 닫기 있음 | S2·S21-1(로그인 안 함), S2(홈 화면 추가 안내) | 색만으로 전하지 않는다 |
 | Empty state | 변형 그림 = 없음 · 기본 · 신선해요 · 추천해요 · 유통기한 임박 (있음은 Logo/Mascot 96, 제목과 사이 space/3) · 문구 tutie-3 · 설명 body-2 secondary · 버튼 tonal md 1개 | 그림 5종 | S6, S2, S18, S16, S19, S21-1, S9, S3 | 다음 행동 하나만. 그림 없음은 캐릭터가 어울리지 않는 곳에 (2026-12-15 세트 72:442) |
 | Skeleton (로딩 자리) | surface-muted, 라운드 sm, 목록 모양 | 로딩(깜빡임, 움직임 줄이기 설정이면 멈춤) | S2, S16, S19 | 현행 "불러오는 중…" 문구를 대신 |

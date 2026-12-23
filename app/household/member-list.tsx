@@ -1,26 +1,37 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { ConfirmModal } from "@/app/components";
 import { object } from "@/lib/korean";
 import type { Member } from "@/lib/household";
 import { badge, button, errorText } from "@/app/ui";
 import { removeMember } from "./manage-actions";
 
-// 구성원 목록 + 내보내기 (slices.md S21, Figma S21-1 기본 27:1056)
+// 구성원 목록 + 내보내기 (slices.md S21, Figma S21-1 기본 27:1056). 내보내기는 관리 중에만 보인다 (2026-12-23 사용자)
 // 확인 창: Figma S21-1 내보내기 확인 226:2948 (2026-12-19 사용자: 남긴 재료도 지운다)
 export function MemberList({
   members,
   meId,
   householdName,
+  managing,
 }: {
   members: Member[];
   meId: string;
   householdName: string;
+  managing: boolean;
 }) {
   const [target, setTarget] = useState<Member | null>(null);
   const [failed, setFailed] = useState(false);
   const [pending, startTransition] = useTransition();
+
+  // 확인 창이 열린 채 다른 화면으로 갔다 오면 닫혀 있게 한다 (화면은 지워지지 않고 숨는다)
+  useEffect(
+    () => () => {
+      setTarget(null);
+      setFailed(false);
+    },
+    [],
+  );
 
   function close() {
     setTarget(null);
@@ -38,17 +49,18 @@ export function MemberList({
 
   return (
     <>
-      <ul data-testid="member-list" className="divide-y divide-border-gray-100">
+      <ul data-testid="member-list">
         {members.map((m) => (
-          <li key={m.id} className="flex min-h-14 items-center gap-2 py-2 text-body-1 text-font-gray-900">
+          <li key={m.id} className="flex min-h-[50px] items-center gap-2 py-1 text-body-1 text-font-gray-900">
             <span className="min-w-0 flex-1 truncate">
               {m.name}
               {m.id === meId && <span className={`ml-2 ${badge}`}>나</span>}
             </span>
-            {m.id !== meId && (
+            {managing && m.id !== meId && (
               <button
                 type="button"
                 data-testid="remove-member"
+                aria-label={`${m.name} 내보내기`}
                 onClick={() => setTarget(m)}
                 className={button("dangerOutline", "sm")}
               >

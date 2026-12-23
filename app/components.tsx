@@ -178,7 +178,7 @@ export function StepList({ steps }: { steps: string[] }) {
 export function SectionHeader({ title, count }: { title: string; count?: number }) {
   return (
     <div className="flex items-baseline gap-2">
-      <h2 className="text-tutie-3 font-semibold text-font-gray-900">{title}</h2>
+      <h2 className="min-w-0 text-tutie-3 font-semibold text-font-gray-900 [overflow-wrap:anywhere]">{title}</h2>
       {count !== undefined && <span className="text-label-m font-semibold text-font-gray-700">{count}</span>}
     </div>
   );

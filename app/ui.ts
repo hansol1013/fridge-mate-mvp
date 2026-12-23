@@ -2,7 +2,7 @@
 // 버튼·링크·칩 등이 같은 모양을 쓰도록 클래스 묶음을 한 곳에 둔다.
 // 서버 화면과 브라우저 화면 모두에서 쓸 수 있게 함수만 둔다.
 
-const focusRing =
+export const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700";
 
 type ButtonKind = "primary" | "tonal" | "secondary" | "danger" | "dangerOutline";
@@ -77,7 +77,10 @@ export const ingredientCard =
   "flex flex-col gap-2 rounded-16 border border-border-gray-100 bg-background-gray-0 p-4 text-left";
 
 /** 목록 행 (Item row / Action row): 최소 56 */
-export const listRow = "flex min-h-14 items-center justify-between gap-3 py-3";
+export const listRow = "flex min-h-[50px] items-center justify-between gap-3 py-3";
+
+/** 화면 맨 아래 작은 글자 링크 (우리 집). 누르는 곳은 높이 44 */
+export const footLink = `inline-flex min-h-11 items-center rounded-4 text-body-2 text-font-gray-700 ${focusRing}`;
 
 /** 섹션 제목 */
 export const sectionTitle = "text-tutie-3 font-semibold text-font-gray-900";

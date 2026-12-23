@@ -7,15 +7,15 @@ import { getLatestInvite, getMembers } from "@/lib/household";
 import { BottomTabBar } from "../bottom-tab-bar";
 import { EmptyState, Icon, PageBody, PageHeader, LoginNeeded, SectionHeader, Skeleton } from "../components";
 import { LocalNotice } from "../local-notice";
-import { MemberList } from "./member-list";
-import { InviteBox } from "./invite-box";
+import { HouseholdCard } from "./household-card";
 import { NotifySetting } from "./notify-setting";
 import { ReplayMayIntro } from "./replay-may-intro";
 import { vapidPublicKey } from "@/lib/vapid";
-import { button, helperText, listRow, pageMain, textLink } from "@/app/ui";
+import { button, footLink, helperText, listRow, pageMain, textLink } from "@/app/ui";
 
 // 가구 화면: 구성원 이름 목록 + 초대 링크 (slices.md S8) + 설정 > 금요일 밤에 알려 주기 (S10·S15)
 // S21: 가구 이름 고치기(→ /household/name), 구성원 내보내기, 혼자일 때 링크로 들어가기, 내 정보·계정(→ /account)
+// 2026-12-23 정리 (사용자 2안): 카드 하나 + 설정, 메이 소개·개인정보 처리방침은 맨 아래 작은 글자
 export default function HouseholdPage() {
   return (
     <main className={pageMain}>
@@ -43,8 +43,7 @@ async function Household() {
           testId="household-guest"
           description="가족을 초대하면 같은 냉장고를 같이 보고 함께 정해요"
         />
-        <ReplayMayIntro />
-        <PrivacyLink />
+        <FootLinks />
       </>
     );
   }
@@ -77,22 +76,14 @@ async function Household() {
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="flex flex-col gap-1">
-        <SectionHeader title="가구" />
-        <Link href="/household/name" data-testid="household-name" className={`${listRow} text-body-1 text-font-gray-900`}>
-          <span className="min-w-0 truncate">{account.householdName} 냉장고</span>
-          <Icon name="chevron_right" className="text-icon-gray-600" />
-        </Link>
-      </section>
-
-      <section className="flex flex-col gap-1">
-        <SectionHeader title="구성원" count={members.length} />
-        <MemberList members={members} meId={account.userId} householdName={account.householdName} />
-      </section>
-
       <section className="flex flex-col gap-3">
-        <SectionHeader title="함께 쓸 사람 초대하기" />
-        <InviteBox url={url} expiresLabel={expiresLabel} expired={expired} />
+        <SectionHeader title={`${account.householdName} 냉장고`} />
+        <HouseholdCard
+          members={members}
+          meId={account.userId}
+          householdName={account.householdName}
+          invite={{ url, expiresLabel, expired }}
+        />
         {/* 혼자일 때: 초대받은 사람이 새 가구를 잘못 만든 경우 (Figma S21-1 혼자 43:1327) */}
         {members.length === 1 && (
           <p data-testid="invite-entry" className={helperText}>
@@ -111,19 +102,21 @@ async function Household() {
           내 정보·계정
           <Icon name="chevron_right" className="text-icon-gray-600" />
         </Link>
-        <ReplayMayIntro />
-        <PrivacyLink />
       </section>
+
+      <FootLinks />
     </div>
   );
 }
 
-// 개인정보 처리방침 (S21-3). 로그인 전과 후 모두 보인다 (2026-12-22 사용자)
-function PrivacyLink() {
+// 맨 아래 작은 글자: 메이 소개 다시 보기 · 개인정보 처리방침 (S21-3). 로그인 전과 후 모두 보인다 (2026-12-22 사용자)
+function FootLinks() {
   return (
-    <Link href="/privacy" data-testid="privacy-link" className={`${listRow} text-body-1 text-font-gray-900`}>
-      개인정보 처리방침
-      <Icon name="chevron_right" className="text-icon-gray-600" />
-    </Link>
+    <div className="-my-3 flex flex-wrap gap-x-4">
+      <ReplayMayIntro />
+      <Link href="/privacy" data-testid="privacy-link" className={footLink}>
+        개인정보 처리방침
+      </Link>
+    </div>
   );
 }
