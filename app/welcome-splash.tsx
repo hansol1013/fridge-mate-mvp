@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { markSplashSeen, readSplashSeen } from "@/lib/splash-seen";
 import { Logo } from "./logo";
 import { MayIntro, hasSeenMayIntro } from "./may-intro";
 import { button, textLink } from "./ui";
@@ -18,34 +19,14 @@ import { button, textLink } from "./ui";
 // globals.css 가 그때 이 화면을 숨긴다. 메이 소개부터 볼 사람이면 <html data-may-first> 를 붙이고,
 // 기다리는 동안(data-splash-wait) 로고 대신 불 꺼진 화면을 보여 준다 (로고가 번쩍 보였다가 소개로 바뀌지 않게).
 
-const SEEN_KEY = "fridge-mate:splash-seen";
 const AUTO_CLOSE_MS = 1500;
 
 const noSubscribe = () => () => {};
 
-// 이번에(이 탭을 연 뒤) 이미 봤는지
-function readSeen() {
-  if (document.documentElement.dataset.splashSeen === "1") return true;
-  try {
-    return sessionStorage.getItem(SEEN_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
-function markSeen() {
-  try {
-    sessionStorage.setItem(SEEN_KEY, "1");
-  } catch {
-    // 저장소를 못 써도 화면은 닫는다
-  }
-  document.documentElement.dataset.splashSeen = "1";
-}
-
 // pending: 로그인 여부를 아직 모를 때(불러오는 중) 보여 주는 로고만 있는 모양. 아무 동작도 하지 않는다
 export function WelcomeSplash({ loggedIn, pending = false }: { loggedIn: boolean; pending?: boolean }) {
   const router = useRouter();
-  const seenBefore = useSyncExternalStore(noSubscribe, readSeen, () => false);
+  const seenBefore = useSyncExternalStore(noSubscribe, readSplashSeen, () => false);
   const [closed, setClosed] = useState(false);
   // 메이 소개를 봤는지. 서버에서는 알 수 없어(null) 그동안 버튼을 숨긴다 (버튼이 보였다가 소개로 바뀌지 않게)
   const introSeenBefore = useSyncExternalStore<boolean | null>(noSubscribe, hasSeenMayIntro, () => null);
@@ -54,7 +35,7 @@ export function WelcomeSplash({ loggedIn, pending = false }: { loggedIn: boolean
   const open = !seenBefore && !closed;
 
   const close = useCallback(() => {
-    markSeen();
+    markSplashSeen();
     setClosed(true);
   }, []);
 
@@ -69,7 +50,7 @@ export function WelcomeSplash({ loggedIn, pending = false }: { loggedIn: boolean
 
   // 남긴 재료가 있어도 늘 재료 고르기로 간다 (slices.md S5, 2026-12-19 사용자)
   function start() {
-    markSeen();
+    markSplashSeen();
     router.push("/items/new");
   }
 
@@ -117,7 +98,7 @@ export function WelcomeSplash({ loggedIn, pending = false }: { loggedIn: boolean
             </button>
             <p className="text-body-2 text-font-gray-700">
               이미 쓰고 있나요?{" "}
-              <Link href="/login" onClick={markSeen} className={textLink}>
+              <Link href="/login" onClick={markSplashSeen} className={textLink}>
                 로그인
               </Link>
             </p>

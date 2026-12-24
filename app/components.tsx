@@ -18,7 +18,7 @@ export function Icon({
 }: {
   name: string;
   fill?: boolean;
-  size?: 20 | 24 | 48;
+  size?: 20 | 24 | 40 | 48;
   className?: string;
 }) {
   return (

@@ -20,3 +20,16 @@ export function Logo() {
     </svg>
   );
 }
+
+/** 가로형 (Figma Logo/프리지메이트 가로 253:114): 랜딩의 위 막대와 맨 아래. 높이는 className 으로 정한다 */
+export function LogoHorizontal({ className = "" }: { className?: string }) {
+  return (
+    <svg role="img" aria-label="프리지메이트" viewBox="0 0 208.2 48" className={`w-auto ${className}`}>
+      <g transform="scale(0.5714)">
+        <path d={FRIDGE} className="fill-primary-800" />
+        <circle cx="48" cy="21" r="8.5" className="fill-system-yellow" />
+      </g>
+      <path d={WORD} transform="translate(50.858 10.78) scale(0.90472)" className="fill-font-gray-900" />
+    </svg>
+  );
+}

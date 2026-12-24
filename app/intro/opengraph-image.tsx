@@ -4,7 +4,7 @@ import { ImageResponse } from "next/og";
 
 // 랜딩(/intro) 링크를 공유할 때 보이는 미리보기 이미지 (1200×630).
 // 글꼴은 앱과 같은 Pretendard(공개 글꼴, OFL)를 앱이 쓰는 같은 글꼴 서버에서 받는다. 색은 디자인 토큰 값.
-export const alt = "프리지메이트 — 가족이 함께 보는 냉장고";
+export const alt = "프리지메이트 — 가족이 함께 보는 우리집 냉장고";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -34,10 +34,13 @@ export default async function Image() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={`data:image/png;base64,${mascot}`} width={320} height={320} alt="" />
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-          <div style={{ fontSize: 32, color: "#47474a", fontWeight: 400 }}>함께 사는 가족을 위한 냉장고 메모</div>
-          <div style={{ fontSize: 88, color: "#17171a", fontWeight: 700 }}>프리지메이트</div>
+          <div style={{ fontSize: 36, color: "#325fec", fontWeight: 700 }}>프리지메이트</div>
+          <div style={{ display: "flex", flexDirection: "column", fontSize: 80, color: "#17171a", fontWeight: 700, lineHeight: 1.3 }}>
+            <span>가족이 함께 보는</span>
+            <span>우리집 냉장고</span>
+          </div>
           <div style={{ fontSize: 34, color: "#47474a", fontWeight: 400, maxWidth: 720, lineHeight: 1.46 }}>
-            냉장고를 열지 않아도 가족 모두 같은 목록에서 재료와 유통기한을 봐요
+            장 본 재료를 목록에 적어 두면, 냉장고를 열지 않아도 가족이 같은 목록을 봐요
           </div>
         </div>
       </div>

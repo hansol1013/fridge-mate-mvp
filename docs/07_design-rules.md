@@ -81,10 +81,18 @@
 - 입력칸·체크박스·스위치 꺼짐 테두리 border-strong는 1.76:1로 3:1에 못 미친다. 현행 그대로 둔다.
 - 보완: 입력칸 이름(field label)을 항상 칸 위에 보이게 둔다(placeholder만으로 쓰지 않음) · 포커스 때 color.focus 테두리 + primary-100 2px 링 · 체크박스는 체크되면 primary 바탕 · 스위치는 옆에 켜짐/꺼짐 글자.
 
-**랜딩 예외 (사용자, 2026-12-20)** — 처음 오는 사람용 랜딩(`/intro`)에만 적용. 참고: Copilot Money (사용자가 고른 그림)
-- 첫 화면: 화면을 채우는 흰 바탕(background-gray-0)에 연한 파랑 빛(primary-50·100, 둥근 방사형)이 넓게 번지는 배경 (사용자가 고른 그림 Copilot Money 첫 화면, 2026-12-20 — 남색 secondary-900 다음에 바꿈). PC는 글 왼쪽 · 폰과 큰 캐릭터(136) 오른쪽, 휴대폰은 위아래. 글자는 font-gray-900/700, 위 한 줄만 primary-800. 아래에 "SCROLL" 글자 + 마우스 모양 표시(PC만, 사용자가 고른 그림). 큰 캐릭터는 폰 오른쪽 아래에 겹쳐 선다(노트북 목업은 사용자 요청으로 뺌). 첫 화면 [시작하기]만 PC에서 h-14·tutie-3로 한 단계 크게, 휴대폰 폭에서는 폰 위쪽만 보이게 자른다. 빛 번짐은 web-design-ban-list 금지 항목이지만, 첫 화면 배경 빛과 큰 캐릭터 뒤 빛만 사용자 요청으로 예외
-- 기능 칸: 같은 크기의 둥근 큰 카드(rounded-24), 바탕은 gray-50 한 색. 글 왼쪽 · 폰 오른쪽(카드 아래 끝에 걸쳐 잘림)
-- primary는 랜딩에서 첫 화면 위 한 줄 글자(primary-800)·배경 빛(primary-50·100), [시작하기] 버튼, 목업 속 앱 화면에만 쓴다. 기능 칸 대상 라벨과 알약 글자는 primary를 쓰지 않는다.
+**랜딩 예외 (사용자, 2026-12-24에 다시 정함)** — 처음 오는 사람용 랜딩(`/intro`)에만 적용. 칸별 문구·크기·움직임은 `12_landing-storyboard.md`
+- 위 막대: 높이 80(space-20), 휴대폰 64(spacing-header). 휴대폰 폭에는 아래 고정 [시작하기]도 둔다.
+- 첫 화면: 가운데 정렬. 둥근 무대(rounded-24) 안에 연한 파랑 빛(primary-50·100, 둥근 방사형)이 번진다. 빛 번짐은 web-design-ban-list 금지 항목이지만, 첫 화면 배경 빛과 마지막 칸 냉장고 뒤 노란 빛만 사용자 요청으로 예외. 넓은 PC에서는 스크롤에 맞춰 장면이 바뀌고, 휴대폰·낮은 창·움직임 줄이기에서는 멈춘 장면이다. "SCROLL" 글자 + 마우스 모양은 스크롤 장면이 있을 때만.
+- 칸 제목 위에는 아이콘 + 작은 글씨(label-l)를 둔다. 첫 화면만 빼고.
+- 강조색: 칸 제목 둘째 줄과 작은 글씨에 밝은 곳 primary-800, 어두운 곳 primary-200.
+- 숫자 칸 카드 (2026-12-24): 흰색에서 아래로 연한 색이 번진다. primary-50 · tint-peach #fdeee6 · tint-green #eaf6e1 · tint-pink #fde9ec · tint-yellow #fff5d9 · tint-orange #ffeedd. 큰 숫자는 text-stat 72(휴대폰 hero 56), 앱 아이콘 그림자는 shadow-app-icon. 모두 이 칸에만 쓴다.
+- 저절로 흐르는 카드에는 멈춤 버튼을 둔다.
+- 어두운 칸: 바탕 gray-900, 카드 gray-800, 글자 font-w-gray-0 · font-w-gray-300 (요리와 장보기, 마지막 칸).
+- 기능 카드: rounded-24, 밝은 칸 gray-50 한 색. 휴대폰 그림은 카드 아래 끝에서 잘린다.
+- 마지막 칸 냉장고 그림의 안쪽 따뜻한 흰색과 불빛 노랑은 그림에만 쓰는 색이라 토큰으로 만들지 않는다.
+- 움직임: 숫자 카드 1초에 47px · 영수증 줄 300ms · 재료 버튼 1.2초 간격 · 카드 넘김 300ms · 냉장고 불 600ms. 화면에 보일 때만 움직인다. 스크롤 움직임은 `12_landing-storyboard.md` 9장.
+- [시작하기]는 첫 화면과 마지막 칸만 PC에서 h-14·tutie-3로 한 단계 크게.
 
 ## 3. 타이포
 - 폰트: Pretendard (SIL Open Font License, 무료) — 현행 `app/layout.tsx`에서 불러옴. 글꼴 목록(순서대로): Pretendard Variable · Pretendard · -apple-system · BlinkMacSystemFont · system-ui · Apple SD Gothic Neo · Noto Sans KR · sans-serif (현행 목록의 Pretendard GOV는 빼도 됨)
@@ -93,10 +101,10 @@
 | 이름 | 크기 | 굵기 | 줄간격 | 용도 |
 |---|---|---|---|---|
 | hero **(보충, 2026-12-20 사용자)** | 56 | 700 | 1.3 (자간 -0.02em) | 랜딩(`/intro`) 첫 화면 큰 제목, PC 폭(1024~)에서만 |
-| heading-1 | 44 | 600 | 1.46 | 휴대폰 화면에서는 쓰지 않음 |
-| heading-2 | 36 | 600 | 1.46 | 쓰지 않음 |
-| heading-3 | 32 | 600 | 1.46 | 쓰지 않음 |
-| heading-4 | 28 | 600 | 1.46 | 빈 화면·완료 화면의 큰 숫자 |
+| heading-1 | 44 | 600 | 1.46 | 앱 화면에서는 쓰지 않음. 랜딩 칸 제목(PC) |
+| heading-2 | 36 | 600 | 1.46 | 랜딩 첫 화면 큰 제목(휴대폰, 굵기 700) |
+| heading-3 | 32 | 600 | 1.46 | 랜딩 큰 카드 제목(PC) |
+| heading-4 | 28 | 600 | 1.46 | 빈 화면·완료 화면의 큰 숫자. 랜딩 칸 제목(휴대폰)·작은 카드 제목(PC) |
 | tutie-1 | 24 | 600 | 1.46 | 탭 화면 큰 제목, "결정할 재료 N개" |
 | tutie-2 | 20 | 600 | 1.46 | 바텀시트 재료 이름, 모달 제목 |
 | tutie-3 | 18 | 600 | 1.46 | 구역 제목, 하위 화면 헤더 제목, 빈 화면 문구 |
@@ -145,6 +153,7 @@ PRD: 휴대폰 360~430px, iPhone Safari · Android Chrome. Figma 프레임 390px
 - 세트: **Material Symbols Rounded** (Apache 2.0, 무료) (사용자: Material Symbols · Rounded)
 - 크기: 20(목록 안·칩 안) · 24(헤더·탭·버튼) · 48(빈 화면)
 - 굵기 400, 기본은 비움(fill 0), 선택된 탭은 채움(fill 1)
+- 랜딩에만 쓰는 아이콘: delete · menu · expand_more · arrow_forward_ios · help · shopping_basket (2026-12-24)
 - 쓰는 아이콘: 하단 탭(냉장고 kitchen · 요리 restaurant_menu · 살 것 shopping_cart · 우리 집 home), 남기기 add, 검색 search, 뒤로 arrow_back_ios_new, 닫기 close, 지우기 cancel(검색칸), 체크 check, 빼기 remove_circle_outline, 더보기 chevron_right, 복사 content_copy, 날짜 calendar_today, 알림 notifications · 영수증(S24): 영수증 receipt_long, 직접 입력 edit, 가리기 visibility_off, 펼치기 expand_more, 접기 expand_less, 빼 둔 것의 그림 cookie · ramen_dining · sports_bar · shopping_bag
 - **버튼 두 개:** 큰 버튼이 두 개면 한 줄에 같은 폭으로 나란히 둔다(사이 8). 세 개면 앞의 둘을 나란히, 나머지 하나를 그 아래에 둔다. 그 하나가 [닫기]면 글자 버튼으로 두고 누르는 자리를 높이 44로 한다 (2026-12-23 사용자)
 - 아이콘만 있는 버튼은 접근 이름(aria-label)을 단다. 뜻이 중요한 곳은 아이콘 옆에 글자를 함께 쓴다(하단 탭).
@@ -184,7 +193,7 @@ PRD: 휴대폰 360~430px, iPhone Safari · Android Chrome. Figma 프레임 390px
 | Count badge | 높이 20, 라운드 full, primary 바탕 + on-primary caption-1 | 기본 · 99+ | 하단 탭(살 것) | 0이면 숨김 |
 | Header | 64 · 큰 제목형(tutie-1, 왼쪽) · 뒤로형(tutie-3) · 닫기형 | 기본 · 스크롤됨(아래 border) | 전체 | 오른쪽 아이콘 버튼 최대 2개 |
 | Icon button | 44×44 누르는 곳, 아이콘 24 | 기본·pressed·disabled·focus | 헤더, 행 | 접근 이름 필수 |
-| Chip single (칩) | 높이 40, 알약 모양(라운드 full), 1px border-strong 테두리, 안쪽 좌우 16, 사이 4, label-m 500, text.primary | 기본(surface)·선택(surface-subtle 바탕·border-selected 테두리·앞에 체크 20)·pressed(surface-muted)·disabled·focus | S2·S1-1·S23(구분 거르기), S16(분류), S1-2·S12(구분·유통기한), S18(최근 검색: 고르지 않는 칩) | 서비스의 칩은 이것 하나다 (2026-12-23 사용자. 예전 둥근 칩 Chip은 지움). 거르기 줄은 한 줄에 다 안 들어가면 가로 스크롤, S1-2·S12는 여러 줄로 접힌다. 랜딩(/intro) 휴대폰 그림에만 예전 칩이 남아 있다 |
+| Chip single (칩) | 높이 40, 알약 모양(라운드 full), 1px border-strong 테두리, 안쪽 좌우 16, 사이 4, label-m 500, text.primary | 기본(surface)·선택(surface-subtle 바탕·border-selected 테두리·앞에 체크 20)·pressed(surface-muted)·disabled·focus | S2·S1-1·S23(구분 거르기), S16(분류), S1-2·S12(구분·유통기한), S18(최근 검색: 고르지 않는 칩) | 서비스의 칩은 이것 하나다 (2026-12-23 사용자. 예전 둥근 칩 Chip은 지움). 거르기 줄은 한 줄에 다 안 들어가면 가로 스크롤, S1-2·S12는 여러 줄로 접힌다. 랜딩(/intro) 휴대폰 그림도 새 칩이다(2026-12-24) |
 | Chip multi (여러 개 고르는 칩) | Chip single과 같음 | 고르기 전에도 체크(icon.default)가 보인다 | 아직 없음 | Figma에만 있다. 쓰는 화면이 생기면 앱에 만든다 |
 | Segmented tabs | 높이 40, label-l, 선택 아래 2px primary 막대 | 기본·선택·pressed·focus | S16 | 탭 2개 |
 | Storage badge (구분 꼬리표) | 라운드 xs, surface-muted 바탕, caption-1, 안쪽 6×2 | 기본 | S2, S13, S18 | 냉장·냉동·신선·소스·기타 |

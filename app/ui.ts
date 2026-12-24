@@ -43,17 +43,6 @@ export function button(kind: ButtonKind = "primary", size: ButtonSize = "md", ex
 /** 글자 링크 */
 export const textLink = `text-primary-800 underline underline-offset-2 hover:text-primary-900 ${focusRing}`;
 
-/** 예전 둥근 칩: 랜딩(/intro) 휴대폰 그림에만 남아 있다. 랜딩을 다시 만들 때 없앤다. 앱 화면은 app/chip.tsx 의 Chip 을 쓴다 */
-export function chip(selected: boolean) {
-  return [
-    "h-9 shrink-0 rounded-20 border px-3 text-label-m whitespace-nowrap transition-colors",
-    focusRing,
-    selected
-      ? "border-gray-900 bg-gray-900 font-semibold text-font-w-gray-0"
-      : "border-border-gray-200 bg-background-gray-0 font-medium text-font-gray-700 hover:bg-background-gray-50 active:bg-background-gray-100",
-  ].join(" ");
-}
-
 /** 칩 모양 (Figma Chip single, 2026-12-23 사용자): 알약 모양, 고르면 진한 테두리·연회색 바탕. 높이 40. 화면에서는 app/chip.tsx 의 Chip 을 쓴다 */
 export function chipSingle(selected: boolean) {
   return [

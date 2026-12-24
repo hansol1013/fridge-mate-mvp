@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* 랜딩(/intro) 첫 화면이 스크롤에 따라 움직이는 조건: 넓고(1024~) 충분히 높고(800~) 움직임 줄이기가 아닐 때.
+   같은 조건을 app/intro/hero.tsx 의 STAGE_QUERY 도 쓴다 */
+@custom-variant stage (@media (min-width: 1024px) and (min-height: 800px) and (prefers-reduced-motion: no-preference));
+
 /*
   프리지메이트 디자인 토큰
   원본: 디자인 시스템 아티팩트 (Figma Design-System > Faundation), project/tokens.json
@@ -99,6 +103,13 @@
   --color-brand-google-border: #747775;
   --color-brand-google-text: #1f1f1f;
 
+  /* 랜딩 숫자 칸 카드 바탕에만 (2026-12-24). 흰색에서 이 색으로 번진다. 파랑 카드는 primary-50 */
+  --color-tint-peach: #fdeee6;
+  --color-tint-green: #eaf6e1;
+  --color-tint-pink: #fde9ec;
+  --color-tint-yellow: #fff5d9;
+  --color-tint-orange: #ffeedd;
+
   /* 라운드 */
   --radius-4: 4px;
   --radius-8: 8px;
@@ -112,12 +123,16 @@
   --shadow-level-2: 2px 4px 24px 0 rgba(23, 23, 26, 0.08);
   --shadow-level-3: 4px 4px 32px 0 rgba(23, 23, 26, 0.08);
   --shadow-level-4: 4px 6px 40px 0 rgba(23, 23, 26, 0.08);
+  --shadow-app-icon: 0 24px 40px 0 rgba(50, 95, 236, 0.25); /* 랜딩 숫자 칸의 앱 아이콘에만 */
 
   /* 글자 스타일 (크기 / 행간). 굵기는 font-semibold(600)·font-medium(500)·font-normal(400) */
   /* (보충, 2026-12-20 사용자) 랜딩 첫 화면 큰 제목에만 */
   --text-hero: 56px;
   --text-hero--line-height: 1.3;
   --text-hero--letter-spacing: -0.02em;
+  /* 랜딩 숫자 칸의 큰 숫자(PC)에만 (2026-12-24) */
+  --text-stat: 72px;
+  --text-stat--line-height: 1;
   --text-heading-1: 44px;
   --text-heading-1--line-height: 1.46;
   --text-heading-2: 36px;
@@ -159,6 +174,9 @@
   /* S5-1 메이 소개 (2026-12-22): 재료 카드가 왼쪽으로 흐름 · 장면의 부품이 하나씩 떠오름 */
   --animate-flow-left: flow-left 24s linear infinite;
   @keyframes flow-left { to { transform: translateX(-50%); } }
+  /* 랜딩 마지막 칸: 재료가 선반에 내려앉는다 */
+  --animate-drop: drop 480ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  @keyframes drop { from { opacity: 0; transform: translateY(-28px) scale(0.9); } }
   --animate-rise: rise 500ms ease-out both;
   @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
 }
@@ -199,6 +217,30 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* 랜딩 스크롤 움직임 (app/intro/scroll-motion.tsx 가 표시를 붙인다. 표시가 없으면 그냥 보인다) */
+[data-armed] {
+  transition: none;
+}
+[data-armed]:not([data-shown]) {
+  opacity: 0;
+}
+[data-armed][data-shown] {
+  animation: reveal-up 600ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms) backwards;
+}
+[data-armed][data-shown][data-reveal="pop"] {
+  animation: reveal-pop 420ms cubic-bezier(0.3, 1.4, 0.5, 1) var(--d, 0ms) backwards;
+}
+[data-armed][data-shown][data-reveal="phone"] {
+  animation: reveal-phone 800ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms) backwards;
+}
+[data-armed][data-shown][data-reveal="side"] {
+  animation: reveal-side 700ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms) backwards;
+}
+@keyframes reveal-up { from { opacity: 0; translate: 0 28px; } }
+@keyframes reveal-pop { from { opacity: 0; scale: 0.6; } }
+@keyframes reveal-phone { from { opacity: 0; translate: 0 120px; } }
+@keyframes reveal-side { from { opacity: 0; translate: var(--from, 0) 0; } }
 
 /* S5-1 환영: 이번에 이미 봤으면 숨김 (welcome-splash.tsx) */
 html[data-splash-seen] [data-splash] {
